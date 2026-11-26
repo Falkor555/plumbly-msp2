@@ -283,6 +283,8 @@ model Intervention {
   @@index([idAdresse])
   @@index([idTypeIntervention])
   @@index([idCreateur])
+  // US27 : le temps moyen de traitement filtre sur la période de fin (docs/eco-conception.md).
+  @@index([termineeLe])
   @@map("intervention")
 }
 
