@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router';
 import { ErreurApi } from '../api/erreurs';
 import { LIEN } from '../commun/classes';
 import { EcranChargement } from '../commun/EcranChargement';
+import { Logo } from '../commun/Logo';
 import { messageErreur } from '../commun/messageErreur';
 import { accueilDe } from '../session/accueil';
 import { useSession } from '../session/session';
@@ -58,11 +59,17 @@ export function PageConnexion() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-fond px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-lg border border-bordure bg-white p-6 shadow-sm">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-fond px-4 py-8">
+      <Link
+        to="/"
+        className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+      >
+        <Logo className="h-12 w-auto" libelle="Plumbly, retour à l'accueil" />
+      </Link>
+      <div className="w-full max-w-sm space-y-6 rounded-lg border border-bordure bg-white p-6">
         <header className="space-y-1 text-center">
-          <p className="font-titre text-2xl font-bold text-sarcelle-profonde">Plumbly</p>
           <h1 className="text-xl font-semibold">Connexion</h1>
+          <p className="text-sm text-gris-texte">Accédez à votre planning ou à votre tournée.</p>
         </header>
 
         {etat.motif === 'motDePasseChange' && (
@@ -129,6 +136,9 @@ export function PageConnexion() {
           </button>
         </form>
       </div>
+      <Link to="/" className={`text-sm ${LIEN}`}>
+        Découvrir Plumbly
+      </Link>
     </main>
   );
 }
