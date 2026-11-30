@@ -141,6 +141,38 @@ describe('fiche d’une intervention (US16)', () => {
     expect(appels.modifications).toHaveLength(0);
   });
 
+  it('US16 : refuse une durée hors limites dans la modification, sans appeler l’API', async () => {
+    const appels = simulerApi();
+    afficher();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }));
+    const duree = screen.getByLabelText('Durée estimée (minutes)');
+    await userEvent.clear(duree);
+    await userEvent.type(duree, '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La durée estimée doit être un nombre entier de minutes, entre 15 et 720.',
+    );
+    expect(appels.modifications).toHaveLength(0);
+  });
+
+  it('US16 : « Abandonner » referme le formulaire sans rien envoyer ni garder la saisie', async () => {
+    const appels = simulerApi();
+    afficher();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }));
+    const description = screen.getByLabelText('Description de la demande');
+    await userEvent.clear(description);
+    await userEvent.type(description, 'Texte abandonné');
+    await userEvent.click(screen.getByRole('button', { name: 'Abandonner' }));
+
+    expect(screen.queryByRole('form', { name: 'Modifier l’intervention' })).not.toBeInTheDocument();
+    expect(screen.getByText('Recherche de fuite chez Mme Hoarau')).toBeInTheDocument();
+    expect(screen.queryByText('Texte abandonné')).not.toBeInTheDocument();
+    expect(appels.modifications).toHaveLength(0);
+  });
+
   it('RG09 : affiche le conflit renvoyé par l’API et garde la saisie', async () => {
     simulerApi(interventionPlanifiee());
     serveurApi.use(

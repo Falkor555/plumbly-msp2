@@ -10,7 +10,7 @@ API REST de Plumbly, organisée en couches (ADR 0003). Toutes les routes sont pr
 | `npm run build` | Compile dans `dist/` |
 | `npm run test` | Tests unitaires (Vitest, fichiers `src/**/*.spec.ts`) |
 | `npm run test:e2e` | Tests d'intégration (Supertest + PostgreSQL et MongoDB éphémères via Testcontainers ; Docker doit tourner) |
-| `npm run test:cov` | Tests unitaires avec couverture |
+| `npm run test:cov` | Tests unitaires avec le rapport de couverture (`coverage/index.html`) ; contrôleurs et dépôts y sont peu couverts, ils le sont par `test:e2e` |
 
 Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm run format`).
 
