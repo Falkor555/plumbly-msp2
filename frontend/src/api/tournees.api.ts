@@ -19,4 +19,12 @@ export const tourneesApi = {
   /** US21 : 409 en cas de chevauchement ou d'indisponibilité, 400 hors des horaires (RG11). */
   affecterIntervention: (tourneeId: number, affectation: Affectation): Promise<Tournee> =>
     api.post<Tournee>(`/tours/${tourneeId}/interventions`, affectation),
+
+  /**
+   * US22 : ordre complet de la tournée, appliqué en une seule transaction (RG14).
+   * Seuls les rangs changent, pas les heures prévues. 400 si une intervention qui n'est pas
+   * « planifiée » change de place (RG15, RG16) ou si la liste ne correspond pas à la tournée.
+   */
+  reordonner: (tourneeId: number, interventionIds: number[]): Promise<Tournee> =>
+    api.put<Tournee>(`/tours/${tourneeId}/order`, { interventionIds }),
 };

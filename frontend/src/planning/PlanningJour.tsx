@@ -14,7 +14,7 @@ import {
 } from '../commun/dates';
 import { BoutonAffecter } from './BoutonAffecter';
 import { CelluleIndisponibilite } from './CelluleIndisponibilite';
-import type { CaseAAffecter } from './modele';
+import type { CaseAAffecter, TourneeAOrdonner } from './modele';
 import { indisponibilitesDuJour, tourneeDuJour } from './modele';
 import {
   CLASSES_BLOC_STATUT,
@@ -65,11 +65,18 @@ interface Props {
   jour: DateIso;
   techniciens: TechnicienDuPlanning[];
   onAffecter: (caseAAffecter: CaseAAffecter) => void;
+  onOrdonner: (tourneeAOrdonner: TourneeAOrdonner) => void;
   onOuvrirIntervention: (intervention: Intervention) => void;
 }
 
 /** US23 : la journée de chaque technicien sur une frise horaire, pour repérer les créneaux libres. */
-export function PlanningJour({ jour, techniciens, onAffecter, onOuvrirIntervention }: Props) {
+export function PlanningJour({
+  jour,
+  techniciens,
+  onAffecter,
+  onOrdonner,
+  onOuvrirIntervention,
+}: Props) {
   return (
     <section
       aria-label={`Planning du ${libelleJourLong(jour)}`}
@@ -103,6 +110,7 @@ export function PlanningJour({ jour, techniciens, onAffecter, onOuvrirInterventi
               jour={jour}
               technicien={technicien}
               onAffecter={onAffecter}
+              onOrdonner={onOrdonner}
               onOuvrirIntervention={onOuvrirIntervention}
             />
           ))}
@@ -117,10 +125,17 @@ interface PropsLigne {
   jour: DateIso;
   technicien: TechnicienDuPlanning;
   onAffecter: (caseAAffecter: CaseAAffecter) => void;
+  onOrdonner: (tourneeAOrdonner: TourneeAOrdonner) => void;
   onOuvrirIntervention: (intervention: Intervention) => void;
 }
 
-function LigneJournee({ jour, technicien, onAffecter, onOuvrirIntervention }: PropsLigne) {
+function LigneJournee({
+  jour,
+  technicien,
+  onAffecter,
+  onOrdonner,
+  onOuvrirIntervention,
+}: PropsLigne) {
   const couleur = couleurTechnicien(technicien.couleurPlanning);
   const tournee = tourneeDuJour(technicien, jour);
   const indisponibilites = indisponibilitesDuJour(technicien, jour);
@@ -150,11 +165,21 @@ function LigneJournee({ jour, technicien, onAffecter, onOuvrirIntervention }: Pr
           onOuvrirIntervention={onOuvrirIntervention}
         />
       </div>
-      <div className="flex items-center border-l border-bordure px-2">
+      <div className="flex flex-col justify-center gap-1 border-l border-bordure px-2">
         <BoutonAffecter
           libelleAccessible={`Affecter une intervention à ${nomComplet(technicien)} le ${libelleJourLong(jour)}`}
           onClick={() => onAffecter({ technicien, jour, tournee })}
         />
+        {tournee && interventions.length >= 2 && (
+          <button
+            type="button"
+            onClick={() => onOrdonner({ technicien, jour, tournee })}
+            aria-label={`Ordre de la tournée de ${nomComplet(technicien)} le ${libelleJourLong(jour)}`}
+            className="w-full rounded border border-bordure bg-white px-2 py-1 text-xs font-medium text-anthracite hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+          >
+            Ordre
+          </button>
+        )}
       </div>
     </div>
   );

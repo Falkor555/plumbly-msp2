@@ -6,7 +6,8 @@ import { useChargement } from '../commun/useChargement';
 import { BarrePlanning } from './BarrePlanning';
 import { FenetreAffectation } from './FenetreAffectation';
 import { FenetreDetailIntervention } from './FenetreDetailIntervention';
-import type { CaseAAffecter } from './modele';
+import { FenetreOrdreTournee } from './FenetreOrdreTournee';
+import type { CaseAAffecter, TourneeAOrdonner } from './modele';
 import { deplacer, periodeAffichee, type Vue } from './navigation';
 import { PlanningJour } from './PlanningJour';
 import { PlanningSemaine } from './PlanningSemaine';
@@ -27,6 +28,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
   const [jour, setJour] = useState<DateIso>(aujourdhui);
   const [technicienId, setTechnicienId] = useState<number | null>(null);
   const [caseAAffecter, setCaseAAffecter] = useState<CaseAAffecter | null>(null);
+  const [tourneeAOrdonner, setTourneeAOrdonner] = useState<TourneeAOrdonner | null>(null);
   const [interventionDetaillee, setInterventionDetaillee] = useState<Intervention | null>(null);
   const fermerDetail = useCallback(() => setInterventionDetaillee(null), []);
 
@@ -45,6 +47,14 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
   const fermerAffectation = useCallback(
     (planningModifie: boolean) => {
       setCaseAAffecter(null);
+      if (planningModifie) recharger();
+    },
+    [recharger],
+  );
+
+  const fermerOrdre = useCallback(
+    (planningModifie: boolean) => {
+      setTourneeAOrdonner(null);
       if (planningModifie) recharger();
     },
     [recharger],
@@ -110,6 +120,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
             jour={du}
             techniciens={techniciensAffiches}
             onAffecter={setCaseAAffecter}
+            onOrdonner={setTourneeAOrdonner}
             onOuvrirIntervention={setInterventionDetaillee}
           />
         ))}
@@ -121,6 +132,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
       {caseAAffecter && (
         <FenetreAffectation caseAAffecter={caseAAffecter} onFermer={fermerAffectation} />
       )}
+      {tourneeAOrdonner && <FenetreOrdreTournee {...tourneeAOrdonner} onFermer={fermerOrdre} />}
     </main>
   );
 }
