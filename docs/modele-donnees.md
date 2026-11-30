@@ -483,7 +483,8 @@ Exemple pour un import de clients (l'entité est l'auteur : l'action porte sur p
 | `{ "auteur.id": 1, "date": -1 }` | Actions d'un utilisateur |
 | `{ "action": 1, "date": -1 }` | Suivi des connexions échouées |
 | `{ "date": 1 }`, TTL de 6 mois, partiel sur `action` ∈ { `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE`, `ACCES_REFUSE` } (index `expiration_journaux_d_acces`) | Suppression automatique des journaux d'accès (connexions et accès refusés) après 6 mois (fourchette de 6 mois à 1 an recommandée par la CNIL) ; l'historique des statuts et des comptes est conservé (US19) |
+| `{ "date": 1 }`, TTL de 6 mois, partiel sur `action` = `SUGGESTION_IA` (index `expiration_suggestions_ia`) | Suppression automatique des analyses de l'assistant de saisie (US30) après 6 mois : elles rattachent un usage à un salarié et ne servent qu'à mesurer l'usage et le coût de l'IA |
 
-Les index sont créés par l'API à son démarrage (`createIndexes`, rejouable), ou à la première écriture si MongoDB était éteint au démarrage. La durée est la constante `DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES` de `backend/src/journal/journal.repository.ts`.
+Les index sont créés par l'API à son démarrage (`createIndexes`, rejouable), ou à la première écriture si MongoDB était éteint au démarrage. Les durées sont les constantes `DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES` et `DUREE_CONSERVATION_SUGGESTIONS_IA_EN_SECONDES` de `backend/src/journal/journal.repository.ts`.
 
 Une base créée avant l'ajout de `ACCES_REFUSE` garde l'ancien index `expiration_connexions` à côté du nouveau : il ne gêne pas (même durée), mais il est redondant. Pour le retirer : `db.journal_actions.dropIndex('expiration_connexions')` dans `mongosh`, ou `docker compose down -v` pour repartir d'une base vide.
