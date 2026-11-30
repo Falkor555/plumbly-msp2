@@ -3,6 +3,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthentificationModule } from './authentification/authentification.module.js';
 import { ClientsModule } from './clients/clients.module.js';
+import { GuideModule } from './guide/guide.module.js';
 import { InterventionsModule } from './interventions/interventions.module.js';
 import { JournalModule } from './journal/journal.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -24,6 +25,7 @@ import { UtilisateursModule } from './utilisateurs/utilisateurs.module.js';
     TypesInterventionModule,
     InterventionsModule,
     UtilisateursModule,
+    GuideModule,
   ],
   controllers: [AppController],
   providers: [AppService],
