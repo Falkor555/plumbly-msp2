@@ -5,7 +5,7 @@ Ce document définit le contrat de l'API REST de Plumbly : les routes, les donn�
 | Ressources | Responsable |
 | --- | --- |
 | Authentification, utilisateurs, interventions, types d'intervention | Loïc BOTSY |
-| Clients, adresses, techniciens, indisponibilités, tournées, tableau de bord, guide de première connexion | Arnaud BIDEL |
+| Clients, adresses, techniciens, indisponibilités, tournées, tableau de bord, guide de première connexion, assistant de saisie | Arnaud BIDEL |
 
 ## 1. Conventions générales
 
@@ -68,7 +68,7 @@ Pour une erreur de validation, `message` contient la liste des champs en erreur 
 | `404` | Ressource introuvable | Intervention inexistante |
 | `409` | Conflit avec l'état existant | Créneau déjà occupé, e-mail déjà utilisé, deuxième tournée le même jour |
 | `413` | Corps de requête de plus de 100 Ko, ou de plus de 1,5 Mo sur `/clients/import` et `/clients/import/analysis` | Signature trop lourde, fichier CSV de plus de 1 Mo envoyé à l'import ; le serveur répond `{ "statusCode": 413, "message": "request entity too large" }`, sans liste de champs |
-| `429` | Trop de requêtes | Plus de 5 tentatives de connexion en 15 minutes |
+| `429` | Trop de requêtes | Plus de 5 tentatives de connexion en 15 minutes ; plus de 10 analyses par l'assistant de saisie en une minute |
 | `500` | Erreur interne | Message générique, sans détail technique |
 
 Un message d'erreur ne révèle jamais d'information sensible : pas de trace technique, pas de requête SQL, et un message unique « E-mail ou mot de passe incorrect » à la connexion.
@@ -200,6 +200,12 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 | --- | --- | --- | --- | --- |
 | GET | `/onboarding` | Connecté | Consulter la dernière version du guide vue | US34 |
 | PUT | `/onboarding` | Connecté | Enregistrer la version du guide terminée ou passée | US34 |
+
+### 5.10 Assistant de saisie — Arnaud
+
+| Méthode | Route | Droits | Rôle de la route | US |
+| --- | --- | --- | --- | --- |
+| POST | `/assistant/analyse-demande` | ADMIN, GEST | Proposer le type, l'urgence, la durée et la description d'une demande, sans rien créer | US30 |
 
 ## 6. Détail des routes
 
@@ -1445,6 +1451,55 @@ Effet : une seule requête (`GREATEST`) garde la plus grande des deux versions, 
 
 Aucune entrée dans le journal des actions : voir le guide n'est pas une action métier.
 
+### 6.15 Assistant de saisie (US30, ADR 0012)
+
+Le modèle propose, la gestionnaire décide : la route ne crée ni ne modifie rien. L'intervention est toujours créée par `POST /interventions` (6.3), sur le clic de la gestionnaire, avec les valeurs qu'elle a relues.
+
+#### `POST /assistant/analyse-demande` — proposer un pré-remplissage (US30)
+
+| Champ envoyé | Type | Validation |
+| --- | --- | --- |
+| `texte` | texte | Obligatoire, de 1 à 2 000 caractères après retrait des espaces de début et de fin |
+| `clientId` | entier | Facultatif ; client existant, archivé ou non. Ses données connues sont retirées du texte (RG38) ; l'identifiant n'est jamais transmis au modèle |
+
+Réponse `200`, avec une suggestion :
+
+```json
+{
+  "suggestion": {
+    "typeInterventionId": 3,
+    "urgence": "URGENTE",
+    "dureeEstimeeMin": 60,
+    "description": "Fuite continue sous l'évier de la cuisine depuis ce matin."
+  },
+  "motif": null
+}
+```
+
+Réponse `200`, sans suggestion : `{ "suggestion": null, "motif": "INSUFFISANT" }`. Une absence de suggestion n'est pas une erreur : le front affiche un message selon le motif et le formulaire reste utilisable à la main.
+
+| `motif` | Cas |
+| --- | --- |
+| `IA_DESACTIVEE` | `IA_ACTIVEE` absente ou `false` (par défaut). Réponse immédiate : ni le client ni les types ne sont lus, et `clientId` n'est pas vérifié |
+| `INSUFFISANT` | Texte de moins de trois mots (sans appel au modèle), ou jugé trop vague par le modèle |
+| `INDISPONIBLE` | Délai de 5 s dépassé, erreur de l'API du modèle, refus (`refusal`), troncature (`max_tokens`), réponse illisible, suggestion rejetée par RG39, ou aucun type d'intervention en base |
+
+| Erreur | Cas |
+| --- | --- |
+| `400` | `texte` absent, vide, trop long ou avec un caractère interdit ; `clientId` qui n'est pas un entier positif ; champ inconnu ; corps qui n'est pas un objet |
+| `401` | Non connecté |
+| `403` | Technicien |
+| `404` | `clientId` d'un client inexistant (IA activée) |
+| `429` | Plus de 10 analyses en une minute par le même utilisateur : « Trop d'analyses demandées : réessayer dans une minute. » |
+
+Effets :
+
+- validation de la suggestion par le serveur (RG39) : type existant, urgence `NORMALE`, `PRIORITAIRE` ou `URGENTE`, durée entière de 15 à 480 minutes, description de 1 à 1 000 caractères. Un seul champ invalide fait rejeter la suggestion entière (`INDISPONIBLE`) ;
+- une entrée `SUGGESTION_IA` dans le journal des actions, rattachée à l'utilisateur, avec le résultat (`SUGGESTION`, `IA_DESACTIVEE`, `INSUFFISANT` ou `INDISPONIBLE`), jamais le texte, la suggestion ni le client. Un `400`, un `403` (entrée `ACCES_REFUSE` seulement), un `404` ou un `429` n'en écrivent pas ;
+- la limite de débit compte par utilisateur, pas par adresse IP : les postes du bureau partagent souvent la même adresse.
+
+Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si absente ; toute autre valeur arrête le démarrage) et `ANTHROPIC_API_KEY`. `IA_ACTIVEE=true` sans `ANTHROPIC_API_KEY` arrête le démarrage de l'API. Appel au modèle Claude Haiku 5.5 par le SDK officiel `@anthropic-ai/sdk`, sans nouvelle tentative et avec un délai de 5 s.
+
 ## 7. Points ouverts
 
 - [x] **Routes d'Arnaud** : routes des sections 5.5 à 5.8 validées par le binôme.
@@ -1462,3 +1517,4 @@ Aucune entrée dans le journal des actions : voir le guide n'est pas une action 
 - [ ] **Mot de passe provisoire** : `mdpAChanger` n'est imposé que par le front ; l'API pourrait refuser les autres routes tant qu'il vaut `true`.
 - [ ] **Limiteur de débit** : l'import et l'export ne sont pas limités en nombre d'appels ; à traiter avec `@nestjs/throttler` en même temps que la connexion (#13).
 - [ ] **Import des types d'intervention** (Could) : non traité par US31.
+- [ ] **Assistant de saisie** (#63) : savoir si une suggestion a été gardée, modifiée ou ignorée demanderait un champ de plus dans `POST /interventions` (ADR 0012, évolution).

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AssistantModule } from './assistant/assistant.module.js';
 import { AuthentificationModule } from './authentification/authentification.module.js';
 import { ClientsModule } from './clients/clients.module.js';
 import { GuideModule } from './guide/guide.module.js';
@@ -26,6 +27,7 @@ import { UtilisateursModule } from './utilisateurs/utilisateurs.module.js';
     InterventionsModule,
     UtilisateursModule,
     GuideModule,
+    AssistantModule,
   ],
   controllers: [AppController],
   providers: [AppService],
