@@ -377,3 +377,52 @@ export type ModificationIntervention = Partial<Omit<NouvelleIntervention, 'adres
 export interface EtatGuide {
   versionVue: number | null;
 }
+
+// ---------- Tableau de bord (US26 à US28, docs/api.md, section 6.8) ----------
+
+/** Période en jours de La Réunion, bornes incluses. */
+export interface PeriodeEnJours {
+  du: DateIso;
+  au: DateIso;
+}
+
+/** Compteurs d'un technicien : seuls les statuts d'une intervention rattachée à une tournée. */
+export interface ActiviteTechnicien {
+  idTechnicien: number;
+  nom: string;
+  prenom: string;
+  total: number;
+  planifiees: number;
+  enCours: number;
+  terminees: number;
+}
+
+/** GET /dashboard/activity (US26). */
+export interface Activite extends PeriodeEnJours {
+  techniciens: ActiviteTechnicien[];
+  /** Sans tournée, donc sans technicien : demandes reçues à planifier, annulations. */
+  horsTournee: { aPlanifier: number; annulees: number };
+}
+
+/** Moyennes des interventions terminées ; null quand il n'y en a aucune. */
+export interface MesuresDeTraitement {
+  nombreInterventions: number;
+  /** De la demande à la fin, en heures à une décimale. */
+  delaiMoyenHeures: number | null;
+  /** Temps passé sur place, en minutes. */
+  dureeMoyenneMin: number | null;
+  dureeEstimeeMoyenneMin: number | null;
+}
+
+/** GET /dashboard/processing-time (US27, administrateur seulement). */
+export interface TempsDeTraitement extends PeriodeEnJours {
+  parType: (MesuresDeTraitement & { typeIntervention: string })[];
+  ensemble: MesuresDeTraitement;
+}
+
+/** GET /dashboard/alerts (US28, RG19, RG20) : 50 interventions au plus par liste. */
+export interface Alertes {
+  urgencesNonPlanifiees: Intervention[];
+  enAttente: Intervention[];
+  enRetard: Intervention[];
+}

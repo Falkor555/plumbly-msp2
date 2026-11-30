@@ -505,3 +505,48 @@ describe('mot de passe provisoire (US03)', () => {
     expect(window.location.pathname).toBe('/mot-de-passe');
   });
 });
+
+describe('tableau de bord dans l’application (US26 à US28)', () => {
+  const tableauDeBordVide = [
+    http.get(urlApi('/dashboard/activity'), () =>
+      HttpResponse.json({
+        du: '2026-11-01',
+        au: '2026-11-30',
+        techniciens: [],
+        horsTournee: { aPlanifier: 0, annulees: 0 },
+      }),
+    ),
+    http.get(urlApi('/dashboard/alerts'), () =>
+      HttpResponse.json({ urgencesNonPlanifiees: [], enAttente: [], enRetard: [] }),
+    ),
+  ];
+
+  it('US26 : un gestionnaire ouvre le tableau de bord depuis la navigation principale', async () => {
+    const utilisateur = userEvent.setup();
+    serveurApi.use(...sessionDe(SOPHIE), planningVide, ...tableauDeBordVide);
+    ouvrir('/planning');
+    const navigation = await screen.findByRole('navigation', { name: 'Navigation principale' });
+
+    await utilisateur.click(within(navigation).getByRole('link', { name: 'Tableau de bord' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Tableau de bord' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/tableau-de-bord');
+    expect(within(navigation).getByRole('link', { name: 'Tableau de bord' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('US26 : renvoie un technicien vers sa tournée s’il ouvre le tableau de bord', async () => {
+    serveurApi.use(...sessionDe(KARIM), pasDeTournee);
+
+    ouvrir('/tableau-de-bord');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ma tournée du jour' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/ma-tournee');
+  });
+});

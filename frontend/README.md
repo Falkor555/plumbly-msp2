@@ -34,6 +34,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | Clients et adresses | liste, fiche, création, modification, archivage, adresses, historique | `handlersClients.ts` |
 | Techniciens et indisponibilités | liste, fiche, création, modification, archivage, indisponibilités ; `GET /users` (ADMIN) | `handlersTechniciens.ts` |
 | Export et import CSV des clients | `GET /clients/export`, `POST /clients/import/analysis`, `POST /clients/import` | `handlersExportImport.ts`, avec `csvSimule.ts` et `analyseImportSimulee.ts` |
+| Tableau de bord | `GET /dashboard/activity`, `GET /dashboard/alerts` ; `GET /dashboard/processing-time` répond 403 au gestionnaire, comme l'API | `handlersTableauDeBord.ts` |
 
 ### Comptes de démonstration
 
@@ -41,7 +42,7 @@ La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.t
 
 | E-mail | Rôle | Écrans accessibles |
 | --- | --- | --- |
-| `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Planning, clients, techniciens |
+| `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Tableau de bord, planning, clients, techniciens |
 | `technicien@plumbly.demo` | TECHNICIEN (Jean Rivière) | Ma tournée du jour, détail et fin d'intervention, signature |
 
 Le changement de mot de passe (`/mot-de-passe`, `PATCH /users/me/password`) n'est pas simulé : l'écran s'affiche mais l'envoi échoue avec une erreur générique. Il n'y a pas de compte ADMIN simulé : `GET /users` est simulé mais répond 403 au gestionnaire, comme l'API. La session simulée survit à un rechargement de la page : le faux serveur retient l'e-mail du compte connecté dans `sessionStorage` (clé `plumbly-simulation.compte`), jamais de jeton ; se déconnecter l'efface.

@@ -191,7 +191,7 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 | Méthode | Route | Droits | Rôle de la route | US |
 | --- | --- | --- | --- | --- |
 | GET | `/dashboard/activity` | ADMIN, GEST | Interventions par statut et par technicien sur une période (SQL manuel) | US26 |
-| GET | `/dashboard/processing-time` | ADMIN | Délai moyen de traitement par type (SQL manuel) | US27 |
+| GET | `/dashboard/processing-time` | ADMIN | Délai moyen de traitement et durée sur place, par type (SQL manuel) | US27 |
 | GET | `/dashboard/alerts` | ADMIN, GEST | Interventions en retard, urgences non planifiées | US28 |
 
 ### 5.9 Guide de première connexion — Arnaud
@@ -1161,9 +1161,11 @@ Droits : ADMIN, GEST.
 
 | Paramètre | Validation |
 | --- | --- |
-| `du`, `au` | Dates `AAAA-MM-JJ` (jours à La Réunion), `au` postérieur ou égal à `du` ; par défaut, le mois en cours |
+| `du`, `au` | Dates `AAAA-MM-JJ` (jours à La Réunion), les deux ou aucune, `au` postérieur ou égal à `du`, 366 jours au plus ; par défaut, le mois en cours |
 
-La période porte sur la **date de la tournée**. Tous les techniciens non archivés apparaissent, y compris ceux sans tournée sur la période (compteurs à zéro).
+La période porte sur la **date de la tournée**. Tous les techniciens non archivés apparaissent, y compris ceux sans tournée sur la période (compteurs à zéro), triés par nom puis prénom.
+
+Une intervention à planifier n'a pas encore de tournée, et l'annulation la retire de la sienne (#17) : ces deux statuts n'ont donc pas de technicien et sont comptés à part, pour toute l'équipe, dans `horsTournee` (#57). `aPlanifier` compte les demandes **reçues** sur la période (`cree_le`) et toujours à planifier ; `annulees`, les interventions **annulées** sur la période (`annulee_le`).
 
 Réponse `200` :
 
@@ -1172,14 +1174,15 @@ Réponse `200` :
   "du": "2026-11-01",
   "au": "2026-11-30",
   "techniciens": [
-    { "idTechnicien": 2, "nom": "Benali", "prenom": "Karim", "total": 48, "aPlanifier": 0, "planifiees": 6, "enCours": 1, "terminees": 39, "annulees": 2 }
-  ]
+    { "idTechnicien": 2, "nom": "Benali", "prenom": "Karim", "total": 46, "planifiees": 6, "enCours": 1, "terminees": 39 }
+  ],
+  "horsTournee": { "aPlanifier": 4, "annulees": 2 }
 }
 ```
 
 | Erreur | Cas |
 | --- | --- |
-| `400` | Date invalide ; `au` antérieur à `du` |
+| `400` | Date invalide ; une seule des deux bornes ; `au` antérieur à `du` ; période de plus de 366 jours ; paramètre inconnu |
 
 #### `GET /dashboard/processing-time` — temps moyen de traitement (US27)
 
@@ -1187,9 +1190,12 @@ Droits : ADMIN.
 
 | Paramètre | Validation |
 | --- | --- |
-| `du`, `au` | Dates `AAAA-MM-JJ` (jours à La Réunion) ; par défaut, le mois en cours |
+| `du`, `au` | Mêmes règles que pour `GET /dashboard/activity` ; par défaut, le mois en cours |
 
-Ne compte que les interventions **terminées** sur la période (date de fin). La durée mesurée est le temps passé sur place, du démarrage à la fin, comparé à la durée estimée.
+Ne compte que les interventions **terminées** sur la période (date de fin, à La Réunion). Deux mesures (#57) :
+
+- `delaiMoyenHeures` : délai entre la demande (`cree_le`) et la fin, en heures arrondies à une décimale. C'est l'indicateur de l'US27 (réactivité).
+- `dureeMoyenneMin` : temps passé sur place, du démarrage à la fin, comparé à la durée estimée (`dureeEstimeeMoyenneMin`), en minutes.
 
 Réponse `200` :
 
@@ -1198,17 +1204,17 @@ Réponse `200` :
   "du": "2026-11-01",
   "au": "2026-11-30",
   "parType": [
-    { "typeIntervention": "Fuite", "nombreInterventions": 21, "dureeMoyenneMin": 52, "dureeEstimeeMoyenneMin": 60 }
+    { "typeIntervention": "Fuite", "nombreInterventions": 21, "delaiMoyenHeures": 26.5, "dureeMoyenneMin": 52, "dureeEstimeeMoyenneMin": 60 }
   ],
-  "ensemble": { "nombreInterventions": 39, "dureeMoyenneMin": 71, "dureeEstimeeMoyenneMin": 75 }
+  "ensemble": { "nombreInterventions": 39, "delaiMoyenHeures": 31.2, "dureeMoyenneMin": 71, "dureeEstimeeMoyenneMin": 75 }
 }
 ```
 
-La ligne `ensemble` est calculée sur toutes les interventions (`GROUP BY ROLLUP`), et non comme une moyenne des moyennes par type. `dureeMoyenneMin` vaut `null` s'il n'y a aucune intervention terminée.
+La ligne `ensemble` est calculée sur toutes les interventions (`GROUP BY ROLLUP`), et non comme une moyenne des moyennes par type. `delaiMoyenHeures`, `dureeMoyenneMin` et `dureeEstimeeMoyenneMin` valent `null` s'il n'y a aucune intervention terminée.
 
 | Erreur | Cas |
 | --- | --- |
-| `400` | Date invalide ; `au` antérieur à `du` |
+| `400` | Date invalide ; une seule des deux bornes ; `au` antérieur à `du` ; période de plus de 366 jours ; paramètre inconnu |
 
 #### `GET /dashboard/alerts` — interventions à traiter en priorité (US28)
 
@@ -1230,7 +1236,7 @@ Réponse `200` : trois listes d'objets Intervention (section 6.3), chacune limit
 }
 ```
 
-Une intervention urgente en attente depuis plus de 48 h apparaît dans les deux premières listes.
+Une intervention urgente en attente depuis plus de 48 h apparaît dans les deux premières listes. « Depuis » se compte à partir de la création de la demande (`creeLe`). Les seuils sont stricts : une intervention dont le début prévu est passé de 15 minutes pile n'est pas encore en retard, comme pour le champ `enRetard` de l'objet Intervention. À égalité, la plus petite `id` d'abord.
 
 ### 6.9 Écarts de la mise en œuvre des clients et des techniciens (#15)
 
@@ -1443,8 +1449,8 @@ Aucune entrée dans le journal des actions : voir le guide n'est pas une action 
 
 - [x] **Routes d'Arnaud** : routes des sections 5.5 à 5.8 validées par le binôme.
 - [x] **Détail des routes** : sections 6.1 à 6.8 rédigées.
-- [ ] **Compteurs du tableau de bord** : la requête de `GET /dashboard/activity` ne compte que les interventions rattachées à une tournée ; `aPlanifier` et `annulees` restent donc à 0 (une intervention à planifier n'a pas de tournée, une intervention annulée en est retirée). Depuis #17, l'annulation retire aussi une intervention en cours de sa tournée : `annulees` ne peut plus être calculé par technicien à partir de PostgreSQL. Compter ces deux statuts à part, ou les retirer de la réponse.
-- [ ] **Délai de traitement (US27)** : la user story parle du délai entre la demande et la fin d'intervention, la requête mesure le temps passé sur place. Choisir l'indicateur, ou garder les deux.
+- [x] **Compteurs du tableau de bord** (#57) : `aPlanifier` et `annulees` sont retirés des lignes par technicien (ils y valaient toujours 0) et comptés à part pour toute l'équipe, dans `horsTournee` (section 6.8).
+- [x] **Délai de traitement (US27)** (#57) : les deux indicateurs sont gardés ; `delaiMoyenHeures` (de la demande à la fin) répond à l'US27, la durée sur place reste pour comparer à la durée estimée.
 - [ ] **E-mail de réinitialisation** (US04) : ajouter Mailpit au `docker-compose.yml` pour capturer les e-mails en développement (card #7).
 - [ ] **Durée d'une intervention** : limites de 15 à 720 minutes à confirmer.
 - [x] **Démarrage d'une intervention** : uniquement le jour de sa tournée, à l'heure de La Réunion ; règle RG24 du cahier des charges (#17).

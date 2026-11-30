@@ -8,6 +8,7 @@ import { creerHandlersExportImport } from './handlersExportImport';
 import { creerHandlersGuide } from './handlersGuide';
 import { creerHandlersInterventions } from './handlersInterventions';
 import { creerHandlersPlanning } from './handlersPlanning';
+import { creerHandlersTableauDeBord } from './handlersTableauDeBord';
 import { creerHandlersTechniciens } from './handlersTechniciens';
 
 export interface OptionsDeSimulation {
@@ -37,5 +38,6 @@ export function creerHandlersDeSimulation(
     ...creerHandlersExportImport(jeu, { ...options, sequences }),
     ...creerHandlersClients(jeu, { ...options, sequences }),
     ...creerHandlersTechniciens(jeu, options),
+    ...creerHandlersTableauDeBord(jeu, options),
   ];
 }
