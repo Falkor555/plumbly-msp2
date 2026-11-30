@@ -30,7 +30,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | --- | --- | --- |
 | Connexion | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /users/me` | `handlersAuthentification.ts` |
 | Guide de première connexion | `GET /onboarding`, `PUT /onboarding` | `handlersGuide.ts` |
-| Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
+| Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `DELETE /tours/:id/interventions/:interventionId`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
 | Interventions (terrain) | `GET /interventions/:id`, démarrage, fin avec ou sans signature, compte rendu, signature | `handlersInterventions.ts` |
 | Clients et adresses | liste, fiche, création, modification, archivage, adresses, historique | `handlersClients.ts` |
 | Techniciens et indisponibilités | liste, fiche, création, modification, archivage, indisponibilités ; `GET /users` (ADMIN) | `handlersTechniciens.ts` |

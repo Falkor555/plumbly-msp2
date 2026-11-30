@@ -92,6 +92,18 @@ function section(nom: string): HTMLElement {
 }
 
 describe('PageTableauDeBord', () => {
+  it('RGAA 12.8 : les tableaux défilables sur téléphone se font défiler au clavier', async () => {
+    servir();
+
+    await ouvrir();
+
+    const activite = await screen.findByRole('region', {
+      name: 'Interventions par technicien et par statut',
+    });
+    expect(activite).toHaveAttribute('tabindex', '0');
+    expect(within(activite).getByRole('table')).toBeInTheDocument();
+  });
+
   describe('alertes (US28)', () => {
     it('RG19 US28 : signale l’urgence non planifiée en tête, avec un lien vers sa fiche', async () => {
       servir({ alertes: { ...AUCUNE_ALERTE, urgencesNonPlanifiees: [urgenceDeMadame()] } });

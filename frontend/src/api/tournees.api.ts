@@ -19,4 +19,8 @@ export const tourneesApi = {
   /** US21 : 409 en cas de chevauchement ou d'indisponibilité, 400 hors des horaires (RG11). */
   affecterIntervention: (tourneeId: number, affectation: Affectation): Promise<Tournee> =>
     api.post<Tournee>(`/tours/${tourneeId}/interventions`, affectation),
+
+  /** US21, RG04 : l'intervention revient « à planifier » ; 400 si elle n'est plus planifiée. */
+  retirerIntervention: (tourneeId: number, interventionId: number): Promise<Tournee> =>
+    api.delete<Tournee>(`/tours/${tourneeId}/interventions/${interventionId}`),
 };

@@ -132,6 +132,35 @@ export function creerHandlersPlanning(
       return HttpResponse.json(versTournee(tournee.id));
     }),
 
+    // RG04 : comme l'API, seule une intervention planifiée se retire ; les suivantes remontent.
+    http.delete(urlApi('/tours/:id/interventions/:interventionId'), ({ params }) => {
+      const trouvee = trouverTournee(Number(params.id));
+      if (!trouvee) return erreur(404, 'Tournée introuvable.');
+      const { tournee } = trouvee;
+      const rang = tournee.interventions.findIndex(
+        ({ id }) => id === Number(params.interventionId),
+      );
+      if (rang === -1) return erreur(404, "Cette intervention n'est pas dans cette tournée.");
+      const retiree = tournee.interventions[rang];
+      if (retiree.statut !== 'PLANIFIEE') {
+        return erreur(400, 'Seule une intervention planifiée peut être retirée de la tournée.');
+      }
+      tournee.interventions.splice(rang, 1);
+      tournee.interventions.forEach(
+        (intervention, index) => (intervention.ordreTournee = index + 1),
+      );
+      jeu.interventionsAPlanifier.push({
+        ...retiree,
+        statut: 'A_PLANIFIER',
+        debutPrevu: null,
+        finPrevue: null,
+        ordreTournee: null,
+        enRetard: false,
+        tournee: null,
+      });
+      return HttpResponse.json(versTournee(tournee.id));
+    }),
+
     http.get(urlApi('/interventions'), () => {
       const liste: ListePaginee<Intervention> = {
         data: jeu.interventionsAPlanifier,

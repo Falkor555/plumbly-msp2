@@ -78,7 +78,7 @@ export function verifierHorairesOuvres(creneau: Creneau, dateTournee: string): v
     minutesDepuisMinuitMetier(creneau.fin) > FERMETURE_EN_MINUTES
   ) {
     throw new BadRequestException(
-      `Le créneau ${decrire(creneau)} doit se situer le ${dateTournee} entre 07:00 et 19:00.`,
+      `Le créneau ${decrire(creneau)} doit se situer le ${jourLisible(dateTournee)} entre 07:00 et 19:00.`,
     );
   }
 }
@@ -102,9 +102,20 @@ export function verifierDisponibilite(creneau: Creneau, indisponibilites: Indisp
   if (indisponibilite !== undefined) {
     const motif = indisponibilite.motif === null ? '' : ` (${indisponibilite.motif})`;
     throw new ConflictException(
-      `Le technicien est indisponible du ${jourMetier(indisponibilite.debut)} ${heureMetier(indisponibilite.debut)} au ${jourMetier(indisponibilite.fin)} ${heureMetier(indisponibilite.fin)}${motif}.`,
+      `Le technicien est indisponible du ${momentLisible(indisponibilite.debut)} au ${momentLisible(indisponibilite.fin)}${motif}.`,
     );
   }
+}
+
+/** Jour métier « AAAA-MM-JJ » écrit comme l'écran l'affiche : « JJ/MM/AAAA ». */
+function jourLisible(jour: string): string {
+  const [annee, mois, quantieme] = jour.split('-');
+  return `${quantieme}/${mois}/${annee}`;
+}
+
+/** Instant écrit à l'heure de La Réunion : « JJ/MM/AAAA HH:MM ». */
+function momentLisible(instant: Date): string {
+  return `${jourLisible(jourMetier(instant))} ${heureMetier(instant)}`;
 }
 
 /** RG02 : seule une intervention « à planifier » peut être affectée (cycle de vie, 5.1). */
