@@ -228,6 +228,27 @@ describe('versDocumentJournal', () => {
     });
   });
 
+  it('US30 : SUGGESTION_IA garde le résultat seul, jamais le texte ni la suggestion', () => {
+    const action = {
+      type: 'SUGGESTION_IA' as const,
+      auteur: GESTIONNAIRE,
+      resultat: 'SUGGESTION' as const,
+      // Surplus qu'un appelant pourrait passer par erreur : la demande ne doit pas entrer.
+      texte: 'Mme Grondin, 0692123456, fuite sous l’évier',
+      suggestion: { description: 'Fuite sous l’évier' },
+    };
+
+    const document = versDocumentJournal(action, DATE);
+
+    expect(document).toEqual({
+      date: DATE,
+      action: 'SUGGESTION_IA',
+      auteur: { id: 2, role: 'GESTIONNAIRE' },
+      entite: { type: 'utilisateur', id: 2 },
+      contexte: { resultat: 'SUGGESTION' },
+    });
+  });
+
   it('ne recopie de l’auteur que son identifiant et son rôle', () => {
     const utilisateurComplet = { id: 7, role: 'TECHNICIEN', email: 'k@exemple.fr', nom: 'Benali' };
 
