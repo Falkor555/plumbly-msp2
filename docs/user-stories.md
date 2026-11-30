@@ -1,6 +1,6 @@
 # User stories — Plumbly
 
-Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
+Ce document détaille les 33 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
 
 ## Priorisation MoSCoW
 
@@ -8,7 +8,7 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 | --- | --- | --- |
 | **M** — Must | Indispensable au MVP, livré en semaine 2 | 19 |
 | **S** — Should | Important, livré si le temps le permet | 11 |
-| **C** — Could | Confort, prévu pour une version suivante | 2 |
+| **C** — Could | Confort, prévu pour une version suivante | 3 |
 | **W** — Won't | Hors périmètre de cette version (voir cahier des charges, 3.3) | — |
 
 ## Vue d'ensemble
@@ -20,6 +20,7 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 | US03 | Comptes | Gérer les comptes utilisateurs | Administrateur | M | #13 |
 | US04 | Comptes | Réinitialiser son mot de passe | Tous | S | #13, #14 |
 | US05 | Comptes | Modifier son profil | Tous | C | — |
+| US34 | Comptes | Suivre un guide à la première connexion | Tous | C | #62 |
 | US06 | Clients | Créer un client | Gestionnaire | M | #15, #16 |
 | US07 | Clients | Gérer les adresses d'un client | Gestionnaire | M | #15, #16 |
 | US08 | Clients | Rechercher un client | Gestionnaire | M | #15, #16 |
@@ -91,6 +92,18 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 
 - **Étant donné** ma page profil, **quand** je modifie mon nom ou mon téléphone, **alors** les changements sont enregistrés.
 - **Étant donné** que je change mon mot de passe, **quand** je valide, **alors** l'ancien mot de passe m'est demandé.
+
+### US34 — Suivre un guide à la première connexion · Could
+
+**En tant qu'**utilisateur, **je veux** un guide court à ma première connexion **afin de** trouver seul les fonctions utiles de mon écran.
+
+- **Étant donné** que je n'ai ni terminé ni passé le guide et que mon mot de passe provisoire est changé, **quand** j'arrive sur la page d'accueil de mon rôle, **alors** le guide de mon rôle se lance (RG36).
+- **Étant donné** que mon mot de passe provisoire n'est pas encore changé, **quand** je me connecte, **alors** le guide ne se lance pas (RG36).
+- **Étant donné** une version du guide plus récente que celle que j'ai vue, **quand** j'arrive sur ma page d'accueil, **alors** le guide se lance (RG36).
+- **Étant donné** le guide affiché, **quand** je clique sur « Terminer » ou « Passer le guide », **alors** il ne se relance plus, même sur un autre appareil (RG37).
+- **Étant donné** le guide affiché, **quand** je le ferme avec la croix ou `Échap`, **alors** rien n'est enregistré et il revient au prochain chargement de l'application (RG37).
+- **Étant donné** un guide déjà vu, **quand** je clique sur « Revoir le guide », **alors** il se relance sur ma page d'accueil (RG37).
+- **Étant donné** que je suis technicien et que je n'ai pas d'intervention aujourd'hui, **quand** le guide se lance, **alors** les étapes sur les interventions sont ignorées.
 
 ---
 

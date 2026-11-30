@@ -119,6 +119,7 @@ Les besoins sont exprimés en user stories, priorisées selon la méthode MoSCoW
 | US03 | En tant qu'administrateur, je veux créer, modifier et désactiver des comptes afin de gérer l'accès à l'application. | M | Un compte désactivé ne peut plus se connecter |
 | US04 | En tant qu'utilisateur, je veux réinitialiser mon mot de passe afin de retrouver l'accès à mon compte. | S | Lien à usage unique, valable 30 minutes |
 | US05 | En tant qu'utilisateur, je veux consulter et modifier mes informations afin de les garder à jour. | C | Changement de mot de passe avec saisie de l'ancien |
+| US34 | En tant qu'utilisateur, je veux un guide court à ma première connexion afin de trouver seul les fonctions utiles de mon écran. | C | Adapté au rôle ; lancé une fois le mot de passe provisoire changé (RG36) ; peut être passé, reporté ou revu (RG37) |
 
 ### 4.2 Clients
 
@@ -278,6 +279,14 @@ stateDiagram-v2
 | Consulter la signature d'une intervention | Oui | Oui | Les siennes |
 | Consulter le tableau de bord | Oui | Oui (partiel) | Non |
 | Import et export de données | Oui | Oui | Non |
+| Suivre et revoir le guide de première connexion | Oui | Oui | Oui |
+
+### 5.7 Guide de première connexion
+
+| ID | Règle |
+| --- | --- |
+| RG36 | Le guide se lance automatiquement sur la page d'accueil du rôle (`/planning` ou `/ma-tournee`), une fois le mot de passe provisoire changé, si la version vue par l'utilisateur est absente ou inférieure à la version courante du guide. |
+| RG37 | « Terminer » et « Passer le guide » enregistrent la version courante. Fermer la bulle (croix, `Échap`) n'enregistre rien : le guide revient au prochain chargement de l'application. La version enregistrée ne diminue jamais. « Revoir le guide » le relance à la demande, sans condition et sans rien enregistrer d'autre. |
 
 ## 6. Besoins non fonctionnels
 
@@ -454,7 +463,7 @@ Le modèle relationnel comporte 11 tables PostgreSQL, complétées par une colle
 
 | Entité | Attributs principaux | Relations |
 | --- | --- | --- |
-| Utilisateur | id, e-mail (unique), mot de passe haché, nom, prénom, rôle, actif, mot de passe à changer, dernière connexion, créé le | 0 ou 1 technicien ; 0 à n jetons |
+| Utilisateur | id, e-mail (unique), mot de passe haché, nom, prénom, rôle, actif, mot de passe à changer, dernière connexion, version du guide vue, créé le | 0 ou 1 technicien ; 0 à n jetons |
 | Jeton de rafraîchissement | id, empreinte du jeton, expire le, révoqué le | 1 utilisateur |
 | Jeton de réinitialisation | id, empreinte du jeton, expire le, utilisé le | 1 utilisateur |
 | Technicien | id, téléphone, couleur planning, archivé, archivé le | 1 utilisateur ; 0 à n indisponibilités ; 0 à n tournées |
@@ -520,6 +529,13 @@ Les tests unitaires répondent aux attendus du CCP 1 (composants métier testés
 | TI12 | Création d'une tournée pour une date passée | 400 ou 409 |
 | TI13 | Création d'une deuxième tournée pour le même technicien et la même date | 409 |
 | TI14 | Réordonnancement avec deux interventions au même ordre | 400 ou 409, transaction annulée |
+| TI15 | Version du guide lue par un compte neuf | 200, `versionVue` nulle |
+| TI16 | Enregistrement de la version du guide | 204, version relue, rien dans le journal |
+| TI17 | Enregistrement d'une version plus petite, ou simultané | 204, la plus grande version est gardée |
+| TI18 | Version du guide invalide | 400, rien n'est écrit |
+| TI19 | Routes du guide sans jeton | 401 |
+| TI20 | Un technicien enregistre sa version du guide | La version de la gestionnaire ne change pas |
+| TI21 | Routes du guide avec chacun des trois rôles | 200 et 204 |
 
 ### 10.3 Organisation
 

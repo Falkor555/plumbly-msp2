@@ -28,6 +28,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | Domaine | Routes simulées | Faux serveur |
 | --- | --- | --- |
 | Connexion | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /users/me` | `handlersAuthentification.ts` |
+| Guide de première connexion | `GET /onboarding`, `PUT /onboarding` | `handlersGuide.ts` |
 | Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
 | Interventions (terrain) | `GET /interventions/:id`, démarrage, fin avec ou sans signature, compte rendu, signature | `handlersInterventions.ts` |
 | Clients et adresses | liste, fiche, création, modification, archivage, adresses, historique | `handlersClients.ts` |
@@ -75,10 +76,21 @@ Hoarau;Alix;06921;;3 rue du Port;97420;Le Port
 - **Séparateur de l'import** : `;` ou `,` seulement, détecté sur la ligne d'en-têtes (`;` à égalité) ou choisi dans l'assistant.
 - **En-têtes de l'import** : reconnus sans tenir compte de la casse, des accents, des espaces, de `_`, `-` et `.`, par les seuls synonymes de l'API (`Tel`, `Mobile`, `Portable`, `Courriel`, `CP`, `Commune`, `Digicode`…, liste complète dans `docs/import-export-csv.md`, section 4.3). Toute autre colonne est ignorée, sauf si l'assistant lui attribue un champ ; un champ obligatoire sans colonne (téléphone, rue, code postal, ville, nom ou raison sociale) fait refuser le fichier.
 - **Taille** : 1 Mo au plus, contrôlé par l'écran avant l'envoi ; 1 000 000 caractères et 1 000 lignes de données au plus, refusés en 400 par le faux serveur. Le 413 de l'API (corps de plus de 1,5 Mo) n'est pas simulé. L'export est limité à 5 000 lignes comme l'API.
+- **Guide de première connexion** : la version vue est gardée en mémoire ; le guide se relance donc après chaque rechargement de la page.
 - Ni journal des actions (RG25), ni verrou d'import (409 « Un import est déjà en cours »), ni transaction (RG29) : tout se passe en mémoire, dans un seul onglet.
-- Hors connexion et `GET /users`, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
+- Hors connexion, guide et `GET /users`, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
 
 Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm run format`).
+
+## Guide de première connexion
+
+Un guide de quelques bulles se lance à la première connexion (US34, RG36, RG37, ADR 0015), dans `src/guide/` :
+
+- **Étapes** : `etapes.ts`, une liste par rôle. Une étape cible un élément par son attribut `data-guide` ; sans `cible`, la bulle est centrée.
+- **Ajouter une étape** : poser `data-guide="ma-cible"` sur l'élément, dans une page d'accueil de rôle (`/planning`, `/ma-tournee`) ou dans la barre commune, puis ajouter `{ cible: 'ma-cible', titre, texte }` à la liste. Titre et texte sont du texte fixe : Driver.js les insère en HTML. `etapes.test.tsx` échoue si une cible manque à l'écran ; une cible absente à l'usage (technicien sans intervention) fait seulement ignorer l'étape.
+- **Relancer le guide chez tous** : après une nouvelle fonctionnalité, augmenter `VERSION_GUIDE` d'une unité dans `etapes.ts`.
+- **Page qui charge des données** : poser `data-guide-attente` sur ses messages de chargement et d'échec (et sur une action en cours) ; le guide ne se lance qu'une fois l'attribut retiré (`pagePrete.ts`).
+- **Driver.js** : seul `moteurVisite.ts` l'importe ; le style de la bulle est dans `index.css`, sous `.guide-plumbly`.
 
 ## Tests
 
