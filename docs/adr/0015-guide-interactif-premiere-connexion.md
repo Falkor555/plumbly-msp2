@@ -1,6 +1,6 @@
 # 0015. Guide interactif à la première connexion, avec Driver.js
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-11-26
 - **Décideurs** : Loïc BOTSY, Arnaud BIDEL
 
