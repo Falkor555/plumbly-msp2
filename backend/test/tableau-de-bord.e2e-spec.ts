@@ -118,6 +118,16 @@ describe('TI09 : tableau de bord sur les données du seed', () => {
     });
   });
 
+  it('TI09 : le seed ne date aucune demande après le début, la fin ou l’annulation de l’intervention', async () => {
+    const incoherentes = await application.prisma.$queryRaw<{ id: number }[]>`
+      SELECT id_intervention AS id
+      FROM intervention
+      WHERE cree_le > debut_prevu OR cree_le > demarree_le
+         OR cree_le > terminee_le OR cree_le > annulee_le`;
+
+    expect(incoherentes).toEqual([]);
+  });
+
   it('TI09 : les totaux de l’API égalent le nombre d’interventions du seed', async () => {
     const reponse = await requetesEn(application.app, admin)
       .get('/dashboard/activity')

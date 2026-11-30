@@ -353,6 +353,11 @@ async function creerInterventions(
   const [aujourdhui, demain] = jours;
   const tournees = await creerTournees(tx, comptes, jours);
   const commun = { idCreateur: comptes.idGestionnaire, urgence: Urgence.NORMALE };
+  // Une intervention planifiée a été demandée avant sa tournée : sans cette date, elle serait
+  // « créée » à l'heure du seed, après son début, et fausserait le délai de traitement (US27).
+  const demandeDeLaVeille = new Date(
+    heureReunion(aujourdhui, 7).getTime() - 24 * MILLISECONDES_PAR_HEURE,
+  );
 
   await tx.intervention.createMany({
     data: [
@@ -385,6 +390,7 @@ async function creerInterventions(
         ordreTournee: 2,
         debutPrevu: heureReunion(aujourdhui, 10),
         demarreeLe: heureReunion(aujourdhui, 10, 10),
+        creeLe: demandeDeLaVeille,
       },
       {
         ...commun,
@@ -396,6 +402,7 @@ async function creerInterventions(
         idTournee: tournees.duJour,
         ordreTournee: 3,
         debutPrevu: heureReunion(aujourdhui, 14),
+        creeLe: demandeDeLaVeille,
       },
       // Tournée de demain.
       {
@@ -408,6 +415,7 @@ async function creerInterventions(
         idTournee: tournees.deDemain,
         ordreTournee: 1,
         debutPrevu: heureReunion(demain, 8),
+        creeLe: demandeDeLaVeille,
       },
       {
         ...commun,
@@ -419,6 +427,7 @@ async function creerInterventions(
         idTournee: tournees.deDemain,
         ordreTournee: 2,
         debutPrevu: heureReunion(demain, 13, 30),
+        creeLe: demandeDeLaVeille,
       },
       // À planifier : l'urgente, créée il y a 5 h, doit être signalée au tableau de bord (RG19).
       {
@@ -454,6 +463,8 @@ async function creerInterventions(
         description: 'WC bouché.',
         statut: StatutIntervention.ANNULEE,
         dureeEstimeeMin: 45,
+        // Demandée avant d'être annulée.
+        creeLe: ilYA(30),
         annuleeLe: ilYA(20),
         motifAnnulation: 'Le client a résolu le problème lui-même.',
       },
