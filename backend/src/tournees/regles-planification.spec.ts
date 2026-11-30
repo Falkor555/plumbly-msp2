@@ -67,6 +67,14 @@ describe('règles de planification', () => {
       );
     });
 
+    it('RG10 : refuse en 409 une indisponibilité sans motif, sans parenthèses vides', () => {
+      const absence = { debut: mardi('07:00'), fin: mardi('12:00'), motif: null };
+
+      expect(() => verifierDisponibilite(creneauDe(mardi('08:00'), 60), [absence])).toThrow(
+        /indisponible du 2026-12-08 07:00 au 2026-12-08 12:00\.$/,
+      );
+    });
+
     it('accepte un créneau qui commence à la fin de l’indisponibilité', () => {
       const conges = { debut: mardi('07:00'), fin: mardi('12:00'), motif: null };
 
