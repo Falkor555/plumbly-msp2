@@ -47,6 +47,13 @@ Dans l'application, **les jetons de `index.css` font foi**. `#F97316` n'atteint 
 blanc : il ne sert jamais pour un texte. Il reste celui du point du logo, qui n'est pas soumis à
 l'exigence de contraste.
 
+## Intégration dans l'application
+
+- Page vitrine : `frontend/src/vitrine/`, affichée à la racine sans session (US35). Le formulaire de
+  démonstration, les liens « Mentions légales » et « Contact » ne sont pas repris.
+- Logo : `frontend/src/commun/Logo.tsx` (page de connexion, vitrine) et `frontend/public/favicon.svg`.
+- Captures de l'intégration : `captures/integration/`.
+
 ## Données de démonstration
 
 Les maquettes montrent la journée du **jeudi 24 octobre 2024** (c'était bien un jeudi) et les
@@ -54,9 +61,11 @@ interventions **IT-897 à IT-910** : IT-897 et IT-901 terminées, IT-904 en cour
 IT-907 planifiées, IT-908 à IT-910 à planifier. Les compteurs de la vue jour (3 à planifier,
 2 planifiées, 1 en cours, 2 terminées) correspondent à ces interventions.
 
-Points à reprendre lors de l'intégration (les exports restent tels quels) :
+Points corrigés dans l'intégration (`frontend/src/vitrine/donneesDemo.ts`) ; les exports restent tels quels :
 
-- l'heure affichée sur le mobile est 09:42, alors qu'IT-901 (09:00–11:30) est déjà « Terminée » ;
+- l'heure affichée sur le mobile est 09:42, alors qu'IT-901 (09:00–11:30) est déjà « Terminée »
+  (elle se termine désormais à 09:15) ;
+- IT-905 est « Planifiée » à 08:30, donc en retard à 09:42 (elle commence désormais à 10:30) ;
 - le bloc « Compte rendu » montre IT-904 « Validé & Clôturé » alors qu'elle est « En cours » dans
   le planning et sur le mobile ;
 - le libellé « Validé & Clôturé » n'est pas un statut de l'application (À planifier, Planifiée,

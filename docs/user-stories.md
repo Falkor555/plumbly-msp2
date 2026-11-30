@@ -21,6 +21,7 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 | US04 | Comptes | Réinitialiser son mot de passe | Tous | S | #13, #14 |
 | US05 | Comptes | Modifier son profil | Tous | C | — |
 | US34 | Comptes | Suivre un guide à la première connexion | Tous | C | #62 |
+| US35 | Comptes | Découvrir Plumbly avant de se connecter | Visiteur | C | #78 |
 | US06 | Clients | Créer un client | Gestionnaire | M | #15, #16 |
 | US07 | Clients | Gérer les adresses d'un client | Gestionnaire | M | #15, #16 |
 | US08 | Clients | Rechercher un client | Gestionnaire | M | #15, #16 |
@@ -106,6 +107,15 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 - **Étant donné** le guide affiché, **quand** je le ferme avec la croix ou `Échap`, **alors** rien n'est enregistré et il revient au prochain chargement de l'application (RG37).
 - **Étant donné** un guide déjà vu, **quand** je clique sur « Revoir le guide », **alors** il se relance sur ma page d'accueil (RG37).
 - **Étant donné** que je suis technicien et que je n'ai pas d'intervention aujourd'hui, **quand** le guide se lance, **alors** les étapes sur les interventions sont ignorées.
+
+### US35 — Découvrir Plumbly avant de se connecter · Could
+
+**En tant que** visiteur, **je veux** une page qui présente Plumbly **afin de** comprendre ce que l'application apporte avant de me connecter.
+
+- **Étant donné** que je n'ai pas de session, **quand** j'ouvre la racine du site, **alors** la page de présentation s'affiche (et non plus la connexion).
+- **Étant donné** la page de présentation, **quand** je clique sur « Se connecter », **alors** j'arrive sur la page de connexion, dont le logo me ramène à la présentation.
+- **Étant donné** que je suis déjà connecté, **quand** j'ouvre la racine du site, **alors** j'arrive sur la page d'accueil de mon rôle.
+- **Étant donné** la page de présentation, **quand** elle s'affiche, **alors** elle n'appelle pas l'API et ne collecte aucune donnée (pas de formulaire).
 
 ---
 

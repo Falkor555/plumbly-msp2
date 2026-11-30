@@ -121,6 +121,7 @@ Les besoins sont exprimés en user stories, priorisées selon la méthode MoSCoW
 | US04 | En tant qu'utilisateur, je veux réinitialiser mon mot de passe afin de retrouver l'accès à mon compte. | S | Lien à usage unique, valable 30 minutes |
 | US05 | En tant qu'utilisateur, je veux consulter et modifier mes informations afin de les garder à jour. | C | Changement de mot de passe avec saisie de l'ancien |
 | US34 | En tant qu'utilisateur, je veux un guide court à ma première connexion afin de trouver seul les fonctions utiles de mon écran. | C | Adapté au rôle ; lancé une fois le mot de passe provisoire changé (RG36) ; peut être passé, reporté ou revu (RG37) |
+| US35 | En tant que visiteur, je veux une page qui présente Plumbly afin de comprendre ce que l'application apporte avant de me connecter. | C | Affichée à la racine sans session ; mène à la connexion ; ni appel à l'API ni formulaire |
 
 ### 4.2 Clients
 
