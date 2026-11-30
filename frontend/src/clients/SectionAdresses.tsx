@@ -2,6 +2,7 @@ import { type ReactNode, type Ref, useId } from 'react';
 import type { Adresse } from '../api/types';
 import { dateMetier } from '../commun/dates';
 import { type ActionsDeLaFiche, BoutonDeLaFiche, Section } from '../commun/ElementsDeLaFiche';
+import { LienItineraire } from '../commun/LiensContact';
 import type { ActionFiche } from './FenetreDeLaFiche';
 import { separerAdresses } from './presentation';
 
@@ -37,6 +38,7 @@ export function SectionAdresses({ adresses, actions, refTitre }: Props) {
           adresses={enService}
           actions={actions}
           derniereEnService={enService.length <= 1}
+          avecItineraire
         />
         {archivees.length > 0 && <ListeAdresses titre="Archivées" adresses={archivees} />}
       </div>
@@ -50,9 +52,17 @@ interface PropsListe {
   actions?: ActionsDeLaFiche<ActionFiche>;
   /** RG21 : il ne reste qu'une adresse en service, qui ne peut donc pas être archivée. */
   derniereEnService?: boolean;
+  /** #49 : réservé aux adresses en service, on ne se rend plus à une adresse archivée. */
+  avecItineraire?: boolean;
 }
 
-function ListeAdresses({ titre, adresses, actions, derniereEnService = false }: PropsListe) {
+function ListeAdresses({
+  titre,
+  adresses,
+  actions,
+  derniereEnService = false,
+  avecItineraire = false,
+}: PropsListe) {
   const idTitre = useId();
   return (
     <div>
@@ -64,7 +74,7 @@ function ListeAdresses({ titre, adresses, actions, derniereEnService = false }: 
       ) : (
         <ul aria-labelledby={idTitre} className="mt-2 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {adresses.map((adresse) => (
-            <CarteAdresse key={adresse.id} adresse={adresse}>
+            <CarteAdresse key={adresse.id} adresse={adresse} avecItineraire={avecItineraire}>
               {actions && (
                 <ActionsDeLAdresse
                   adresse={adresse}
@@ -80,7 +90,14 @@ function ListeAdresses({ titre, adresses, actions, derniereEnService = false }: 
   );
 }
 
-function CarteAdresse({ adresse, children }: { adresse: Adresse; children?: ReactNode }) {
+interface PropsCarte {
+  adresse: Adresse;
+  /** Indépendant des actions : l'itinéraire ne modifie rien, un client archivé le garde (RG22). */
+  avecItineraire: boolean;
+  children?: ReactNode;
+}
+
+function CarteAdresse({ adresse, avecItineraire, children }: PropsCarte) {
   return (
     <li className="rounded border border-bordure px-3 py-2 text-sm">
       <p className="font-semibold">{adresse.rue}</p>
@@ -91,6 +108,11 @@ function CarteAdresse({ adresse, children }: { adresse: Adresse; children?: Reac
       {adresse.infosAcces && <p className="mt-1 text-gris-texte">Accès : {adresse.infosAcces}</p>}
       {adresse.archive && adresse.archiveLe && (
         <p className="mt-1 text-gris-texte">Archivée le {dateMetier(adresse.archiveLe)}</p>
+      )}
+      {avecItineraire && (
+        <p className="mt-2">
+          <LienItineraire adresse={adresse} />
+        </p>
       )}
       {children}
     </li>
