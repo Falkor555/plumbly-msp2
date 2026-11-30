@@ -1,8 +1,11 @@
-import { useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { tourneesApi } from '../api/tournees.api';
 import type { Intervention } from '../api/types';
 import { Fenetre } from '../commun/Fenetre';
 import { lienTelephone } from '../commun/liens';
 import { LienItineraire } from '../commun/LiensContact';
+import { messageErreur } from '../commun/messageErreur';
+import { telephoneLisible } from '../commun/telephone';
 import { BlocSignature } from '../signature/BlocSignature';
 import { BadgesIntervention } from './BadgesIntervention';
 import { creneau } from './presentation';
@@ -10,6 +13,10 @@ import { creneau } from './presentation';
 interface Props {
   intervention: Intervention;
   onFermer: () => void;
+  /** Tournée affichée au planning qui contient l'intervention : permet de l'en retirer. */
+  tourneeId?: number;
+  /** US21, RG04 : appelé après le retrait ; sans lui, la fenêtre reste en lecture seule. */
+  onRetiree?: () => void;
 }
 
 /**
@@ -17,8 +24,9 @@ interface Props {
  * du planning déjà chargé, sauf la signature du client (US33) : pour une intervention signée,
  * le bloc « Signature du client » la lit à l'ouverture (GET /interventions/:id/signature), car
  * l'image n'est jamais dans le planning. Une intervention non signée ne fait aucun appel.
+ * Une intervention planifiée, pas encore démarrée, peut être retirée de sa tournée (RG04).
  */
-export function FenetreDetailIntervention({ intervention, onFermer }: Props) {
+export function FenetreDetailIntervention({ intervention, onFermer, tourneeId, onRetiree }: Props) {
   const idTitre = useId();
   const boutonFermer = useRef<HTMLButtonElement>(null);
   const { client, adresse } = intervention;
@@ -52,7 +60,7 @@ export function FenetreDetailIntervention({ intervention, onFermer }: Props) {
             href={lienTelephone(client.telephone)}
             className="block font-semibold text-sarcelle-profonde underline"
           >
-            {client.telephone}
+            {telephoneLisible(client.telephone)}
           </a>
         </Rubrique>
         <Rubrique titre="Adresse">
@@ -75,7 +83,85 @@ export function FenetreDetailIntervention({ intervention, onFermer }: Props) {
           <BlocSignature idIntervention={intervention.id} />
         </div>
       )}
+      {onRetiree && intervention.statut === 'PLANIFIEE' && tourneeId !== undefined && (
+        <RetraitDeLaTournee
+          tourneeId={tourneeId}
+          interventionId={intervention.id}
+          onRetiree={onRetiree}
+        />
+      )}
     </Fenetre>
+  );
+}
+
+const BOUTON_SECONDAIRE =
+  'h-11 rounded border border-gray-300 bg-white px-4 text-sm font-semibold text-sarcelle-profonde hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle disabled:cursor-not-allowed disabled:opacity-50';
+
+interface PropsRetrait {
+  tourneeId: number;
+  interventionId: number;
+  onRetiree: () => void;
+}
+
+/** US21, RG04 : retrait en deux temps (demande, puis confirmation), car il libère le créneau. */
+function RetraitDeLaTournee({ tourneeId, interventionId, onRetiree }: PropsRetrait) {
+  const [confirmation, setConfirmation] = useState(false);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function retirer() {
+    setErreur(null);
+    setEnvoiEnCours(true);
+    try {
+      await tourneesApi.retirerIntervention(tourneeId, interventionId);
+      onRetiree();
+    } catch (cause) {
+      setErreur(messageErreur(cause, 'Retrait impossible'));
+      setEnvoiEnCours(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3 border-t border-bordure px-6 py-4 text-sm">
+      {confirmation ? (
+        <>
+          <p>
+            L’intervention quittera la tournée et reviendra « à planifier ». Les interventions
+            suivantes remontent d’un rang.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={retirer}
+              disabled={envoiEnCours}
+              className="h-11 rounded bg-sarcelle px-4 text-sm font-semibold text-white hover:bg-sarcelle-profonde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Confirmer le retrait
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmation(false)}
+              disabled={envoiEnCours}
+              className={BOUTON_SECONDAIRE}
+            >
+              Garder dans la tournée
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" onClick={() => setConfirmation(true)} className={BOUTON_SECONDAIRE}>
+          Retirer de la tournée
+        </button>
+      )}
+      {erreur && (
+        <p
+          role="alert"
+          className="rounded border border-erreur/30 bg-erreur-fond px-3 py-2 text-erreur-texte"
+        >
+          {erreur}
+        </p>
+      )}
+    </div>
   );
 }
 
