@@ -426,3 +426,25 @@ export interface Alertes {
   enAttente: Intervention[];
   enRetard: Intervention[];
 }
+
+/** Corps de POST /assistant/analyse-demande (US30, docs/api.md 6.15). */
+export interface DemandeAAnalyser {
+  texte: string;
+  /** Client choisi : ses données connues sont retirées du texte côté serveur. */
+  clientId?: number;
+}
+
+/** Champs proposés pour le formulaire de création, déjà validés par l'API. */
+export interface SuggestionIntervention {
+  typeInterventionId: number;
+  urgence: Urgence;
+  dureeEstimeeMin: number;
+  description: string;
+}
+
+/** Raison de l'absence de suggestion : la réponse reste un succès (200). */
+export type MotifSansSuggestion = 'IA_DESACTIVEE' | 'INSUFFISANT' | 'INDISPONIBLE';
+
+export type ReponseAnalyseDemande =
+  | { suggestion: SuggestionIntervention; motif: null }
+  | { suggestion: null; motif: MotifSansSuggestion };

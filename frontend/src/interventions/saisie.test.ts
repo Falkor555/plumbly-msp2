@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fabriquerIntervention } from '../simulation/donneesDemonstration';
 import {
+  avecSuggestion,
   avecType,
   depuisIntervention,
   erreursDeLaSaisie,
@@ -17,6 +18,25 @@ describe('saisie d’une intervention (US14)', () => {
     expect(avecType({ ...SAISIE_VIDE, dureeEstimeeMin: '90' }, DEBOUCHAGE)).toMatchObject({
       typeInterventionId: '3',
       dureeEstimeeMin: '45',
+    });
+  });
+
+  it('US30 : la suggestion remplace les champs de la demande et garde l’adresse choisie', () => {
+    const saisie = { ...SAISIE_VIDE, adresseId: 15, description: 'Texte tapé' };
+
+    const preremplie = avecSuggestion(saisie, {
+      typeInterventionId: 3,
+      urgence: 'URGENTE',
+      dureeEstimeeMin: 60,
+      description: 'Fuite continue sous l’évier.',
+    });
+
+    expect(preremplie).toEqual({
+      adresseId: 15,
+      typeInterventionId: '3',
+      dureeEstimeeMin: '60',
+      urgence: 'URGENTE',
+      description: 'Fuite continue sous l’évier.',
     });
   });
 
