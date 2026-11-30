@@ -3,7 +3,7 @@ import { EcranChargement } from '../commun/EcranChargement';
 import { accueilDe } from './accueil';
 import { useSession } from './session';
 
-/** Adresse inconnue ou racine : l'accueil du rôle, ou la connexion sans session. */
+/** Adresse inconnue : l'accueil du rôle, ou la connexion sans session (la racine : AccueilPublic). */
 export function RedirectionAccueil() {
   const { etat } = useSession();
   if (etat.statut === 'verification') {

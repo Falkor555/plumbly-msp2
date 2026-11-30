@@ -55,9 +55,13 @@ function navigationPrincipale(): HTMLElement {
 }
 
 describe('parcours du mode simulé (npm run dev:simule)', () => {
-  it('US01, US34, US23, US08, US09, US02 : le gestionnaire de démonstration se connecte, voit le planning chargé, passe le guide de première connexion, retrouve Hélène Payet sans accent et l’historique de sa fiche, ouvre la fiche d’un technicien et ses indisponibilités, puis se déconnecte, sans aucune requête non simulée', async () => {
+  it('US35, US01, US34, US23, US08, US09, US02 : le gestionnaire de démonstration passe par la vitrine, se connecte, voit le planning chargé, passe le guide de première connexion, retrouve Hélène Payet sans accent et l’historique de sa fiche, ouvre la fiche d’un technicien et ses indisponibilités, puis se déconnecte, sans aucune requête non simulée', async () => {
     const utilisateur = userEvent.setup();
     render(<App />);
+
+    // La racine montre la vitrine (US35) ; son bouton « Se connecter » mène à la connexion.
+    const enTeteDeLaVitrine = await screen.findByRole('banner');
+    await utilisateur.click(within(enTeteDeLaVitrine).getByRole('link', { name: 'Se connecter' }));
 
     // Connexion par la vraie page : le faux serveur accepte tout mot de passe non vide.
     await utilisateur.type(

@@ -88,7 +88,7 @@ describe('connexion et navigation (US01, US02, US24)', () => {
 
   it('connecte un gestionnaire et l’emmène au planning', async () => {
     serveurApi.use(sansSession, connexionReussie(SOPHIE), planningVide);
-    ouvrir('/');
+    ouvrir('/connexion');
     await seConnecter(SOPHIE.email);
     expect(await screen.findByRole('heading', { level: 1, name: 'Planning' })).toBeInTheDocument();
     expect(screen.getByText('Sophie Martin')).toBeInTheDocument();
@@ -96,7 +96,7 @@ describe('connexion et navigation (US01, US02, US24)', () => {
 
   it('connecte un technicien et l’emmène à sa tournée, sans lien vers le planning', async () => {
     serveurApi.use(sansSession, connexionReussie(KARIM), pasDeTournee);
-    ouvrir('/');
+    ouvrir('/connexion');
     await seConnecter(KARIM.email);
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ma tournée du jour' }),
@@ -159,6 +159,64 @@ describe('connexion et navigation (US01, US02, US24)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+  });
+});
+
+describe('vitrine à la racine du site (US35, #78)', () => {
+  it('US35 : affiche la vitrine à un visiteur sans session, sans le renvoyer vers la connexion', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Organisez vos tournées/ }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('US35 : « Se connecter » mène de la vitrine à la page de connexion', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/');
+    const enTete = await screen.findByRole('banner');
+
+    await userEvent.click(within(enTete).getByRole('link', { name: 'Se connecter' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/connexion');
+  });
+
+  it('US35 : le logo de la page de connexion ramène à la vitrine', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/connexion');
+
+    await userEvent.click(await screen.findByRole('link', { name: "Plumbly, retour à l'accueil" }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Organisez vos tournées/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('US35 : envoie un gestionnaire déjà connecté vers son planning, sans montrer la vitrine', async () => {
+    serveurApi.use(...sessionDe(SOPHIE), planningVide);
+    ouvrir('/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Planning' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /Organisez vos tournées/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US35 : envoie un technicien déjà connecté vers sa tournée', async () => {
+    serveurApi.use(...sessionDe(KARIM), pasDeTournee);
+    ouvrir('/');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ma tournée du jour' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/ma-tournee');
+  });
+
+  it('US35 : une adresse inconnue sans session mène toujours à la connexion, pas à la vitrine', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/adresse-inconnue');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/connexion');
   });
 });
 
