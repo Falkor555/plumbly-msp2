@@ -24,6 +24,7 @@ export interface Brouillon {
   recherche: string;
   statut: string;
   urgence: string;
+  technicienId: string;
   du: string;
   au: string;
 }
@@ -38,6 +39,10 @@ export function lireFiltres(parametres: URLSearchParams): FiltresInterventions {
   const urgence = parametres.get('urgence');
   if (URGENCES.includes(urgence as Urgence)) {
     filtres.urgence = urgence as Urgence;
+  }
+  const technicienId = Number(parametres.get('technicienId'));
+  if (Number.isInteger(technicienId) && technicienId > 0) {
+    filtres.technicienId = technicienId;
   }
   const recherche = parametres.get('recherche')?.trim();
   if (recherche !== undefined && recherche.length >= LONGUEUR_RECHERCHE_MINIMUM) {
@@ -58,10 +63,10 @@ export function lireFiltres(parametres: URLSearchParams): FiltresInterventions {
 
 export function versParametres(filtres: FiltresInterventions): URLSearchParams {
   const parametres = new URLSearchParams();
-  for (const nom of ['recherche', 'statut', 'urgence', 'du', 'au'] as const) {
+  for (const nom of ['recherche', 'statut', 'urgence', 'technicienId', 'du', 'au'] as const) {
     const valeur = filtres[nom];
     if (valeur !== undefined) {
-      parametres.set(nom, valeur);
+      parametres.set(nom, String(valeur));
     }
   }
   if (filtres.page > 1) {
@@ -75,6 +80,7 @@ export function versBrouillon(filtres: FiltresInterventions): Brouillon {
     recherche: filtres.recherche ?? '',
     statut: filtres.statut ?? '',
     urgence: filtres.urgence ?? '',
+    technicienId: filtres.technicienId === undefined ? '' : String(filtres.technicienId),
     du: filtres.du ?? '',
     au: filtres.au ?? '',
   };
