@@ -356,6 +356,18 @@ const ROUTES_QUI_LISENT_LA_REQUETE: RouteQuiLit[] = [
     url: (f) => `/technicians/${f.idTechnicien}/unavailabilities`,
   },
   { methode: 'GET', route: '/tours', profil: 'gestionnaire', url: () => '/tours' },
+  {
+    methode: 'GET',
+    route: '/dashboard/activity',
+    profil: 'gestionnaire',
+    url: () => '/dashboard/activity',
+  },
+  {
+    methode: 'GET',
+    route: '/dashboard/processing-time',
+    profil: 'admin',
+    url: () => '/dashboard/processing-time',
+  },
 ];
 
 /** Routes dont une méthode reçoit @Body() (ou @Query()), lues dans les métadonnées de NestJS. */
@@ -489,7 +501,7 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
     }
   }
 
-  it('TS-05 : la matrice couvre toutes les routes qui lisent un corps (26) ou une requête (9)', () => {
+  it('TS-05 : la matrice couvre toutes les routes qui lisent un corps (26) ou une requête (11)', () => {
     expect(decrireLaMatrice(ROUTES_QUI_LISENT_UN_CORPS)).toEqual(
       routesQuiLisent(RouteParamtypes.BODY),
     );
@@ -497,7 +509,7 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
       routesQuiLisent(RouteParamtypes.QUERY),
     );
     expect([ROUTES_QUI_LISENT_UN_CORPS.length, ROUTES_QUI_LISENT_LA_REQUETE.length]).toEqual([
-      26, 9,
+      26, 11,
     ]);
   });
 

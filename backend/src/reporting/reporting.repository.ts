@@ -1,10 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { FUSEAU_METIER } from '../commun/fuseau-metier.js';
+import { StatutIntervention, Urgence } from '../generated/prisma/client.ts';
+import {
+  INTERVENTION_DETAILLEE,
+  type InterventionDetaillee,
+} from '../interventions/intervention-detaillee.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
   EtapeTournee,
+  InterventionsHorsTournee,
   InterventionsParStatut,
+  ListesDAlertes,
   Periode,
+  SeuilsDAlerte,
   TempsDeTraitement,
   TempsDeTraitementParType,
   TempsMoyenDeTraitement,
@@ -14,6 +22,9 @@ import type {
 type EnteteTournee = Omit<TourneeDetaillee, 'etapes'>;
 
 type LigneTempsDeTraitement = TempsDeTraitement & { typeIntervention: string | null };
+
+/** Contrat d'API, section 6.8 : chaque liste d'alertes compte 50 interventions au plus. */
+export const ALERTES_PAR_LISTE_MAXIMUM = 50;
 
 /**
  * Requêtes de reporting écrites en SQL à la main.
@@ -26,7 +37,11 @@ type LigneTempsDeTraitement = TempsDeTraitement & { typeIntervention: string | n
 export class ReportingRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Requête 1 (agrégation) : nombre d'interventions par technicien actif et par statut. */
+  /**
+   * Requête 1 (agrégation) : nombre d'interventions par technicien actif et par statut.
+   * Une intervention à planifier n'a pas encore de tournée, et l'annulation la retire de la
+   * sienne (#17) : ces deux statuts sont comptés à part, par la requête 4.
+   */
   compterInterventionsParTechnicienEtStatut({
     du,
     au,
@@ -40,11 +55,9 @@ export class ReportingRepository {
         u.nom,
         u.prenom,
         count(i.id_intervention)::int AS total,
-        count(i.id_intervention) FILTER (WHERE i.statut = 'A_PLANIFIER')::int AS "aPlanifier",
         count(i.id_intervention) FILTER (WHERE i.statut = 'PLANIFIEE')::int AS planifiees,
         count(i.id_intervention) FILTER (WHERE i.statut = 'EN_COURS')::int AS "enCours",
-        count(i.id_intervention) FILTER (WHERE i.statut = 'TERMINEE')::int AS terminees,
-        count(i.id_intervention) FILTER (WHERE i.statut = 'ANNULEE')::int AS annulees
+        count(i.id_intervention) FILTER (WHERE i.statut = 'TERMINEE')::int AS terminees
       FROM technicien t
       JOIN utilisateur u ON u.id_utilisateur = t.id_utilisateur
       LEFT JOIN tournee tr
@@ -104,7 +117,10 @@ export class ReportingRepository {
     return { ...entete, etapes };
   }
 
-  /** Requête 3 : temps moyen passé sur place par type d'intervention, avec une ligne d'ensemble. */
+  /**
+   * Requête 3 : délai moyen entre la demande et la fin (US27) et temps moyen passé sur place, par
+   * type d'intervention, avec une ligne d'ensemble.
+   */
   async calculerTempsMoyenDeTraitement({ du, au }: Periode): Promise<TempsMoyenDeTraitement> {
     // Les bornes sont converties une fois en instants UTC (minuit à La Réunion) au lieu de convertir
     // terminee_le ligne par ligne : la colonne reste comparée telle quelle, un index reste utilisable.
@@ -114,6 +130,8 @@ export class ReportingRepository {
       SELECT
         ti.libelle AS "typeIntervention",
         count(*)::int AS "nombreInterventions",
+        round(avg(extract(epoch FROM i.terminee_le - i.cree_le)) / 3600, 1)::float8
+          AS "delaiMoyenHeures",
         round(avg(extract(epoch FROM i.terminee_le - i.demarree_le)) / 60)::int AS "dureeMoyenneMin",
         round(avg(i.duree_estimee_min))::int AS "dureeEstimeeMoyenneMin"
       FROM intervention i
@@ -127,12 +145,62 @@ export class ReportingRepository {
 
     return separerLigneEnsemble(lignes);
   }
+
+  /**
+   * Requête 4 : interventions sans technicien sur la période, demandes reçues et toujours à
+   * planifier d'une part, annulations d'autre part. Mêmes bornes que la requête 3.
+   */
+  async compterInterventionsHorsTournee({ du, au }: Periode): Promise<InterventionsHorsTournee> {
+    const [compteurs] = await this.prisma.$queryRaw<InterventionsHorsTournee[]>`
+      WITH bornes AS (
+        SELECT
+          ${du}::date::timestamp AT TIME ZONE ${FUSEAU_METIER} AS debut,
+          (${au}::date + 1)::timestamp AT TIME ZONE ${FUSEAU_METIER} AS fin
+      )
+      SELECT
+        count(*) FILTER (
+          WHERE i.statut = 'A_PLANIFIER' AND i.cree_le >= b.debut AND i.cree_le < b.fin
+        )::int AS "aPlanifier",
+        count(*) FILTER (
+          WHERE i.statut = 'ANNULEE' AND i.annulee_le >= b.debut AND i.annulee_le < b.fin
+        )::int AS annulees
+      FROM intervention i
+      CROSS JOIN bornes b
+      WHERE i.statut IN ('A_PLANIFIER', 'ANNULEE')`;
+    return compteurs;
+  }
+
+  /** Les trois listes d'alertes du tableau de bord (US28, RG19, RG20), les plus anciennes d'abord. */
+  async listerAlertes(seuils: SeuilsDAlerte): Promise<ListesDAlertes<InterventionDetaillee>> {
+    const aPlanifierCreeesAvant = (instant: Date, urgence?: Urgence) =>
+      this.prisma.intervention.findMany({
+        ...INTERVENTION_DETAILLEE,
+        where: { statut: StatutIntervention.A_PLANIFIER, urgence, creeLe: { lt: instant } },
+        orderBy: [{ creeLe: 'asc' }, { id: 'asc' }],
+        take: ALERTES_PAR_LISTE_MAXIMUM,
+      });
+    const [urgencesNonPlanifiees, enAttente, enRetard] = await Promise.all([
+      aPlanifierCreeesAvant(seuils.urgenceCreeeAvant, Urgence.URGENTE),
+      aPlanifierCreeesAvant(seuils.demandeCreeeAvant),
+      this.prisma.intervention.findMany({
+        ...INTERVENTION_DETAILLEE,
+        where: {
+          statut: StatutIntervention.PLANIFIEE,
+          debutPrevu: { lt: seuils.debutPrevuAvant },
+        },
+        orderBy: [{ debutPrevu: 'asc' }, { id: 'asc' }],
+        take: ALERTES_PAR_LISTE_MAXIMUM,
+      }),
+    ]);
+    return { urgencesNonPlanifiees, enAttente, enRetard };
+  }
 }
 
 function separerLigneEnsemble(lignes: LigneTempsDeTraitement[]): TempsMoyenDeTraitement {
   const parType: TempsDeTraitementParType[] = [];
   let ensemble: TempsDeTraitement = {
     nombreInterventions: 0,
+    delaiMoyenHeures: null,
     dureeMoyenneMin: null,
     dureeEstimeeMoyenneMin: null,
   };

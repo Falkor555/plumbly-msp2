@@ -370,6 +370,8 @@ async function creerInterventions(
         debutPrevu: heureReunion(aujourdhui, 8),
         demarreeLe: heureReunion(aujourdhui, 8, 5),
         termineeLe: heureReunion(aujourdhui, 8, 50),
+        // Demande reçue la veille : délai de 24,8 h jusqu'à la fin (US27, tableau de bord).
+        creeLe: new Date(heureReunion(aujourdhui, 8).getTime() - 24 * MILLISECONDES_PAR_HEURE),
         compteRendu: 'Joint du siphon remplacé, plus de fuite constatée.',
       },
       {
@@ -442,6 +444,8 @@ async function creerInterventions(
         idTypeIntervention: chauffeEau.id,
         description: 'Devis accepté : remplacement du cumulus de 150 L.',
         dureeEstimeeMin: 180,
+        // En attente depuis plus de 48 h : signalée au tableau de bord (US28).
+        creeLe: ilYA(72),
       },
       {
         ...commun,
