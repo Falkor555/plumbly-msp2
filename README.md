@@ -120,7 +120,7 @@ npm run test        # tests unitaires du back-end puis du front-end
 npm run test:e2e    # tests d'intégration de l'API (Docker doit tourner)
 ```
 
-Chaque dossier a aussi ses propres scripts (`npm run test`, `npm run test:watch`, `npm run test:cov` dans `backend/`).
+Chaque dossier a aussi ses propres scripts (`npm run test`, `npm run test:watch`, `npm run test:cov` dans `backend/` et dans `frontend/`). Le rapport de couverture s'ouvre dans `coverage/index.html` du dossier concerné.
 
 Les tests d'intégration démarrent eux-mêmes une base PostgreSQL 17 jetable avec Testcontainers : Docker Desktop doit être lancé, mais `docker compose up` n'est pas nécessaire. Le premier lancement télécharge l'image, les suivants prennent une dizaine de secondes.
 
