@@ -5,6 +5,7 @@ import type { JeuDeDemonstration } from './donneesDemonstration';
 import { creerHandlersAuthentification } from './handlersAuthentification';
 import { creerHandlersClients, creerSequencesDesClients } from './handlersClients';
 import { creerHandlersExportImport } from './handlersExportImport';
+import { creerHandlersGuide } from './handlersGuide';
 import { creerHandlersInterventions } from './handlersInterventions';
 import { creerHandlersPlanning } from './handlersPlanning';
 import { creerHandlersTechniciens } from './handlersTechniciens';
@@ -29,6 +30,7 @@ export function creerHandlersDeSimulation(
   return [
     // En premier : la connexion et le profil conditionnent l'accès à tous les autres écrans.
     ...creerHandlersAuthentification(COMPTES_DEMONSTRATION, options),
+    ...creerHandlersGuide(options),
     ...creerHandlersPlanning(jeu, options),
     ...creerHandlersInterventions(jeu, options),
     // Avant les clients, sinon GET /clients/:id prendrait GET /clients/export (voir le fichier).

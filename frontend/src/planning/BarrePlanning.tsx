@@ -22,7 +22,10 @@ interface Props {
 export function BarrePlanning(props: Props) {
   const { vue, techniciens, technicienId } = props;
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-bordure bg-white p-3">
+    <div
+      data-guide="periode"
+      className="flex flex-wrap items-center gap-3 rounded-lg border border-bordure bg-white p-3"
+    >
       <div className="flex items-center rounded border border-gray-300 bg-white">
         <button
           type="button"

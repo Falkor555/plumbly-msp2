@@ -370,3 +370,10 @@ export interface NouvelleIntervention {
 
 /** Corps de PATCH /interventions/:id (US16) : seuls les champs changés sont envoyés. */
 export type ModificationIntervention = Partial<Omit<NouvelleIntervention, 'adresseId'>>;
+
+// ---------- Guide de première connexion (US34, docs/api.md, section 6.14) ----------
+
+/** GET /onboarding : null tant que l'utilisateur n'a ni terminé ni passé le guide. */
+export interface EtatGuide {
+  versionVue: number | null;
+}

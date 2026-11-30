@@ -70,11 +70,14 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
       />
 
       {etat.statut === 'chargement' && (
-        <p className="text-sm text-gris-texte">Chargement du planning…</p>
+        <p data-guide-attente className="text-sm text-gris-texte">
+          Chargement du planning…
+        </p>
       )}
       {etat.statut === 'erreur' && (
         <div
           role="alert"
+          data-guide-attente
           className="flex items-center gap-3 rounded border border-erreur/30 bg-erreur-fond px-4 py-3 text-sm text-erreur-texte"
         >
           {etat.message}
