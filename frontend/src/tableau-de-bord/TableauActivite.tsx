@@ -12,7 +12,13 @@ export function TableauActivite({ activite }: { activite: Activite }) {
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded border border-bordure bg-white">
+      {/* Défilable au clavier : le tableau peut être plus large que l’écran (RGAA 12.8). */}
+      <div
+        role="region"
+        aria-label="Interventions par technicien et par statut"
+        tabIndex={0}
+        className="overflow-x-auto rounded border border-bordure bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+      >
         <table className="w-full text-left">
           <caption className="sr-only">Interventions par technicien et par statut</caption>
           <thead className="border-b border-bordure bg-gray-50">

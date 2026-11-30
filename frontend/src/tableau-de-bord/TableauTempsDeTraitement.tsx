@@ -19,7 +19,13 @@ export function TableauTempsDeTraitement({ temps }: { temps: TempsDeTraitement }
     );
   }
   return (
-    <div className="overflow-x-auto rounded border border-bordure bg-white">
+    <div
+      role="region"
+      aria-label="Délai moyen de traitement par type d’intervention"
+      tabIndex={0}
+      className="overflow-x-auto rounded border border-bordure bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+    >
+      {/* Défilable au clavier : le tableau peut être plus large que l’écran (RGAA 12.8). */}
       <table className="w-full text-left">
         <caption className="sr-only">Délai moyen de traitement par type d’intervention</caption>
         <thead className="border-b border-bordure bg-gray-50">
