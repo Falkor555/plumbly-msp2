@@ -1,3 +1,4 @@
+import type Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
 import {
   AnalyseurDeDemande,
@@ -10,11 +11,7 @@ import { DUREE_SUGGEREE_MAX, DUREE_SUGGEREE_MIN, URGENCES } from './regles-assis
 /*
  * Adaptateur Claude de l'assistant de saisie (ADR 0012, point 4). Il ne dépend que de
  * ClientMessagesClaude, la partie du client Anthropic qu'il utilise : les tests lui donnent un
- * double, et l'application lui donnera `client.messages` du SDK officiel @anthropic-ai/sdk,
- * dont l'ajout attend l'accord du binôme (CLAUDE.md, « Interdits »).
- *
- * RequeteClaude et ReponseClaude décrivent le sous-ensemble de l'API Messages employé ici ; ils
- * seront remplacés par les types du SDK quand la dépendance sera ajoutée.
+ * double, l'application lui donne `client.messages` du SDK officiel (client-claude.ts).
  */
 
 export const MODELE = 'claude-haiku-5-5';
@@ -23,35 +20,16 @@ export const JETONS_MAXIMUM = 300;
 // ADR 0012, point 6 : au-delà, la gestionnaire attend pour rien ; elle saisit à la main.
 export const DELAI_MS = 5_000;
 
-export interface RequeteClaude {
-  model: string;
-  max_tokens: number;
-  // Claude Haiku 5.5 réfléchit par défaut, et la réflexion compte dans max_tokens : avec 300
-  // jetons, elle pourrait consommer la réponse et la tronquer (max_tokens). Le classement d'une
-  // demande n'en a pas besoin.
-  thinking: { type: 'disabled' };
-  output_config: {
-    effort: 'low';
-    format: { type: 'json_schema'; schema: Record<string, unknown> };
-  };
-  system: string;
-  messages: { role: 'user'; content: string }[];
-}
+// Claude Haiku 5.5 réfléchit par défaut, et la réflexion compte dans max_tokens : avec 300 jetons,
+// elle pourrait consommer la réponse et la tronquer (max_tokens). Le classement d'une demande
+// n'en a pas besoin : thinking est désactivé dans construireRequete().
+export type RequeteClaude = Anthropic.MessageCreateParamsNonStreaming;
 
-export interface ReponseClaude {
-  stop_reason: string | null;
-  content: readonly { type: string; text?: string }[];
-}
-
-export interface OptionsDeRequete {
-  timeout: number;
-  /** 0 : le SDK réessaie sinon deux fois, et le délai réel triplerait (ADR 0012, point 6). */
-  maxRetries: number;
-}
+export type ReponseClaude = Pick<Anthropic.Message, 'stop_reason' | 'content'>;
 
 /** Partie du client Anthropic utilisée : `client.messages` du SDK y répond. */
 export interface ClientMessagesClaude {
-  create(requete: RequeteClaude, options: OptionsDeRequete): Promise<ReponseClaude>;
+  create(requete: RequeteClaude, options: Anthropic.RequestOptions): PromiseLike<ReponseClaude>;
 }
 
 export class AnalyseurClaude extends AnalyseurDeDemande {
@@ -65,6 +43,7 @@ export class AnalyseurClaude extends AnalyseurDeDemande {
   async analyser(demande: DemandeMinimisee): Promise<ResultatAnalyseur> {
     let reponse: ReponseClaude;
     try {
+      // maxRetries 0 : le SDK réessaie sinon deux fois, et le délai réel triplerait (ADR 0012, point 6).
       reponse = await this.client.create(construireRequete(demande), {
         timeout: DELAI_MS,
         maxRetries: 0,
@@ -162,7 +141,7 @@ function consigne(types: readonly TypePropose[]): string {
 
 function texteDe(reponse: ReponseClaude): string {
   return reponse.content
-    .filter((bloc) => bloc.type === 'text' && typeof bloc.text === 'string')
+    .filter((bloc): bloc is Anthropic.TextBlock => bloc.type === 'text')
     .map((bloc) => bloc.text)
     .join('');
 }

@@ -1498,7 +1498,7 @@ Effets :
 - une entrée `SUGGESTION_IA` dans le journal des actions, rattachée à l'utilisateur, avec le résultat (`SUGGESTION`, `IA_DESACTIVEE`, `INSUFFISANT` ou `INDISPONIBLE`), jamais le texte, la suggestion ni le client. Un `400`, un `403` (entrée `ACCES_REFUSE` seulement), un `404` ou un `429` n'en écrivent pas ;
 - la limite de débit compte par utilisateur, pas par adresse IP : les postes du bureau partagent souvent la même adresse.
 
-Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si absente ; toute autre valeur arrête le démarrage) et `ANTHROPIC_API_KEY`. Tant que la dépendance `@anthropic-ai/sdk` n'est pas ajoutée, `IA_ACTIVEE=true` est signalé dans les logs et l'assistant reste désactivé.
+Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si absente ; toute autre valeur arrête le démarrage) et `ANTHROPIC_API_KEY`. `IA_ACTIVEE=true` sans `ANTHROPIC_API_KEY` arrête le démarrage de l'API. Appel au modèle Claude Haiku 5.5 par le SDK officiel `@anthropic-ai/sdk`, sans nouvelle tentative et avec un délai de 5 s.
 
 ## 7. Points ouverts
 
@@ -1517,4 +1517,4 @@ Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si abs
 - [ ] **Mot de passe provisoire** : `mdpAChanger` n'est imposé que par le front ; l'API pourrait refuser les autres routes tant qu'il vaut `true`.
 - [ ] **Limiteur de débit** : l'import et l'export ne sont pas limités en nombre d'appels ; à traiter avec `@nestjs/throttler` en même temps que la connexion (#13).
 - [ ] **Import des types d'intervention** (Could) : non traité par US31.
-- [ ] **Assistant de saisie** (#63) : brancher le client Anthropic (`@anthropic-ai/sdk`) après l'accord du binôme ; savoir si une suggestion a été gardée, modifiée ou ignorée demanderait un champ de plus dans `POST /interventions` (ADR 0012, évolution).
+- [ ] **Assistant de saisie** (#63) : savoir si une suggestion a été gardée, modifiée ou ignorée demanderait un champ de plus dans `POST /interventions` (ADR 0012, évolution).

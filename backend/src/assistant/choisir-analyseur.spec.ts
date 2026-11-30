@@ -1,5 +1,7 @@
+import { AnalyseurClaude } from './analyseur-claude.js';
 import { AnalyseurDesactive } from './analyseur-desactive.js';
 import { choisirAnalyseur, lireIaActivee } from './choisir-analyseur.js';
+import { creerClientClaude } from './client-claude.js';
 
 describe('choix de l’analyseur au démarrage (ADR 0012, point 4)', () => {
   it.each([
@@ -23,23 +25,35 @@ describe('choix de l’analyseur au démarrage (ADR 0012, point 4)', () => {
     },
   );
 
-  it('ADR 0012 : par défaut, l’analyseur est désactivé et rien n’est signalé', () => {
-    const logger = { warn: vi.fn() };
+  it('ADR 0012 : par défaut, l’analyseur est désactivé et aucun client n’est créé', () => {
+    const creerClient = vi.fn();
 
-    const analyseur = choisirAnalyseur({}, logger);
+    const analyseur = choisirAnalyseur({}, creerClient);
 
     expect(analyseur).toBeInstanceOf(AnalyseurDesactive);
     expect(analyseur.actif).toBe(false);
-    expect(logger.warn).not.toHaveBeenCalled();
+    expect(creerClient).not.toHaveBeenCalled();
   });
 
-  it('ADR 0012 : IA_ACTIVEE=true sans client Anthropic branché reste désactivé et le signale', () => {
-    const logger = { warn: vi.fn() };
+  it('ADR 0012 : IA_ACTIVEE=true branche l’adaptateur Claude', () => {
+    const creerClient = vi.fn().mockReturnValue({ create: vi.fn() });
 
-    const analyseur = choisirAnalyseur({ IA_ACTIVEE: 'true' }, logger);
+    const analyseur = choisirAnalyseur({ IA_ACTIVEE: 'true' }, creerClient);
 
-    expect(analyseur.actif).toBe(false);
-    expect(logger.warn).toHaveBeenCalledOnce();
+    expect(analyseur).toBeInstanceOf(AnalyseurClaude);
+    expect(analyseur.actif).toBe(true);
+  });
+
+  it('ADR 0012 : IA_ACTIVEE=true sans ANTHROPIC_API_KEY arrête le démarrage', () => {
+    expect(() => creerClientClaude({ IA_ACTIVEE: 'true', ANTHROPIC_API_KEY: ' ' })).toThrow(
+      'IA_ACTIVEE=true exige ANTHROPIC_API_KEY dans backend/.env.',
+    );
+  });
+
+  it('ADR 0012 : le client du SDK est créé sans appel réseau, avec la clé de l’environnement', () => {
+    const client = creerClientClaude({ ANTHROPIC_API_KEY: 'cle-fictive' });
+
+    expect(typeof client.create).toBe('function');
   });
 
   it('ADR 0012 : l’analyseur désactivé ne propose jamais rien', async () => {

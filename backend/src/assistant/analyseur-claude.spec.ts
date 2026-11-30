@@ -22,8 +22,8 @@ const SORTIE = {
   description: 'Fuite continue sous l’évier.',
 };
 
-function reponse(stop_reason: string | null, texte: string): ReponseClaude {
-  return { stop_reason, content: [{ type: 'text', text: texte }] };
+function reponse(stop_reason: ReponseClaude['stop_reason'], texte: string): ReponseClaude {
+  return { stop_reason, content: [{ type: 'text', text: texte, citations: null }] };
 }
 
 /** Double du client Anthropic : aucun appel réseau, la réponse est fixée par le test. */
@@ -126,7 +126,10 @@ describe('AnalyseurClaude (ADR 0012), avec un faux client', () => {
     const { analyseur } = creerAnalyseur(
       Promise.resolve({
         stop_reason: 'end_turn',
-        content: [{ type: 'thinking' }, { type: 'text', text: JSON.stringify(SORTIE) }],
+        content: [
+          { type: 'thinking', thinking: '', signature: 'signature' },
+          { type: 'text', text: JSON.stringify(SORTIE), citations: null },
+        ],
       }),
     );
 
@@ -169,9 +172,8 @@ describe('AnalyseurClaude (ADR 0012), avec un faux client', () => {
     it('RG39 : le schéma de sortie énumère les types existants et les trois urgences', async () => {
       const [requete] = await requeteEnvoyee();
 
-      const { format } = requete.output_config;
-      expect(format.type).toBe('json_schema');
-      expect(format.schema).toMatchObject({
+      expect(requete.output_config?.format).toMatchObject({ type: 'json_schema' });
+      expect(requete.output_config?.format?.schema).toMatchObject({
         additionalProperties: false,
         properties: {
           typeInterventionId: { type: 'integer', enum: [1, 3] },
