@@ -16,7 +16,7 @@ import { Icone } from './Icone';
  * d'assistance, chacune est résumée par une phrase en sr-only.
  */
 
-const CADRE = 'rounded-lg border border-bordure bg-white';
+const CADRE = 'rounded-lg border border-bordure bg-white text-anthracite';
 const HEURES = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00'];
 
 export function ApercuPlanning() {
@@ -87,7 +87,7 @@ export function ApercuTournee() {
       </figcaption>
       <div
         aria-hidden="true"
-        className="w-64 rounded-xl border-4 border-anthracite bg-fond p-3 text-xs"
+        className="w-64 rounded-xl border-4 border-anthracite bg-fond p-3 text-xs text-anthracite"
       >
         <div className="mb-2 flex justify-between font-semibold">
           <span>{HEURE_DEMO}</span>

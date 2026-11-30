@@ -200,3 +200,27 @@
     scroll-margin-top: 1rem;
   }
 }
+
+/*
+ * Lignes de tournée du panneau de la connexion (PanneauDeMarque.tsx, #78) : tracées une seule
+ * fois en 2,5 s (moins de 5 s, pas de bouton pause requis, WCAG 2.2.2), puis fixes. Aucun
+ * mouvement sous prefers-reduced-motion. pathLength="1" sur chaque tracé.
+ */
+.trace-tournee {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tracer-tournee 2.5s ease-out forwards;
+}
+
+@keyframes tracer-tournee {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-tournee {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

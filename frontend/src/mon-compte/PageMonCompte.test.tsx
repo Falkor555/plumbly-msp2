@@ -137,7 +137,9 @@ describe('mon compte (US05)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le mot de passe' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText('Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.'),
     ).toBeInTheDocument();

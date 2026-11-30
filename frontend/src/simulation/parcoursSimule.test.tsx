@@ -133,7 +133,7 @@ describe('parcours du mode simulé (npm run dev:simule)', () => {
       // Déconnexion : retour à la connexion, session simulée fermée.
       await utilisateur.click(screen.getByRole('button', { name: 'Se déconnecter' }));
       expect(
-        await screen.findByRole('heading', { level: 1, name: 'Connexion' }),
+        await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
       ).toBeInTheDocument();
       expect(compteConnecte()).toBeNull();
       expect(nonSimulees).toEqual([]);

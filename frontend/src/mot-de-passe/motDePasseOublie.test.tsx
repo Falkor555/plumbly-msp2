@@ -68,7 +68,9 @@ describe('demande d’un lien (US04)', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Retour à la connexion' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
   });
 
   it('US04 : envoie l’e-mail saisi, sans jeton d’accès, et affiche le message neutre', async () => {
@@ -148,7 +150,9 @@ describe('choix du nouveau mot de passe (US04)', () => {
     await saisir(NOUVEAU);
     await userEvent.click(bouton());
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/connexion');
     expect(screen.getByRole('status')).toHaveTextContent(
       'Mot de passe réinitialisé. Connectez-vous avec votre nouveau mot de passe.',
@@ -175,7 +179,9 @@ describe('choix du nouveau mot de passe (US04)', () => {
     await saisir(NOUVEAU);
     await userEvent.click(bouton());
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
     expect(lireJetonAcces()).toBeNull();
   });
 
@@ -247,7 +253,7 @@ describe('choix du nouveau mot de passe (US04)', () => {
     await saisir(NOUVEAU);
     await userEvent.click(bouton());
 
-    await screen.findByRole('heading', { level: 1, name: 'Connexion' });
+    await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' });
     expect(JSON.parse(recues[0].corps)).toMatchObject({ jeton: 'second-jeton' });
   });
 });
