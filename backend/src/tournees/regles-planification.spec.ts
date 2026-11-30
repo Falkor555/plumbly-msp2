@@ -71,7 +71,7 @@ describe('règles de planification', () => {
       const absence = { debut: mardi('07:00'), fin: mardi('12:00'), motif: null };
 
       expect(() => verifierDisponibilite(creneauDe(mardi('08:00'), 60), [absence])).toThrow(
-        /indisponible du 2026-12-08 07:00 au 2026-12-08 12:00\.$/,
+        /indisponible du 08\/12\/2026 07:00 au 08\/12\/2026 12:00\.$/,
       );
     });
 
