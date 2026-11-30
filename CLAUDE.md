@@ -12,6 +12,7 @@ Arnaud BIDEL). Tout est écrit en **français** : code métier, commentaires, te
 | Routes, codes d'erreur, pagination `{ data, meta }` | `docs/api.md` (contrat à tenir à jour) |
 | Modèle de données (MCD/MLD) | `docs/modele-donnees.md`, `backend/prisma/schema.prisma` |
 | Décisions techniques | `docs/adr/` (index dans `docs/adr/README.md`) |
+| Maquettes, logo, système de design | `docs/design/` (lire d'abord `docs/design/README.md`) |
 | Import/export CSV | `docs/import-export-csv.md` |
 | Prisma, migrations, seed, journal MongoDB | `backend/README.md` |
 | Mode simulé, MSW, tests front | `frontend/README.md` |
@@ -87,6 +88,17 @@ Relancer seulement les tests en échec pendant une correction :
   Tailwind de `index.css` (`bg-sarcelle`, `text-anthracite`…), pas de couleur en dur.
 - **Accessibilité** : contraste du texte d'au moins **4,5:1** sur son fond (le calculer, surtout
   pour un texte coloré sur fond clair) ; libellés et rôles ARIA utilisables par Testing Library.
+- **Intégration du design** (`docs/design/`) :
+  - le logo se reprend tel quel depuis `docs/design/assets/` : ne jamais le redessiner, ni en
+    changer les couleurs, les tracés ou les proportions ;
+  - les exports Stitch (`references-stitch/`) sont des **références visuelles**, pas du code à
+    copier : on refait l'écran avec nos composants, nos jetons Tailwind et nos textes, sans
+    Tailwind CDN, ni police d'icônes, ni classes Material (`primary-container`…) ;
+  - en cas d'écart, la charte de `index.css` l'emporte sur `DESIGN.md` (orange `#AF4C00`,
+    anthracite `#27313F`) ; `#F97316` ne sert jamais pour un texte ;
+  - n'ajouter aucune fonctionnalité qui n'existe que dans les maquettes (photos, GPS, stocks,
+    devis, facturation, paiements, mode hors ligne…) : ce qui n'a ni user story ni route reste
+    hors périmètre.
 - Routes déclarées dans `App.tsx` (React Router, #9 et #14) ; `RouteProtegee` n'est qu'un confort
   d'affichage : la sécurité reste côté API (401, 403).
 
