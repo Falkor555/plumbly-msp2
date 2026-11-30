@@ -114,10 +114,15 @@ describe('fiche client (US09)', () => {
     const coordonnees = section('Coordonnées');
     expect(within(coordonnees).getByText('Nom').nextSibling).toHaveTextContent('Payet');
     expect(within(coordonnees).getByText('Prénom').nextSibling).toHaveTextContent('Hélène');
-    expect(within(coordonnees).getByRole('link', { name: '0692 12 34 56' })).toHaveAttribute(
+    expect(within(coordonnees).getByText('0692 12 34 56')).toBeVisible();
+    expect(within(coordonnees).getByRole('link', { name: 'Appeler Hélène Payet' })).toHaveAttribute(
       'href',
       'tel:0692123456',
     );
+    // Le numéro lui-même n'est plus un lien : un seul lien tel: par fiche.
+    expect(
+      within(coordonnees).queryByRole('link', { name: '0692 12 34 56' }),
+    ).not.toBeInTheDocument();
     expect(
       within(coordonnees).getByRole('link', { name: 'helene.payet@exemple.re' }),
     ).toHaveAttribute('href', 'mailto:helene.payet@exemple.re');
@@ -145,6 +150,30 @@ describe('fiche client (US09)', () => {
     expect(within(archivees).getByRole('listitem')).toHaveTextContent(
       '8 impasse des Goyaviers97490 Sainte-ClotildeArchivée le 22/11/2026',
     );
+  });
+
+  it('US24 : la fiche client propose « Itinéraire » sur chaque adresse en service, pas sur les archivées', async () => {
+    servirLHistorique([]);
+
+    await ouvrirLaFiche();
+
+    const adresses = section('Adresses');
+    const enService = within(adresses).getByRole('list', { name: 'En service (2)' });
+    const archivees = within(adresses).getByRole('list', { name: 'Archivées (1)' });
+    // getByRole échoue si un élément a plus d'un lien ou n'en a aucun.
+    const liens = within(enService)
+      .getAllByRole('listitem')
+      .map((element) => within(element).getByRole('link', { name: 'Itinéraire (nouvel onglet)' }));
+    expect(liens.map((lien) => lien.getAttribute('href'))).toEqual([
+      'https://www.google.com/maps/dir/?api=1&destination=12%20rue%20des%20Lilas%2C%2097400%20Saint-Denis',
+      'https://www.google.com/maps/dir/?api=1&destination=3%20chemin%20des%20Tamarins%2C%2097430%20Le%20Tampon',
+    ]);
+    for (const lien of liens) {
+      expect(lien).toHaveAttribute('target', '_blank');
+      expect(lien).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    expect(within(archivees).getByRole('listitem')).toHaveTextContent('8 impasse des Goyaviers');
+    expect(within(archivees).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('US09 : n’affiche pas de rubrique « Archivées » sans adresse archivée', async () => {
@@ -189,6 +218,24 @@ describe('fiche client (US09)', () => {
 
     expect(screen.getByText('Archivé')).toBeInTheDocument();
     expect(screen.getByText(/^Client archivé le 24\/11\/2026/)).toBeInTheDocument();
+  });
+
+  it('RG22 : un client archivé garde « Appeler » et « Itinéraire », qui ne modifient rien', async () => {
+    servirLHistorique([]);
+
+    await ouvrirLaFiche({
+      ...heleneDeTest(),
+      archive: true,
+      archiveLe: '2026-11-24T05:00:00.000Z',
+    });
+
+    expect(
+      within(section('Coordonnées')).getByRole('link', { name: 'Appeler Hélène Payet' }),
+    ).toHaveAttribute('href', 'tel:0692123456');
+    const enService = within(section('Adresses')).getByRole('list', { name: 'En service (2)' });
+    expect(
+      within(enService).getAllByRole('link', { name: 'Itinéraire (nouvel onglet)' }),
+    ).toHaveLength(2);
   });
 
   it('US09 : une fiche introuvable affiche le message de l’API, et « Réessayer » la relit', async () => {
