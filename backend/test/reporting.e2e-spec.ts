@@ -9,7 +9,7 @@ import { ReportingService } from '../src/reporting/reporting.service.js';
 
 // Période assez large pour couvrir le seed, dont les tournées sont datées d'aujourd'hui et de demain.
 const TOUTE_LA_PERIODE = { du: '2000-01-01', au: '2100-12-31' };
-const NOMBRE_INTERVENTIONS_DU_SEED = 9;
+const NOMBRE_INTERVENTIONS_DU_SEED = 13;
 
 /** Remplit la base de test avec le seed de l'application (prisma/seed.ts), tel qu'en développement. */
 function lancerLeSeed(): void {
@@ -63,10 +63,10 @@ describe('requêtes SQL de reporting', () => {
         expect.objectContaining({
           nom: 'Grondin',
           prenom: 'Mathieu',
-          total: 2,
+          total: 6,
           planifiees: 2,
           enCours: 0,
-          terminees: 0,
+          terminees: 4,
         }),
         expect.objectContaining({
           nom: 'Hoarau',
@@ -197,18 +197,48 @@ describe('requêtes SQL de reporting', () => {
     it('mesure le délai depuis la demande et la durée sur place, par type et en tout', async () => {
       const temps = await service.consulterTempsDeTraitement(TOUTE_LA_PERIODE);
 
-      // Seed : une seule intervention terminée, demandée la veille à 8 h, démarrée à 8 h 05 et
-      // finie à 8 h 50 (60 min estimées) : 24 h 50 de délai, soit 24,8 h.
-      const mesures = {
-        nombreInterventions: 1,
-        delaiMoyenHeures: 24.8,
-        dureeMoyenneMin: 45,
-        dureeEstimeeMoyenneMin: 60,
-      };
+      // Seed : la fuite du jour (demandée la veille à 8 h, finie à 8 h 50 : 24,8 h et 45 min) et
+      // les quatre interventions terminées de l'historique de Mathieu (prisma/seed.ts).
       expect(temps).toEqual({
         ...TOUTE_LA_PERIODE,
-        parType: [{ typeIntervention: 'Recherche de fuite', ...mesures }],
-        ensemble: mesures,
+        parType: [
+          {
+            typeIntervention: 'Débouchage de canalisation',
+            nombreInterventions: 1,
+            delaiMoyenHeures: 6,
+            dureeMoyenneMin: 50,
+            dureeEstimeeMoyenneMin: 45,
+          },
+          {
+            typeIntervention: 'Installation sanitaire',
+            nombreInterventions: 1,
+            delaiMoyenHeures: 120,
+            dureeMoyenneMin: 260,
+            dureeEstimeeMoyenneMin: 240,
+          },
+          // Deux fuites : 24,8 h et 48 h de délai, 45 et 75 min sur place.
+          {
+            typeIntervention: 'Recherche de fuite',
+            nombreInterventions: 2,
+            delaiMoyenHeures: 36.4,
+            dureeMoyenneMin: 60,
+            dureeEstimeeMoyenneMin: 60,
+          },
+          {
+            typeIntervention: 'Réparation de robinetterie',
+            nombreInterventions: 1,
+            delaiMoyenHeures: 26,
+            dureeMoyenneMin: 35,
+            dureeEstimeeMoyenneMin: 45,
+          },
+        ],
+        ensemble: {
+          // 224,8 h / 5 = 44,96 h, arrondi à 45 ; 465 min / 5 = 93 ; 450 min / 5 = 90.
+          nombreInterventions: 5,
+          delaiMoyenHeures: 45,
+          dureeMoyenneMin: 93,
+          dureeEstimeeMoyenneMin: 90,
+        },
       });
     });
 
