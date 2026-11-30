@@ -89,10 +89,10 @@ describe('TI09 : tableau de bord sur les données du seed', () => {
           idTechnicien: expect.any(Number),
           nom: 'Grondin',
           prenom: 'Mathieu',
-          total: 2,
+          total: 6,
           planifiees: 2,
           enCours: 0,
-          terminees: 0,
+          terminees: 4,
         },
         {
           idTechnicien: expect.any(Number),
@@ -146,22 +146,53 @@ describe('TI09 : tableau de bord sur les données du seed', () => {
     expect(totalAffiche).toBe(await application.prisma.intervention.count());
   });
 
-  it('TI09 : GET /dashboard/processing-time mesure le délai et la durée de l’intervention terminée', async () => {
+  it('TI09 : GET /dashboard/processing-time mesure le délai et la durée des interventions terminées', async () => {
     const reponse = await requetesEn(application.app, admin)
       .get('/dashboard/processing-time')
       .query(periodeDuSeed)
       .expect(200);
 
-    const mesures = {
-      nombreInterventions: 1,
-      delaiMoyenHeures: 24.8,
-      dureeMoyenneMin: 45,
-      dureeEstimeeMoyenneMin: 60,
-    };
+    // La fuite du jour et les quatre interventions de l'historique (deux derniers jours ouvrés).
     expect(reponse.body).toEqual({
       ...periodeDuSeed,
-      parType: [{ typeIntervention: 'Recherche de fuite', ...mesures }],
-      ensemble: mesures,
+      parType: [
+        {
+          typeIntervention: 'Débouchage de canalisation',
+          nombreInterventions: 1,
+          delaiMoyenHeures: 6,
+          dureeMoyenneMin: 50,
+          dureeEstimeeMoyenneMin: 45,
+        },
+        {
+          typeIntervention: 'Installation sanitaire',
+          nombreInterventions: 1,
+          delaiMoyenHeures: 120,
+          dureeMoyenneMin: 260,
+          dureeEstimeeMoyenneMin: 240,
+        },
+        // Deux fuites : 24,8 h et 48 h de délai, 45 et 75 min sur place.
+        {
+          typeIntervention: 'Recherche de fuite',
+          nombreInterventions: 2,
+          delaiMoyenHeures: 36.4,
+          dureeMoyenneMin: 60,
+          dureeEstimeeMoyenneMin: 60,
+        },
+        {
+          typeIntervention: 'Réparation de robinetterie',
+          nombreInterventions: 1,
+          delaiMoyenHeures: 26,
+          dureeMoyenneMin: 35,
+          dureeEstimeeMoyenneMin: 45,
+        },
+      ],
+      ensemble: {
+        // 224,8 h / 5 = 44,96 h, arrondi à 45 ; 465 min / 5 = 93 ; 450 min / 5 = 90.
+        nombreInterventions: 5,
+        delaiMoyenHeures: 45,
+        dureeMoyenneMin: 93,
+        dureeEstimeeMoyenneMin: 90,
+      },
     });
   });
 
