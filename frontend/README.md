@@ -12,6 +12,7 @@ Application monopage de Plumbly (ADR 0004).
 | `npm run preview` | Sert la version construite |
 | `npm run test` | Tests Vitest + React Testing Library (fichiers `src/**/*.test.{ts,tsx}`) |
 | `npm run test:watch` | Mêmes tests, relancés à chaque modification |
+| `npm run test:cov` | Mêmes tests avec le rapport de couverture (`coverage/index.html`) |
 
 Les appels vers `/api` sont relayés par Vite vers l'API (`http://localhost:3000` par défaut, `http://backend:3000` dans Docker).
 
