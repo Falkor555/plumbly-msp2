@@ -9,7 +9,7 @@ export interface RequeteRecue {
   enTetes: Headers;
 }
 
-type MethodeSimulee = 'get' | 'post' | 'patch' | 'delete';
+type MethodeSimulee = 'get' | 'post' | 'patch' | 'put' | 'delete';
 
 /**
  * Simule une route et garde chaque requête reçue, pour vérifier ce que la couche API envoie :

@@ -5,7 +5,7 @@ Ce document définit le contrat de l'API REST de Plumbly : les routes, les donn�
 | Ressources | Responsable |
 | --- | --- |
 | Authentification, utilisateurs, interventions, types d'intervention | Loïc BOTSY |
-| Clients, adresses, techniciens, indisponibilités, tournées, tableau de bord | Arnaud BIDEL |
+| Clients, adresses, techniciens, indisponibilités, tournées, tableau de bord, guide de première connexion | Arnaud BIDEL |
 
 ## 1. Conventions générales
 
@@ -193,6 +193,13 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 | GET | `/dashboard/activity` | ADMIN, GEST | Interventions par statut et par technicien sur une période (SQL manuel) | US26 |
 | GET | `/dashboard/processing-time` | ADMIN | Délai moyen de traitement par type (SQL manuel) | US27 |
 | GET | `/dashboard/alerts` | ADMIN, GEST | Interventions en retard, urgences non planifiées | US28 |
+
+### 5.9 Guide de première connexion — Arnaud
+
+| Méthode | Route | Droits | Rôle de la route | US |
+| --- | --- | --- | --- | --- |
+| GET | `/onboarding` | Connecté | Consulter la dernière version du guide vue | US34 |
+| PUT | `/onboarding` | Connecté | Enregistrer la version du guide terminée ou passée | US34 |
 
 ## 6. Détail des routes
 
@@ -1398,6 +1405,39 @@ Points que le contrat ne fixait pas, ou qu'il fixait autrement, tranchés à l'i
 | `POST /clients/import` | `MIS_A_JOUR` même si aucune valeur ne change ; seuls les champs renseignés qui diffèrent sont écrits. Un client archivé entre l'analyse et le verrou de sa ligne est `IGNORE` |
 | `POST /clients/import` | Une erreur de la base répond le `500` générique (section 3) ; le log de l'API ne garde que le code Prisma, le code PostgreSQL et le nom de la contrainte, jamais le message ni le détail, qui peuvent citer la ligne du fichier |
 | `POST /clients/import` | `CLIENTS_IMPORTES` est écrit aussi pour un import réussi sans aucune ligne enregistrée (compteurs à zéro) ; un `400`, un `409` ou un `500` n'écrit rien |
+
+### 6.14 Guide de première connexion (US34, ADR 0015)
+
+L'utilisateur est celui du jeton : aucun identifiant n'est lu dans l'URL ni dans le corps, chacun ne lit et n'écrit que sa propre version. Le front connaît la version courante du guide et décide de le lancer (RG36) ; l'API ne retient que la dernière version vue.
+
+#### `GET /onboarding` — consulter la version du guide vue (US34)
+
+Réponse `200` ; `versionVue` vaut `null` tant que l'utilisateur n'a ni terminé ni passé le guide :
+
+```json
+{ "versionVue": 1 }
+```
+
+| Erreur | Cas |
+| --- | --- |
+| `401` | Non connecté |
+
+#### `PUT /onboarding` — enregistrer la version du guide terminée ou passée (US34)
+
+| Champ envoyé | Type | Validation |
+| --- | --- | --- |
+| `version` | entier | Obligatoire, de 1 à 1 000 |
+
+Réponse `204`.
+
+| Erreur | Cas |
+| --- | --- |
+| `400` | `version` absente, nulle, en texte, décimale ou hors limites ; champ inconnu ; corps qui n'est pas un objet |
+| `401` | Non connecté |
+
+Effet : une seule requête (`GREATEST`) garde la plus grande des deux versions, celle de la base et celle reçue (RG37). Une version plus petite ou égale répond donc `204` sans rien changer, même si deux appareils enregistrent en même temps. `maj_le` ne change pas.
+
+Aucune entrée dans le journal des actions : voir le guide n'est pas une action métier.
 
 ## 7. Points ouverts
 

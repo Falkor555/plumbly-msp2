@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { PageClients } from './clients/PageClients';
 import { PageFicheClient } from './clients/PageFicheClient';
 import { PageConnexion } from './connexion/PageConnexion';
+import { FournisseurGuide } from './guide/FournisseurGuide';
 import { PageFicheIntervention } from './interventions/PageFicheIntervention';
 import { PageInterventions } from './interventions/PageInterventions';
 import { PageNouvelleIntervention } from './interventions/PageNouvelleIntervention';
@@ -26,28 +27,30 @@ export default function App() {
   return (
     <BrowserRouter>
       <FournisseurSession>
-        <Routes>
-          <Route path="/connexion" element={<PageConnexion />} />
-          <Route path="/mot-de-passe" element={<PageMotDePasse />} />
-          <Route element={<RouteProtegee roles={ROLES_BUREAU} />}>
-            <Route element={<MiseEnPage />}>
-              <Route path="/planning" element={<PagePlanning />} />
-              <Route path="/interventions" element={<PageInterventions />} />
-              <Route path="/interventions/nouvelle" element={<PageNouvelleIntervention />} />
-              <Route path="/interventions/:id" element={<PageFicheIntervention />} />
-              <Route path="/clients" element={<PageClients />} />
-              <Route path="/clients/:id" element={<PageFicheClient />} />
-              <Route path="/techniciens" element={<PageTechniciens />} />
-              <Route path="/techniciens/:id" element={<PageFicheTechnicien />} />
+        <FournisseurGuide>
+          <Routes>
+            <Route path="/connexion" element={<PageConnexion />} />
+            <Route path="/mot-de-passe" element={<PageMotDePasse />} />
+            <Route element={<RouteProtegee roles={ROLES_BUREAU} />}>
+              <Route element={<MiseEnPage />}>
+                <Route path="/planning" element={<PagePlanning />} />
+                <Route path="/interventions" element={<PageInterventions />} />
+                <Route path="/interventions/nouvelle" element={<PageNouvelleIntervention />} />
+                <Route path="/interventions/:id" element={<PageFicheIntervention />} />
+                <Route path="/clients" element={<PageClients />} />
+                <Route path="/clients/:id" element={<PageFicheClient />} />
+                <Route path="/techniciens" element={<PageTechniciens />} />
+                <Route path="/techniciens/:id" element={<PageFicheTechnicien />} />
+              </Route>
             </Route>
-          </Route>
-          <Route element={<RouteProtegee roles={ROLES_TERRAIN} />}>
-            <Route element={<MiseEnPage />}>
-              <Route path="/ma-tournee" element={<PageMaTournee />} />
+            <Route element={<RouteProtegee roles={ROLES_TERRAIN} />}>
+              <Route element={<MiseEnPage />}>
+                <Route path="/ma-tournee" element={<PageMaTournee />} />
+              </Route>
             </Route>
-          </Route>
-          <Route path="*" element={<RedirectionAccueil />} />
-        </Routes>
+            <Route path="*" element={<RedirectionAccueil />} />
+          </Routes>
+        </FournisseurGuide>
       </FournisseurSession>
     </BrowserRouter>
   );

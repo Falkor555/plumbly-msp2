@@ -50,6 +50,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US31 Import CSV des clients | S | `import-clients` › « POST /clients/import/analysis », « POST /clients/import » | Couvert |
 | US32 Export CSV des clients | S | `export-csv` › « GET /clients/export (US32) » ; `import-clients` › « aller-retour export → import (US32) » | Couvert |
 | US33 Signature du client | S | `interventions` › « termine l'intervention et enregistre la signature à l'heure de la clôture » ; `journal` › « une clôture signée écrit SIGNATURE_ENREGISTREE… » | Couvert |
+| US34 Guide de première connexion | C | `guide` › TI15 à TI21 (version vue, droits, validation) ; le déroulé du guide est prouvé par les tests du front (`frontend/src/guide/`) | Couvert |
 
 ## 2. Scénarios de test du cahier des charges (section 10.2)
 
@@ -69,6 +70,13 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | TI12 | Tournée à une date passée : 400 | `tournees` › « TI12 : refuse en 400 une tournée à une date passée » | Couvert |
 | TI13 | Deuxième tournée le même jour : 409 | `tournees` › « TI13 : refuse en 409 une deuxième tournée le même jour… » | Couvert |
 | TI14 | Deux interventions au même rang : 400, rien modifié | `tournees` › « TI14 : refuse en 400 deux fois la même intervention, sans rien modifier » | Couvert |
+| TI15 | Guide : compte neuf, `versionVue` nulle | `guide` › « TI15 : GET /onboarding renvoie null pour un compte neuf » | Couvert |
+| TI16 | Guide : version enregistrée (204), relue par `GET`, sans journal | `guide` › « TI16 : PUT /onboarding répond 204 et enregistre la version, relue par GET », « TI16 : PUT /onboarding n'écrit rien dans le journal des actions » | Couvert |
+| TI17 | Guide : la version ne diminue jamais, même en simultané | `guide` › « TI17 : une version plus petite répond 204 et la base garde la plus grande (RG37) », « TI17 : des enregistrements simultanés gardent la plus grande version (RG37) » | Couvert |
+| TI18 | Guide : version invalide, 400, rien n'est écrit | `guide` › « TI18 : une version … répond 400 sans rien écrire », « TI18 : la base refuse elle-même une version nulle (0), hors de l'API » | Couvert |
+| TI19 | Guide sans jeton : 401 | `guide` › « TI19 : sans jeton, GET et PUT /onboarding répondent 401 sans rien écrire » | Couvert |
+| TI20 | Guide : un utilisateur ne change pas la version d'un autre | `guide` › « TI20 : le PUT du technicien ne change pas la ligne de la gestionnaire » | Couvert |
+| TI21 | Guide : les trois rôles ont accès | `guide` › « TI21 : les trois rôles lisent et enregistrent leur version » | Couvert |
 
 ## 3. Règles de gestion
 
@@ -100,6 +108,8 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | RG24 | Démarrage le jour de la tournée | `interventions` › « refuse en 400 de démarrer une intervention de la tournée de demain » | Couvert |
 | RG25 à RG29 | Import et export CSV | `import-clients`, `export-csv` (droits, encodage, limites, doublons, transaction) | Couvert |
 | RG30 à RG35 | Signature du client | `interventions` › tests de la signature (RG31, RG32, RG34, taille de l'image) | Couvert |
+| RG36 | Lancement du guide selon la version vue | Décision prise par le front : `frontend/src/guide/FournisseurGuide.test.tsx` ; lecture de la version : `guide` › TI15 | Unitaire |
+| RG37 | Version du guide enregistrée, jamais diminuée | `guide` › TI16, TI17 | Couvert |
 
 ## 4. Mesures de sécurité
 

@@ -32,7 +32,10 @@ export function PlanningSemaine({
   onOuvrirJour,
 }: Props) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-bordure bg-white">
+    <div
+      data-guide="planning"
+      className="overflow-x-auto rounded-lg border border-bordure bg-white"
+    >
       <table className="w-full min-w-[960px] table-fixed border-collapse text-left">
         <caption className="sr-only">Planning de la semaine par technicien</caption>
         <thead>
