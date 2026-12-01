@@ -131,3 +131,4 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US03 (Must) : écran | Écran `/comptes` livré, testé côté front (Vitest, MSW) | Fait (#82, PR #99) |
 | US25 | Route et écran livrés | Fait (#93) |
 | US04 (Should) | Routes et écrans livrés | Fait (#94) |
+| US13 (Could) | Routes, écrans et tests d'intégration livrés | Fait (PR #115) |

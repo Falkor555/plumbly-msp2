@@ -16,21 +16,21 @@ Recette faite le 30/11/2026 sur `develop` (a7d7e32), avec l'application lancée 
 
 | US | Parcours joué | Résultat |
 | --- | --- | --- |
-| US01 | Connexion des trois rôles, redirection vers l'accueil du rôle, message générique sur mauvais identifiants | Conforme, sauf la limite de tentatives (voir 4). Le bureau arrive sur `/planning` (RG36), alors que le texte d'US01 annonce le tableau de bord : à aligner |
+| US01 | Connexion des trois rôles, redirection vers l'accueil du rôle, message générique sur mauvais identifiants | Conforme, sauf la limite de tentatives (voir 4). Le bureau arrive sur `/planning` (RG36), alors que le texte d'US01 annonçait le tableau de bord : aligné depuis (bug 10) |
 | US02 | Déconnexion, puis « Précédent » du navigateur | Conforme : retour à la connexion, aucune page protégée |
 | US03 | Création d'un compte (par l'API), mot de passe provisoire imposé à la première connexion | API conforme ; **aucun écran** de gestion des comptes (voir 4) |
 | US06 | Création d'un client : champs obligatoires signalés, e-mail mal formé refusé, client créé | Conforme |
 | US07 | Ajout d'une adresse, refus d'archiver la dernière adresse (RG21) | Conforme |
 | US08 | Recherche sans casse ni accent, par nom, ville, téléphone ; saisie `' OR 1=1 --` | Conforme |
 | US10 | Modification des coordonnées, archivage après confirmation, fiche en lecture seule | Conforme |
-| US11 | Fiche technicien d'un compte technicien ; refus pour un compte gestionnaire | Conforme (le compte doit exister : dépend de l'écran US03) |
+| US11 | Fiche technicien d'un compte technicien ; refus pour un compte gestionnaire | Conforme (le compte doit exister : dépend de l'écran US03, livré depuis, bug 7) |
 | US12 | Indisponibilité avec fin avant début refusée, puis ajoutée et grisée au planning | Conforme |
 | US14 | Création : durée préremplie par le type, urgence, statut « à planifier » | Conforme |
 | US15 | Filtres combinés, conservés au rechargement | **Filtre par technicien absent** : corrigé |
 | US16 | Modification, annulation sans motif refusée, puis avec motif ; fiche annulée non modifiable | Conforme |
 | US17 | Technicien : terminer avec compte rendu et signature, démarrer l'étape suivante | Conforme |
 | US20, US21 | Affectation depuis le planning (tournée créée au besoin) ; refus pendant une indisponibilité (RG10), hors horaires (RG11), sur un créneau occupé (RG09) | Conforme ; **retrait de la tournée (RG04) sans écran** : corrigé |
-| US22 | Réordonner une tournée | Pas d'écran : issue #75 déjà ouverte |
+| US22 | Réordonner une tournée | Pas d'écran : issue #75 déjà ouverte ; corrigé depuis (bug 9) |
 | US23 | Vues jour et semaine, filtre technicien, indisponibilités grisées, détail au clic | Conforme |
 | US24 | Ma tournée du jour sur téléphone (390 px), liens Appeler et Itinéraire, message sans tournée | Conforme |
 | US26 | Tableau de bord de l'administrateur sur une période | Conforme ; délai de traitement incohérent sur le seed : corrigé |
@@ -60,4 +60,4 @@ Reste à l'appréciation du binôme : sur téléphone, l'en-tête de navigation 
 | 7 | US03 : aucun écran de gestion des comptes | Front, #13, #14 (Loïc) | Corrigé (#82) : écran `/comptes` |
 | 8 | US01 : la limite de 5 tentatives compte aussi les connexions réussies, par adresse IP : la 6e connexion correcte reçoit 429 | Back, #13 (Loïc) | Corrigé (#83) : seuls les échecs comptent |
 | 9 | US22 : aucun écran pour réordonner une tournée | Front | Corrigé (#75) |
-| 10 | Accueil du bureau : `/planning` dans le code et RG36, « tableau de bord » dans le texte d'US01 | Docs | À trancher |
+| 10 | Accueil du bureau : `/planning` dans le code et RG36, « tableau de bord » dans le texte d'US01 | Docs | Corrigé : le texte d'US01 et `docs/api.md` suivent le code (`/planning`), comme le guide (RG36) et la démonstration |

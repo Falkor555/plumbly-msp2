@@ -14,19 +14,18 @@ Plumbly centralise ces informations dans un outil unique :
 
 ## Fonctionnalités
 
-Le MVP couvre les user stories « Must » de `docs/user-stories.md` (bilan dans `docs/verification-mvp.md`) :
+Les 35 user stories de `docs/user-stories.md` sont livrées, des « Must » du MVP (bilan dans `docs/verification-mvp.md`) aux « Could » :
 
-- **Connexion et rôles** : administrateur, gestionnaire, technicien ; mot de passe provisoire à changer à la première connexion, mot de passe oublié par e-mail (US04), guide de première connexion par rôle.
-- **Comptes** (administrateur) : création avec un mot de passe provisoire affiché une seule fois et copiable, modification, désactivation et réactivation.
+- **Vitrine** (US35) : page de présentation publique à la racine du site, avec un lien « Se connecter ».
+- **Connexion et rôles** : administrateur, gestionnaire, technicien ; mot de passe provisoire à changer à la première connexion, mot de passe oublié par e-mail (US04), guide de première connexion par rôle, « Mon compte » (prénom, nom, mot de passe).
+- **Comptes** (administrateur) : liste filtrable (recherche, rôle, état), création avec un mot de passe provisoire affiché une seule fois et copiable, modification, désactivation et réactivation ; types d'intervention et leur durée par défaut.
 - **Clients** : liste filtrée sans tenir compte des accents, fiche avec adresses et historique des interventions, export et import CSV.
-- **Techniciens** : fiches, couleur au planning, indisponibilités.
+- **Techniciens** : fiches, couleur au planning, indisponibilités, compétences (US13).
 - **Interventions** : création, filtres (dont le technicien), annulation motivée, cycle de statuts (à planifier, planifiée, en cours, terminée, annulée), historique des statuts lu dans le journal MongoDB.
-- **Planning** : vues jour et semaine, affectation avec contrôle des conflits (créneau occupé, indisponibilité, horaires 7 h – 19 h), retrait d'une tournée, ordre de passage, insertion d'une urgence avec aperçu du décalage.
+- **Planning** : vues jour et semaine, filtres par technicien et par compétence, affectation à une position choisie avec contrôle des conflits (créneau occupé, indisponibilité, horaires 7 h – 19 h), retrait d'une tournée, ordre de passage, insertion d'une urgence avec aperçu du décalage.
 - **Terrain** : « Ma tournée du jour » sur téléphone, démarrage, compte rendu et signature du client à la clôture.
 - **Tableau de bord** : alertes (urgences non planifiées, retards, demandes en attente), activité par technicien ; délai de traitement réservé à l'administrateur.
 - **Assistant de saisie par IA** (US30) : désactivé par défaut, voir plus bas.
-
-Pas encore d'écran : gestion des comptes (US03, création par l'API ou Swagger), réordonnancement d'une tournée (US22, issue #75).
 
 ## Stack technique
 

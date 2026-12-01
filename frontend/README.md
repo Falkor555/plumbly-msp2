@@ -20,7 +20,7 @@ Les appels vers `/api` sont relayés par Vite vers l'API (`http://localhost:3000
 
 `npm run dev:simule` affiche les écrans sans back-end : MSW répond dans le navigateur (`src/simulation/`, service worker `public/mockServiceWorker.js`) avec des données de démonstration et une connexion simulée. Le code de simulation n'entre pas dans `npm run build`.
 
-Le routeur et la connexion étant en place, http://localhost:5173/ redirige vers `/connexion` ; après connexion avec un compte de démonstration (ci-dessous), le gestionnaire arrive sur `/planning` (puis `/clients`, `/techniciens`) et le technicien sur `/ma-tournee`.
+Sans session, http://localhost:5173/ affiche la vitrine (US35), dont « Se connecter » mène à `/connexion` ; après connexion avec un compte de démonstration (ci-dessous), le gestionnaire arrive sur `/planning` (puis `/clients`, `/techniciens`) et le technicien sur `/ma-tournee`.
 
 ### Ce qui est simulé
 

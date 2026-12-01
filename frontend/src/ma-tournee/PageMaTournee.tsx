@@ -7,6 +7,7 @@ import { heureMetier, jourMetier, libelleJourLong } from '../commun/dates';
 import { lienItineraire, lienTelephone } from '../commun/liens';
 import { messageErreur } from '../commun/messageErreur';
 import { statutAtteintMalgreLEchec } from '../commun/statutApresEchec';
+import { telephoneLisible } from '../commun/telephone';
 import { useChargement } from '../commun/useChargement';
 import { BadgesIntervention } from '../planning/BadgesIntervention';
 import { creneau, nombreDInterventions } from '../planning/presentation';
@@ -235,7 +236,7 @@ function EtapeTournee({ id, intervention, numero, onDemarree, onOuvrir }: PropsE
             href={lienTelephone(client.telephone)}
             className="flex h-11 items-center justify-center rounded border border-gray-300 font-semibold text-sarcelle-profonde hover:bg-gray-100"
           >
-            Appeler le client · {client.telephone}
+            Appeler le client · {telephoneLisible(client.telephone)}
           </a>
         </div>
         <ActionsEtape intervention={intervention} onDemarree={onDemarree} onOuvrir={onOuvrir} />
