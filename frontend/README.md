@@ -34,6 +34,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | Interventions (terrain) | `GET /interventions/:id`, démarrage, fin avec ou sans signature, compte rendu, signature | `handlersInterventions.ts` |
 | Clients et adresses | liste, fiche, création, modification, archivage, adresses, historique | `handlersClients.ts` |
 | Techniciens et indisponibilités | liste, fiche, création, modification, archivage, indisponibilités ; `GET /users` (ADMIN) | `handlersTechniciens.ts` |
+| Comptes (ADMIN) | `POST /users`, `PATCH /users/:id`, `POST /users/:id/deactivate`, `POST /users/:id/activate` | `handlersComptes.ts` |
 | Export et import CSV des clients | `GET /clients/export`, `POST /clients/import/analysis`, `POST /clients/import` | `handlersExportImport.ts`, avec `csvSimule.ts` et `analyseImportSimulee.ts` |
 | Types d'intervention | `GET /intervention-types` ; `POST /intervention-types` et `PATCH /intervention-types/:id` (ADMIN), types du seed | `handlersTypesIntervention.ts` |
 | Tableau de bord | `GET /dashboard/activity`, `GET /dashboard/alerts` ; `GET /dashboard/processing-time` répond 403 au gestionnaire, comme l'API | `handlersTableauDeBord.ts` |
@@ -77,13 +78,13 @@ Hoarau;Alix;06921;;3 rue du Port;97420;Le Port
 
 ### Limites du mode simulé
 
-- **Pas de compte ADMIN** : la création d'une fiche technicien demande toujours l'identifiant du compte (8 ou 9, voir plus haut) ; la liste des comptes TECHNICIEN sans fiche, réservée à l'administrateur (`GET /users`), ne s'affiche jamais.
+- **Comptes** : seuls les comptes de démonstration se connectent. Un compte créé sur l'écran des comptes apparaît dans la liste et peut recevoir une fiche technicien, mais ne peut pas se connecter. Connecté en gestionnaire, la création d'une fiche technicien demande l'identifiant du compte (8 ou 9, voir plus haut) ; en administrateur, les comptes TECHNICIEN sans fiche sont proposés dans une liste.
 - **Séparateur de l'import** : `;` ou `,` seulement, détecté sur la ligne d'en-têtes (`;` à égalité) ou choisi dans l'assistant.
 - **En-têtes de l'import** : reconnus sans tenir compte de la casse, des accents, des espaces, de `_`, `-` et `.`, par les seuls synonymes de l'API (`Tel`, `Mobile`, `Portable`, `Courriel`, `CP`, `Commune`, `Digicode`…, liste complète dans `docs/import-export-csv.md`, section 4.3). Toute autre colonne est ignorée, sauf si l'assistant lui attribue un champ ; un champ obligatoire sans colonne (téléphone, rue, code postal, ville, nom ou raison sociale) fait refuser le fichier.
 - **Taille** : 1 Mo au plus, contrôlé par l'écran avant l'envoi ; 1 000 000 caractères et 1 000 lignes de données au plus, refusés en 400 par le faux serveur. Le 413 de l'API (corps de plus de 1,5 Mo) n'est pas simulé. L'export est limité à 5 000 lignes comme l'API.
 - **Guide de première connexion** : la version vue est gardée en mémoire ; le guide se relance donc après chaque rechargement de la page.
 - Ni journal des actions (RG25), ni verrou d'import (409 « Un import est déjà en cours »), ni transaction (RG29) : tout se passe en mémoire, dans un seul onglet.
-- Hors connexion, guide, comptes et types d'intervention, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
+- Hors connexion, guide, comptes (`/users`), types d'intervention et délai de traitement, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
 
 Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm run format`).
 

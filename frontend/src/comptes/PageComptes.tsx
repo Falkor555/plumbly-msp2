@@ -229,6 +229,18 @@ function MotDePasseProvisoire({
   onFermer: () => void;
 }) {
   const { utilisateur, motDePasseProvisoire } = resultat;
+  const [copie, setCopie] = useState<'aucune' | 'faite' | 'impossible'>('aucune');
+
+  async function copier() {
+    try {
+      await navigator.clipboard.writeText(motDePasseProvisoire);
+      setCopie('faite');
+    } catch {
+      // Presse-papiers refusé (navigateur, page non sécurisée) : le mot de passe reste lisible.
+      setCopie('impossible');
+    }
+  }
+
   return (
     <div
       role="status"
@@ -247,9 +259,21 @@ function MotDePasseProvisoire({
         Il ne sera plus affiché : transmettez-le à l’employé, qui le changera à sa première
         connexion.
       </p>
-      <button type="button" onClick={onFermer} className={BOUTON_SECONDAIRE}>
-        J’ai transmis le mot de passe
-      </button>
+      {copie !== 'aucune' && (
+        <p className="text-anthracite">
+          {copie === 'faite'
+            ? 'Mot de passe copié dans le presse-papiers.'
+            : 'Copie impossible dans ce navigateur : sélectionnez le mot de passe pour le copier.'}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => void copier()} className={BOUTON_SECONDAIRE}>
+          Copier le mot de passe
+        </button>
+        <button type="button" onClick={onFermer} className={BOUTON_SECONDAIRE}>
+          J’ai transmis le mot de passe
+        </button>
+      </div>
     </div>
   );
 }

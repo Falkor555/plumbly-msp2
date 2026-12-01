@@ -191,6 +191,35 @@ describe('gestion des comptes (US03)', () => {
     expect(screen.queryByText('Kp7!xz2Lm#9qRt')).not.toBeInTheDocument();
   });
 
+  it('US03 : copie le mot de passe provisoire dans le presse-papiers (#82)', async () => {
+    // setup() avant l'affichage : user-event installe alors son presse-papiers simulé.
+    const utilisateur = userEvent.setup();
+    servirLesComptes();
+    enregistrerLesRequetes('post', '/users', () =>
+      HttpResponse.json(
+        {
+          utilisateur: fabriquerCompte({ id: 9, nom: 'Morel', prenom: 'Lucas', mdpAChanger: true }),
+          motDePasseProvisoire: 'Kp7!xz2Lm#9qRt',
+        },
+        { status: 201 },
+      ),
+    );
+    await ouvrirComptes();
+    await attendreLaListe();
+    await remplir({
+      prenom: 'Lucas',
+      nom: 'Morel',
+      email: 'lucas@plumbly.test',
+      role: 'TECHNICIEN',
+    });
+    await utilisateur.click(within(formulaire()).getByRole('button', { name: 'Créer le compte' }));
+
+    await utilisateur.click(await screen.findByRole('button', { name: 'Copier le mot de passe' }));
+
+    expect(await navigator.clipboard.readText()).toBe('Kp7!xz2Lm#9qRt');
+    expect(screen.getByText('Mot de passe copié dans le presse-papiers.')).toBeInTheDocument();
+  });
+
   it('RG23 : un e-mail déjà utilisé marque le champ et garde la saisie', async () => {
     servirLesComptes();
     enregistrerLesRequetes(
