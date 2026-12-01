@@ -1,6 +1,7 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { Horloge } from '../commun/horloge.js';
+import type { JournalDesActions } from '../journal/journal-des-actions.js';
 import type {
   AuthentificationRepository,
   CompteAvecMotDePasse,
@@ -60,12 +61,14 @@ function creerService(remplacements: Record<string, unknown> = {}) {
     revoquerTousLesJetons: vi.fn().mockResolvedValue(undefined),
     ...remplacements,
   };
+  const journal = { enregistrer: vi.fn().mockResolvedValue(undefined) };
   const service = new AuthentificationService(
     depot as unknown as AuthentificationRepository,
     jwt,
     horloge,
+    journal as unknown as JournalDesActions,
   );
-  return { service, depot };
+  return { service, depot, journal };
 }
 
 describe('connexion (US01)', () => {
@@ -111,6 +114,60 @@ describe('connexion (US01)', () => {
       service.connecter({ email: compte().email, motDePasse: MOT_DE_PASSE }),
     ).rejects.toThrow(new UnauthorizedException('E-mail ou mot de passe incorrect.'));
   });
+});
+
+describe('journal des connexions (RG07, #88)', () => {
+  it('TS-02 : journalise une connexion réussie avec son auteur, après l’ouverture de session', async () => {
+    const { service, depot, journal } = creerService({
+      trouverCompteParEmail: vi.fn().mockResolvedValue(compte()),
+    });
+
+    await service.connecter({ email: compte().email, motDePasse: MOT_DE_PASSE });
+
+    expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+      type: 'CONNEXION_REUSSIE',
+      auteur: { id: 3, role: 'GESTIONNAIRE' },
+    });
+    expect(journal.enregistrer.mock.invocationCallOrder[0]).toBeGreaterThan(
+      depot.creerJetonRafraichissement.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('TS-02 : journalise l’échec sur un e-mail inconnu avec l’e-mail masqué, sans compte', async () => {
+    const { service, journal } = creerService();
+
+    await expect(
+      service.connecter({ email: 'karim.benali@exemple.fr', motDePasse: MOT_DE_PASSE }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+      type: 'CONNEXION_ECHOUEE',
+      emailMasque: 'k***@exemple.fr',
+    });
+  });
+
+  it.each([
+    ['un mot de passe faux', compte(), 'Mauvais#Mot2Passe'],
+    ['un compte désactivé', compte({ actif: false }), MOT_DE_PASSE],
+  ])(
+    'TS-02 : journalise l’échec pour %s avec le compte visé, jamais le mot de passe',
+    async (_cas, trouve, motDePasse) => {
+      const { service, journal } = creerService({
+        trouverCompteParEmail: vi.fn().mockResolvedValue(trouve),
+      });
+
+      await expect(service.connecter({ email: trouve.email, motDePasse })).rejects.toThrow(
+        UnauthorizedException,
+      );
+
+      expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+        type: 'CONNEXION_ECHOUEE',
+        emailMasque: 's***@plomberie-durand.fr',
+        utilisateurId: 3,
+      });
+      expect(JSON.stringify(journal.enregistrer.mock.calls)).not.toContain(motDePasse);
+    },
+  );
 });
 
 describe('rafraîchissement', () => {

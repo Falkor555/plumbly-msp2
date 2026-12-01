@@ -12,6 +12,7 @@ import {
 import type { UtilisateurConnecte } from '../commun/autorisation/utilisateur-connecte.js';
 import { Horloge } from '../commun/horloge.js';
 import { type PageApi, paginer } from '../commun/validation.js';
+import { JournalDesActions } from '../journal/journal-des-actions.js';
 import { UtilisateursRepository } from './utilisateurs.repository.js';
 import type {
   ChangementMotDePasse,
@@ -31,6 +32,7 @@ export class UtilisateursService {
   constructor(
     private readonly depot: UtilisateursRepository,
     private readonly horloge: Horloge,
+    private readonly journal: JournalDesActions,
   ) {}
 
   // ---------- Son propre compte ----------
@@ -77,7 +79,7 @@ export class UtilisateursService {
    * Le mot de passe provisoire est généré par le serveur, conforme à la politique, et renvoyé
    * une seule fois : seule son empreinte est enregistrée.
    */
-  async creer(nouvel: NouvelUtilisateur): Promise<CompteCree> {
+  async creer(nouvel: NouvelUtilisateur, auteur: UtilisateurConnecte): Promise<CompteCree> {
     const motDePasseProvisoire = genererMotDePasseProvisoire();
     const utilisateur = await this.depot.creerUtilisateur(
       nouvel,
@@ -86,6 +88,12 @@ export class UtilisateursService {
     if (utilisateur === null) {
       throw new ConflictException(EMAIL_DEJA_UTILISE);
     }
+    await this.journal.enregistrer({
+      type: 'COMPTE_CREE',
+      auteur: { id: auteur.id, role: auteur.role },
+      utilisateurId: utilisateur.id,
+      role: utilisateur.role,
+    });
     return { utilisateur, motDePasseProvisoire };
   }
 
@@ -122,8 +130,17 @@ export class UtilisateursService {
     if (id === auteur.id) {
       throw new BadRequestException('Un administrateur ne peut pas désactiver son propre compte.');
     }
-    await this.trouver(id);
-    return this.depot.desactiver(id, this.horloge.maintenant());
+    const compte = await this.trouver(id);
+    const desactive = await this.depot.desactiver(id, this.horloge.maintenant());
+    // Un compte déjà désactivé ne change pas : rien à journaliser.
+    if (compte.actif) {
+      await this.journal.enregistrer({
+        type: 'COMPTE_DESACTIVE',
+        auteur: { id: auteur.id, role: auteur.role },
+        utilisateurId: id,
+      });
+    }
+    return desactive;
   }
 
   async activer(id: number): Promise<UtilisateurApi> {

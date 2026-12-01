@@ -138,8 +138,11 @@ export class UtilisateursController {
       'Erreur 409 si l’e-mail est déjà utilisé. Droits : ADMIN.',
   })
   @ApiBody({ schema: { ...SCHEMA_COMPTE, required: ['email', 'nom', 'prenom', 'role'] } })
-  creer(@Body() corps: unknown): Promise<CompteCree> {
-    return this.service.creer(lireNouvelUtilisateur(corps));
+  creer(
+    @Body() corps: unknown,
+    @UtilisateurCourant() auteur: UtilisateurConnecte,
+  ): Promise<CompteCree> {
+    return this.service.creer(lireNouvelUtilisateur(corps), auteur);
   }
 
   @Get(':id')
