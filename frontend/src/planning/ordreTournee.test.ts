@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StatutIntervention } from '../api/types';
-import { deplacer, peutChangerDePlace, peutDeplacer } from './ordreTournee';
+import { deplacer, peutChangerDePlace, peutDeplacer, premierRangInsertion } from './ordreTournee';
 
 function tournee(...statuts: StatutIntervention[]) {
   return statuts.map((statut, index) => ({ id: index + 1, statut }));
@@ -14,6 +14,16 @@ describe('ordre d’une tournée', () => {
     expect(peutChangerDePlace({ statut: 'EN_COURS' })).toBe(false);
     expect(peutChangerDePlace({ statut: 'TERMINEE' })).toBe(false);
     expect(peutChangerDePlace({ statut: 'ANNULEE' })).toBe(false);
+  });
+
+  it.each<[string, StatutIntervention[], number]>([
+    ['au rang 1 d’une tournée vide', [], 1],
+    ['au rang 1 si toutes sont planifiées', ['PLANIFIEE', 'PLANIFIEE'], 1],
+    ['après la dernière en cours', ['PLANIFIEE', 'EN_COURS', 'PLANIFIEE'], 3],
+    ['après la dernière terminée', ['TERMINEE', 'TERMINEE', 'PLANIFIEE'], 3],
+    ['en dernier si la dernière est annulée', ['PLANIFIEE', 'ANNULEE'], 3],
+  ])('RG15, RG16 : l’insertion est possible %s', (_cas, statuts, rang) => {
+    expect(premierRangInsertion(tournee(...statuts))).toBe(rang);
   });
 
   it('US22 : monte une intervention d’un rang en échangeant sa place avec la précédente', () => {
