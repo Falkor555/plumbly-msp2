@@ -25,6 +25,7 @@ const TECHNICIEN: TechnicienAvecCompte = {
     email: 'karim.benali@plomberie-durand.fr',
     actif: true,
   },
+  competences: [{ competence: { id: 3, libelle: 'Débouchage' } }],
 };
 
 const INDISPONIBILITE = {
@@ -51,6 +52,7 @@ function creerService(
       .fn()
       .mockResolvedValue({ id: 4, idTechnicien: 2, fin: new Date('2026-12-10T15:00:00Z') }),
     supprimerIndisponibilite: vi.fn().mockResolvedValue(undefined),
+    remplacerCompetences: vi.fn().mockResolvedValue(undefined),
   };
   const depot = {
     rechercher: vi.fn().mockResolvedValue({ techniciens: [TECHNICIEN], total: 1 }),
@@ -60,6 +62,7 @@ function creerService(
     creer: vi.fn().mockResolvedValue(TECHNICIEN),
     existe: vi.fn().mockResolvedValue(true),
     listerIndisponibilites: vi.fn().mockResolvedValue([]),
+    competencesInconnues: vi.fn().mockResolvedValue([]),
     modifierTechnicien: vi.fn((travail: (ops: OperationsSurTechnicien) => Promise<unknown>) =>
       travail(operations),
     ),
@@ -86,6 +89,7 @@ describe('TechniciensService', () => {
       couleurPlanning: '#1E88E5',
       archive: false,
       archiveLe: null,
+      competences: [{ id: 3, libelle: 'Débouchage' }],
     });
   });
 
@@ -331,5 +335,40 @@ describe('TechniciensService', () => {
       );
       expect(operations.supprimerIndisponibilite).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('compétences des techniciens (US13)', () => {
+  it('US13 : remplace les compétences sur la ligne verrouillée, puis renvoie la fiche', async () => {
+    const { service, operations } = creerService();
+
+    const fiche = await service.modifierCompetences(2, [3, 1]);
+
+    expect(operations.verrouillerTechnicien).toHaveBeenCalledWith(2);
+    expect(operations.remplacerCompetences).toHaveBeenCalledExactlyOnceWith(2, [3, 1]);
+    expect(fiche.competences).toEqual([{ id: 3, libelle: 'Débouchage' }]);
+  });
+
+  it('US13 : refuse en 400 une compétence inconnue, sans rien écrire', async () => {
+    const { service, depot, operations } = creerService();
+    depot.competencesInconnues.mockResolvedValue([99]);
+
+    await expect(service.modifierCompetences(2, [1, 99])).rejects.toThrow(
+      new BadRequestException(['La compétence 99 n’existe pas.']),
+    );
+    expect(operations.remplacerCompetences).not.toHaveBeenCalled();
+  });
+
+  it('US13 : refuse en 400 de modifier un technicien archivé', async () => {
+    const { service, operations } = creerService({ id: 2, archive: true });
+
+    await expect(service.modifierCompetences(2, [1])).rejects.toThrow(BadRequestException);
+    expect(operations.remplacerCompetences).not.toHaveBeenCalled();
+  });
+
+  it('US13 : répond 404 pour un technicien inexistant', async () => {
+    const { service } = creerService(null);
+
+    await expect(service.modifierCompetences(99, [])).rejects.toThrow(NotFoundException);
   });
 });

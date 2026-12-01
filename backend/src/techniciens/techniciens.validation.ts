@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import {
+  estUnIdentifiant,
   estUneDate,
   lireBooleenDeRequete,
   lireCouleur,
@@ -20,7 +21,7 @@ import type {
   NouvelleIndisponibilite,
   PeriodeIndisponibilites,
 } from './techniciens.types.js';
-import { TRIS_TECHNICIENS } from './techniciens.types.js';
+import { NOMBRE_MAXIMUM_DE_COMPETENCES, TRIS_TECHNICIENS } from './techniciens.types.js';
 
 /* Validation des données reçues par les routes des techniciens (contrat d'API, section 6.6). */
 
@@ -67,7 +68,14 @@ export function lireModificationTechnicien(corps: unknown): ModificationTechnici
 
 /** GET /technicians : techniciens en service triés par nom, par défaut. */
 export function lireFiltresTechniciens(requete: Record<string, unknown>): FiltresTechniciens {
-  const champs = lireObjet(requete, ['page', 'limit', 'recherche', 'archives', 'tri']);
+  const champs = lireObjet(requete, [
+    'page',
+    'limit',
+    'recherche',
+    'archives',
+    'tri',
+    'competence',
+  ]);
   const erreurs: string[] = [];
   const filtres: FiltresTechniciens = {
     ...lirePagination(champs, erreurs),
@@ -75,11 +83,51 @@ export function lireFiltresTechniciens(requete: Record<string, unknown>): Filtre
     tri: lireTri(champs, TRIS_TECHNICIENS, 'nom', erreurs),
   };
   const recherche = lireRecherche(champs, erreurs);
+  const competence = lireCompetenceDeRequete(champs.competence, erreurs);
   signalerErreurs(erreurs);
   if (recherche !== undefined) {
     filtres.recherche = recherche;
   }
+  if (competence !== undefined) {
+    filtres.competence = competence;
+  }
   return filtres;
+}
+
+/** Paramètre de requête : du texte, à lire comme un identifiant. */
+function lireCompetenceDeRequete(valeur: unknown, erreurs: string[]): number | undefined {
+  if (valeur === undefined) {
+    return undefined;
+  }
+  const nombre = typeof valeur === 'string' && /^\d+$/.test(valeur) ? Number(valeur) : NaN;
+  if (!estUnIdentifiant(nombre)) {
+    erreurs.push('competence doit être un entier positif');
+    return undefined;
+  }
+  return nombre;
+}
+
+/**
+ * PUT /technicians/:id/competences (US13) : la liste complète, éventuellement vide. Un même
+ * identifiant deux fois est refusé plutôt qu'ignoré : la saisie serait ambiguë.
+ */
+export function lireCompetencesDuTechnicien(corps: unknown): number[] {
+  const champs = lireObjet(corps, ['competenceIds']);
+  const ids = champs.competenceIds;
+  if (!Array.isArray(ids)) {
+    throw new BadRequestException(['competenceIds doit être une liste d’identifiants']);
+  }
+  const erreurs: string[] = [];
+  if (ids.length > NOMBRE_MAXIMUM_DE_COMPETENCES) {
+    erreurs.push(`competenceIds contient au plus ${NOMBRE_MAXIMUM_DE_COMPETENCES} compétences`);
+  }
+  if (!ids.every(estUnIdentifiant)) {
+    erreurs.push('competenceIds ne doit contenir que des entiers positifs');
+  } else if (new Set(ids).size !== ids.length) {
+    erreurs.push('competenceIds contient deux fois la même compétence');
+  }
+  signalerErreurs(erreurs);
+  return ids as number[];
 }
 
 /** POST /technicians/:id/unavailabilities : la fin suit strictement le début. */

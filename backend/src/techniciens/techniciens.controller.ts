@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -17,8 +18,9 @@ import { RolesGuard } from '../commun/autorisation/roles.guard.js';
 import { lireIdentifiant, type PageApi } from '../commun/validation.js';
 import type { IndisponibiliteApi } from '../tournees/tournees.types.js';
 import { TechniciensService } from './techniciens.service.js';
-import type { TechnicienApi } from './techniciens.types.js';
+import type { CompetenceApi, TechnicienApi } from './techniciens.types.js';
 import {
+  lireCompetencesDuTechnicien,
   lireFiltresTechniciens,
   lireModificationTechnicien,
   lireNouveauTechnicien,
@@ -93,6 +95,32 @@ export class TechniciensController {
     return this.service.modifier(lireIdentifiant(id), lireModificationTechnicien(corps));
   }
 
+  /** US13 : la liste envoyée remplace toutes les compétences du technicien. */
+  @Put(':id/competences')
+  @ApiBody({
+    description:
+      'Liste complète des compétences du technicien (identifiants de GET /competences) ; ' +
+      'une liste vide les retire toutes. Refusée en 400 pour un technicien archivé.',
+    schema: {
+      type: 'object',
+      required: ['competenceIds'],
+      properties: {
+        competenceIds: {
+          type: 'array',
+          maxItems: 20,
+          items: { type: 'integer', minimum: 1 },
+          example: [1, 3],
+        },
+      },
+    },
+  })
+  modifierCompetences(@Param('id') id: string, @Body() corps: unknown): Promise<TechnicienApi> {
+    return this.service.modifierCompetences(
+      lireIdentifiant(id),
+      lireCompetencesDuTechnicien(corps),
+    );
+  }
+
   /** US11 : renvoie le technicien archivé (200, aucune ressource n'est créée). */
   @Post(':id/archive')
   @HttpCode(HttpStatus.OK)
@@ -147,5 +175,18 @@ export class TechniciensController {
       lireIdentifiant(id),
       lireIdentifiant(idIndisponibilite),
     );
+  }
+}
+
+/** US13 : liste de référence des compétences, pour la fiche technicien et le planning. */
+@Controller('competences')
+@UseGuards(RolesGuard)
+@Roles('ADMIN', 'GESTIONNAIRE')
+export class CompetencesController {
+  constructor(private readonly service: TechniciensService) {}
+
+  @Get()
+  lister(): Promise<CompetenceApi[]> {
+    return this.service.listerCompetences();
   }
 }

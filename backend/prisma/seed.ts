@@ -150,10 +150,30 @@ async function viderLesTables(tx: Transaction): Promise<void> {
   // en RESTRICT, et remet les identifiants à 1 pour que les données de test soient stables.
   await tx.$executeRaw`
     TRUNCATE TABLE
-      signature_intervention, intervention, tournee, indisponibilite, technicien,
+      signature_intervention, intervention, tournee, indisponibilite, technicien_competence, technicien,
       adresse, client, type_intervention, jeton_rafraichissement, jeton_reinitialisation,
       utilisateur
     RESTART IDENTITY`;
+}
+
+/**
+ * US13 : compétences des trois techniciens en service, prises dans la liste de référence que la
+ * migration a remplie (la table competence n'est pas vidée par le seed).
+ */
+async function attribuerCompetences(tx: Transaction, techniciens: Technicien[]): Promise<void> {
+  const parTechnicien = [
+    ['Sanitaire', 'Débouchage'],
+    ['Chauffage', 'Chauffe-eau'],
+    ['Sanitaire', 'Recherche de fuite'],
+  ];
+  for (const [rang, libelles] of parTechnicien.entries()) {
+    for (const libelle of libelles) {
+      const { id } = await tx.competence.findUniqueOrThrow({ where: { libelle } });
+      await tx.technicienCompetence.create({
+        data: { idTechnicien: techniciens[rang].id, idCompetence: id },
+      });
+    }
+  }
 }
 
 async function creerComptes(tx: Transaction, motDePasseHash: string): Promise<Comptes> {
@@ -626,6 +646,7 @@ async function remplirLaBase(tx: Transaction, motDePasseHash: string): Promise<v
   const types = await creerTypesIntervention(tx);
   const clients = await creerClients(tx);
   await creerIndisponibilite(tx, comptes.techniciens[2], jours);
+  await attribuerCompetences(tx, comptes.techniciens);
   await creerInterventions(tx, comptes, types, clients, jours);
   await creerHistorique(tx, comptes, types, clients);
 }

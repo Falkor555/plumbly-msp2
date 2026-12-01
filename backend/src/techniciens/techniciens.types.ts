@@ -22,6 +22,8 @@ export type TriTechniciens = (typeof TRIS_TECHNICIENS)[number];
 /** GET /technicians (US11). */
 export interface FiltresTechniciens extends Pagination {
   recherche?: string;
+  /** US13 : seulement les techniciens qui ont cette compétence. */
+  competence?: number;
   archives: boolean;
   tri: TriTechniciens;
 }
@@ -39,7 +41,16 @@ export interface PeriodeIndisponibilites {
   au?: string;
 }
 
+/** PUT /technicians/:id/competences (US13) : la liste complète, qui remplace l'ancienne. */
+export const NOMBRE_MAXIMUM_DE_COMPETENCES = 20;
+
 // ---------- Données renvoyées (contrat d'API, section 6.6) ----------
+
+/** Compétence de la liste de référence (US13). */
+export interface CompetenceApi {
+  id: number;
+  libelle: string;
+}
 
 /** Nom, prénom, e-mail et état du compte viennent du compte utilisateur lié, en lecture seule. */
 export interface TechnicienApi {
@@ -53,4 +64,6 @@ export interface TechnicienApi {
   couleurPlanning: string;
   archive: boolean;
   archiveLe: Date | null;
+  /** US13 : triées par libellé. */
+  competences: CompetenceApi[];
 }

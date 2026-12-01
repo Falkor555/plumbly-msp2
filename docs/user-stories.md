@@ -171,6 +171,8 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 **En tant que** gestionnaire, **je veux** renseigner les compétences d'un technicien **afin de** choisir le bon profil.
 
 - **Étant donné** une liste de compétences (sanitaire, chauffage, débouchage…), **quand** je les associe à un technicien, **alors** je peux filtrer les techniciens par compétence lors d'une affectation.
+- **Étant donné** la fiche d'un technicien, **quand** je coche ou décoche ses compétences puis enregistre, **alors** la fiche et la liste des techniciens les affichent ; un technicien archivé ne se modifie plus.
+- **Étant donné** le planning, **quand** je choisis une compétence, **alors** seules les lignes des techniciens qui l'ont restent affichées, pour affecter la bonne personne.
 
 ---
 

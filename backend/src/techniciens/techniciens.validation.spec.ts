@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import {
+  lireCompetencesDuTechnicien,
   lireFiltresTechniciens,
   lireModificationTechnicien,
   lireNouveauTechnicien,
@@ -160,6 +161,43 @@ describe('validation des techniciens', () => {
       expect(messagesDe(() => lireFiltresTechniciens({ tri: 'email' }))).toEqual([
         'tri doit valoir nom, -nom',
       ]);
+    });
+  });
+
+  describe('compétences (US13)', () => {
+    it('US13 : lit le filtre par compétence de la liste', () => {
+      expect(lireFiltresTechniciens({ competence: '3' }).competence).toBe(3);
+    });
+
+    it.each(['0', 'abc', '1.5', '-2'])('US13 : refuse le filtre de compétence « %s »', (valeur) => {
+      expect(messagesDe(() => lireFiltresTechniciens({ competence: valeur }))).toEqual([
+        'competence doit être un entier positif',
+      ]);
+    });
+
+    it('US13 : lit une liste de compétences, vide comprise', () => {
+      expect(lireCompetencesDuTechnicien({ competenceIds: [3, 1] })).toEqual([3, 1]);
+      expect(lireCompetencesDuTechnicien({ competenceIds: [] })).toEqual([]);
+    });
+
+    it.each([
+      [{}, ['competenceIds doit être une liste d’identifiants']],
+      [{ competenceIds: 3 }, ['competenceIds doit être une liste d’identifiants']],
+      [{ competenceIds: [1, '2'] }, ['competenceIds ne doit contenir que des entiers positifs']],
+      [{ competenceIds: [0] }, ['competenceIds ne doit contenir que des entiers positifs']],
+      [{ competenceIds: [2, 2] }, ['competenceIds contient deux fois la même compétence']],
+      [
+        { competenceIds: Array.from({ length: 21 }, (_, rang) => rang + 1) },
+        ['competenceIds contient au plus 20 compétences'],
+      ],
+    ])('US13 : refuse %j', (corps, messages) => {
+      expect(messagesDe(() => lireCompetencesDuTechnicien(corps))).toEqual(messages);
+    });
+
+    it('TS-05 : refuse un champ inconnu à côté de la liste', () => {
+      expect(
+        messagesDe(() => lireCompetencesDuTechnicien({ competenceIds: [], niveau: 'expert' })),
+      ).toEqual(['Le champ niveau n’est pas autorisé']);
     });
   });
 });
