@@ -2,6 +2,7 @@ import { api } from './clientHttp';
 import { TAILLE_PAGE_MAX } from './parametres';
 import type {
   DateIso,
+  EntreeHistorique,
   FinDIntervention,
   Intervention,
   ListePaginee,
@@ -76,6 +77,10 @@ export const interventionsApi = {
   /** US18 : remplace le compte rendu d'une intervention terminée et non signée (RG33). */
   completerCompteRendu: (id: number, compteRendu: string): Promise<Intervention> =>
     api.patch<Intervention>(`/interventions/${id}/report`, { compteRendu }),
+
+  /** US19 : changements de statut lus dans le journal, du plus récent au plus ancien. */
+  historique: (id: number, signal?: AbortSignal): Promise<EntreeHistorique[]> =>
+    api.get<EntreeHistorique[]>(`/interventions/${id}/history`, { signal }),
 
   /** US33 : 404 si l'intervention n'a pas été signée. */
   lireSignature: (id: number, signal?: AbortSignal): Promise<SignatureIntervention> =>

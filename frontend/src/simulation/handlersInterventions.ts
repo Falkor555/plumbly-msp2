@@ -1,11 +1,18 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
-import type { DateIso, FinDIntervention, Intervention, StatutIntervention } from '../api/types';
+import type {
+  DateIso,
+  EntreeHistorique,
+  FinDIntervention,
+  Intervention,
+  PersonneResume,
+  StatutIntervention,
+} from '../api/types';
 import type { JeuDeDemonstration } from './donneesDemonstration';
 
 /*
  * Simulation en mémoire des routes de terrain (docs/api.md, 6.3) : démarrer, terminer avec ou
- * sans signature, compléter le compte rendu, lire la signature. Seules les règles qui changent ce
- * que voit l'écran sont reprises, avec les messages de l'API ; les vraies règles sont dans le back.
+ * sans signature, compléter le compte rendu, lire la signature ; et, pour le bureau, l'historique
+ * des statuts (US19). Seules les règles qui changent ce que voit l'écran sont reprises, avec les messages de l'API ; les vraies règles sont dans le back.
  */
 
 const STATUTS_EN_TOUTES_LETTRES: Record<StatutIntervention, string> = {
@@ -18,6 +25,56 @@ const STATUTS_EN_TOUTES_LETTRES: Record<StatutIntervention, string> = {
 
 // L'empreinte n'est pas calculée ici : seul le serveur en a besoin.
 const EMPREINTE_FICTIVE = '3f8a'.repeat(16);
+
+type Auteur = NonNullable<EntreeHistorique['auteur']>;
+
+function versAuteur(personne: PersonneResume, role: Auteur['role']): Auteur {
+  return { id: personne.id, nom: personne.nom, prenom: personne.prenom, role };
+}
+
+/** Transitions d'une intervention en tournée, dans l'ordre où elles se produisent (RG07). */
+const TRANSITIONS: Array<[StatutIntervention, StatutIntervention]> = [
+  ['A_PLANIFIER', 'PLANIFIEE'],
+  ['PLANIFIEE', 'EN_COURS'],
+  ['EN_COURS', 'TERMINEE'],
+];
+
+/**
+ * Historique reconstitué à partir du statut et des dates de l'intervention, comme l'écrirait le
+ * back à chaque transition : la simulation n'a pas de journal. Une date absente du jeu de
+ * démonstration est remplacée par la dernière mise à jour. Du plus récent au plus ancien.
+ */
+function historiqueSimule(
+  intervention: Intervention,
+  technicienDeLaTournee: PersonneResume,
+): EntreeHistorique[] {
+  const gestionnaire = versAuteur(intervention.createur, 'GESTIONNAIRE');
+  const technicien = versAuteur(technicienDeLaTournee, 'TECHNICIEN');
+  const atteintes = TRANSITIONS.findIndex(([, apres]) => apres === intervention.statut) + 1;
+  const dates = [
+    intervention.majLe,
+    intervention.demarreeLe ?? intervention.majLe,
+    intervention.termineeLe ?? intervention.majLe,
+  ];
+  const entrees: EntreeHistorique[] = TRANSITIONS.slice(0, atteintes).map(
+    ([avant, apres], rang) => ({
+      date: dates[rang],
+      action: 'STATUT_MODIFIE',
+      auteur: rang === 0 ? gestionnaire : technicien,
+      avant: { statut: avant },
+      apres: { statut: apres },
+    }),
+  );
+  if (intervention.signature) {
+    entrees.push({
+      date: intervention.signature.signeeLe,
+      action: 'SIGNATURE_ENREGISTREE',
+      auteur: technicien,
+      contexte: { empreinte: EMPREINTE_FICTIVE },
+    });
+  }
+  return entrees.reverse();
+}
 
 function erreur(statusCode: number, message: string | string[]) {
   return HttpResponse.json({ statusCode, message }, { status: statusCode });
@@ -51,6 +108,12 @@ export function creerHandlersInterventions(
   }
 
   return [
+    http.get(urlApi('/interventions/:id/history'), ({ params }) => {
+      const trouvee = trouverDansUneTournee(Number(params.id));
+      if (!trouvee) return erreur(404, 'Intervention introuvable.');
+      return HttpResponse.json(historiqueSimule(trouvee.intervention, trouvee.technicien));
+    }),
+
     http.get(urlApi('/interventions/:id'), ({ params }) => {
       const trouvee = trouverDansUneTournee(Number(params.id));
       if (!trouvee) return erreur(404, 'Intervention introuvable.');
