@@ -69,5 +69,5 @@ Les tests TI09 (`backend/test/tableau-de-bord.e2e-spec.ts`) et ceux du reporting
 
 - **L'API ne démarre pas** : `docker compose logs backend` ; le plus souvent `JWT_SECRET` ou un mot de passe de base modifié (voir le dépannage du README).
 - **« Trop de tentatives »** à la connexion (5 échecs pour le même e-mail) : `docker compose restart backend`.
-- **Pas de Docker** : `npm run dev:simule` dans `frontend/` montre les mêmes écrans avec des données simulées (comptes `@plumbly.demo`), sans journal MongoDB ni compte administrateur.
+- **Pas de Docker** : `npm run dev:simule` dans `frontend/` montre les mêmes écrans avec des données simulées (comptes `@plumbly.demo`), sans journal MongoDB ; l'administrateur simulé est `admin@plumbly.demo`.
 - **Rien ne marche** : dérouler les captures de `captures-24` dans l'ordre du tableau.

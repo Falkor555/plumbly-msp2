@@ -126,7 +126,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 
 | Élément | Raison | Suite |
 | --- | --- | --- |
-| US22 (Must) : écran | Route testée, mais aucun écran ne réordonne une tournée | Issue #75 |
-| US03 (Must) : écran | Routes `/users` testées, mais aucun écran de gestion des comptes | Issue à créer (vérification #23) |
+| US22 (Must) : écran | Bouton « Ordre » du planning, testé côté front (Vitest, MSW) | Fait (#75) |
+| US03 (Must) : écran | Écran `/comptes` livré, testé côté front (Vitest, MSW) | Fait (#82, PR #99) |
 | US25 | Route et écran livrés | Fait (#93) |
 | US04 | Mot de passe oublié non développé | Dépend de Mailpit |

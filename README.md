@@ -17,10 +17,11 @@ Plumbly centralise ces informations dans un outil unique :
 Le MVP couvre les user stories « Must » de `docs/user-stories.md` (bilan dans `docs/verification-mvp.md`) :
 
 - **Connexion et rôles** : administrateur, gestionnaire, technicien ; mot de passe provisoire à changer à la première connexion, guide de première connexion par rôle.
+- **Comptes** (administrateur) : création avec un mot de passe provisoire affiché une seule fois et copiable, modification, désactivation et réactivation.
 - **Clients** : liste filtrée sans tenir compte des accents, fiche avec adresses et historique des interventions, export et import CSV.
 - **Techniciens** : fiches, couleur au planning, indisponibilités.
 - **Interventions** : création, filtres (dont le technicien), annulation motivée, cycle de statuts (à planifier, planifiée, en cours, terminée, annulée), historique des statuts lu dans le journal MongoDB.
-- **Planning** : vues jour et semaine, affectation avec contrôle des conflits (créneau occupé, indisponibilité, horaires 7 h – 19 h), retrait d'une tournée.
+- **Planning** : vues jour et semaine, affectation avec contrôle des conflits (créneau occupé, indisponibilité, horaires 7 h – 19 h), retrait d'une tournée, ordre de passage, insertion d'une urgence avec aperçu du décalage.
 - **Terrain** : « Ma tournée du jour » sur téléphone, démarrage, compte rendu et signature du client à la clôture.
 - **Tableau de bord** : alertes (urgences non planifiées, retards, demandes en attente), activité par technicien ; délai de traitement réservé à l'administrateur.
 - **Assistant de saisie par IA** (US30) : désactivé par défaut, voir plus bas.
@@ -174,7 +175,7 @@ Pour montrer les écrans sans Docker, depuis `frontend/` :
 npm run dev:simule
 ```
 
-MSW répond à la place de l'API, avec ses propres données (comptes `gestion@plumbly.demo` et `technicien@plumbly.demo`, n'importe quel mot de passe non vide). Détails et limites dans [frontend/README.md](frontend/README.md).
+MSW répond à la place de l'API, avec ses propres données (comptes `admin@plumbly.demo`, `gestion@plumbly.demo` et `technicien@plumbly.demo`, n'importe quel mot de passe non vide). Détails et limites dans [frontend/README.md](frontend/README.md).
 
 ### Assistant de saisie par IA (désactivé par défaut)
 
