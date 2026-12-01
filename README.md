@@ -12,16 +12,20 @@ Plumbly centralise ces informations dans un outil unique :
 - **pour le plombier** : la liste de ses interventions du jour, dans l'ordre de la tournée, avec les informations utiles (client, adresse, nature du problème) ;
 - **pour l'entreprise** : moins de temps perdu, moins d'oublis et un historique des interventions.
 
-## Fonctionnalités envisagées
+## Fonctionnalités
 
-> Liste indicative, susceptible d'évoluer au fil du développement.
+Le MVP couvre les user stories « Must » de `docs/user-stories.md` (bilan dans `docs/verification-mvp.md`) :
 
-- Gestion des clients et de leurs adresses d'intervention
-- Création et suivi des interventions (statut : à planifier, planifiée, en cours, terminée)
-- Gestion des techniciens et de leurs disponibilités
-- Planification des tournées et affectation des interventions
-- Vue planning (jour / semaine) par technicien
-- Authentification et rôles (gestionnaire, technicien)
+- **Connexion et rôles** : administrateur, gestionnaire, technicien ; mot de passe provisoire à changer à la première connexion, guide de première connexion par rôle.
+- **Clients** : liste filtrée sans tenir compte des accents, fiche avec adresses et historique des interventions, export et import CSV.
+- **Techniciens** : fiches, couleur au planning, indisponibilités.
+- **Interventions** : création, filtres (dont le technicien), annulation motivée, cycle de statuts (à planifier, planifiée, en cours, terminée, annulée), historique des statuts lu dans le journal MongoDB.
+- **Planning** : vues jour et semaine, affectation avec contrôle des conflits (créneau occupé, indisponibilité, horaires 7 h – 19 h), retrait d'une tournée.
+- **Terrain** : « Ma tournée du jour » sur téléphone, démarrage, compte rendu et signature du client à la clôture.
+- **Tableau de bord** : alertes (urgences non planifiées, retards, demandes en attente), activité par technicien ; délai de traitement réservé à l'administrateur.
+- **Assistant de saisie par IA** (US30) : désactivé par défaut, voir plus bas.
+
+Pas encore d'écran : gestion des comptes (US03, création par l'API ou Swagger), réordonnancement d'une tournée (US22, issue #75).
 
 ## Stack technique
 
@@ -66,7 +70,7 @@ Certaines requêtes sont toutefois **écrites directement en SQL**, avec `$query
 plumbly-msp2/
 ├── frontend/            # Application React (Vite) : voir frontend/README.md
 ├── backend/             # API NestJS : voir backend/README.md
-├── docs/                # Cahier des charges, ADR, modèle de données
+├── docs/                # Cahier des charges, ADR, API, modèle de données, démonstration
 ├── docker-compose.yml   # Front, API, PostgreSQL et MongoDB pour le développement
 ├── .env.example         # Modèle des variables d'environnement (copier en .env)
 ├── eslint.config.mjs    # Configuration ESLint commune au front et au back
@@ -74,55 +78,141 @@ plumbly-msp2/
 └── package.json         # Outillage commun (lint, formatage)
 ```
 
-## Installation et lancement
+## Installation et lancement (Windows, PowerShell)
 
-### Prérequis
+Les commandes ci-dessous se tapent dans **PowerShell**, pas dans l'invite `cmd` : fnm, qui fournit Node, n'y est pas chargé.
 
-- [Docker Desktop](https://www.docker.com/) (avec WSL2 sous Windows) et Docker Compose
-- [Node.js](https://nodejs.org/) 24 LTS (version indiquée dans `.nvmrc`), pour le lint et le développement hors conteneur
+### 1. Prérequis
 
-### Démarrage avec Docker
+| Outil | Version | Vérification |
+| --- | --- | --- |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) avec WSL2 | récent | `docker version` (Docker Desktop doit être lancé) |
+| [Git](https://git-scm.com/) | 2.4x ou plus | `git --version` ; régler `git config --global core.autocrlf input` |
+| [fnm](https://github.com/Schniz/fnm) et Node.js | 24 (fichier `.nvmrc`) | `node -v` doit afficher `v24.x` |
 
-```bash
+Si `node` est introuvable dans un nouveau PowerShell, ajouter cette ligne au profil (`notepad $PROFILE`) puis rouvrir PowerShell :
+
+```powershell
+fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+```
+
+### 2. Récupérer le projet et installer les dépendances
+
+```powershell
 git clone https://github.com/Falkor555/plumbly-msp2.git
 cd plumbly-msp2
-cp .env.example .env   # PowerShell : Copy-Item .env.example .env, puis remplacer les « a-changer »
-docker compose up --build
+fnm use                      # Node 24, d'après .nvmrc
+npm install                  # outillage commun : ESLint, Prettier
+npm install --prefix backend
+npm install --prefix frontend
+```
+
+Les dépendances du poste servent au lint, aux tests et à l'éditeur ; les conteneurs Docker ont les leurs.
+
+### 3. Créer le fichier `.env`
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Remplacer chaque `a-changer` :
+
+| Variable | Valeur à mettre |
+| --- | --- |
+| `POSTGRES_PASSWORD`, `MONGO_PASSWORD` | Un mot de passe **en lettres et chiffres seulement** (il est inséré dans une URL de connexion : `@`, `:`, `/` ou `#` la casseraient) |
+| `JWT_SECRET` | Une clé aléatoire, générée par `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`. **Sans elle, l'API refuse de démarrer** |
+| `SEED_MOT_DE_PASSE` | Le mot de passe de tous les comptes de démonstration (12 caractères au moins, avec majuscule, minuscule, chiffre et caractère spécial, comme l'exige la politique de l'application) |
+| `IA_ACTIVEE`, `ANTHROPIC_API_KEY` | Laisser vides : l'assistant de saisie reste désactivé et aucune donnée ne sort du poste |
+
+`.env` n'est jamais versionné. Pour lancer l'API ou les commandes Prisma hors Docker, copier aussi les lignes commentées de la fin de `.env.example` dans `backend/.env`, avec les mêmes mots de passe.
+
+### 4. Lancer l'application
+
+```powershell
+docker compose up --build            # premier lancement (quelques minutes)
+docker compose up -d --build -V      # après l'ajout d'une dépendance (recrée node_modules)
 ```
 
 | Service | Adresse | Rôle |
 | --- | --- | --- |
 | Front-end | http://localhost:5173 | Application React ; `/api` est relayé vers l'API |
-| API | http://localhost:3000/api/v1 | API NestJS |
-| PostgreSQL | `localhost:5432` | Données métier |
-| MongoDB | `localhost:27017` | Journal des actions |
+| API | http://localhost:3000/api/v1 | API NestJS ; documentation Swagger sur http://localhost:3000/api/docs (hors production) |
+| PostgreSQL | `localhost:5432` | Données métier (pgAdmin ou DBeaver) |
+| MongoDB | `localhost:27017` | Journal des actions (MongoDB Compass) |
 
-Les ports sont réglables dans `.env` si l'un d'eux est déjà occupé sur le poste. Les services sont réglés sur le fuseau horaire `Indian/Reunion` (variable `TZ`). Le code de `frontend/` et `backend/` est monté dans les conteneurs : une modification est rechargée à chaud.
+Les ports se changent dans `.env` si l'un d'eux est déjà pris (par exemple `POSTGRES_PORT=5433` quand un PostgreSQL est installé sur le poste). Les services tournent au fuseau `Indian/Reunion`. Le code de `frontend/` et `backend/` est monté dans les conteneurs : une modification est rechargée à chaud. Les migrations sont appliquées au démarrage de l'API.
 
 Arrêt : `docker compose down` (ajouter `-v` pour effacer aussi les données des bases).
 
-### Lint et formatage
+### 5. Charger le jeu de démonstration
 
-À la racine du dépôt, après un `npm install` :
+Dans un second PowerShell, l'application étant lancée :
 
-```bash
-npm run lint           # ESLint sur frontend/ et backend/
-npm run format:check   # vérifie la mise en forme Prettier
-npm run format         # applique la mise en forme
+```powershell
+docker compose exec backend npx prisma db seed
 ```
 
-### Lancer les tests
+Le seed **vide toutes les tables** puis crée des données fictives datées à partir du jour courant : la tournée du jour, celle du jour ouvré suivant et l'historique des deux jours ouvrés précédents. Le relancer le matin d'une démonstration. Le journal MongoDB n'est pas vidé.
 
-Une fois les dépendances installées (`npm install` à la racine, dans `backend/` et dans `frontend/`), depuis la racine du dépôt :
+| Compte | Rôle | Pour montrer |
+| --- | --- | --- |
+| `admin@plumbly.test` | ADMIN (Arnaud Bidel) | Tableau de bord avec le délai de traitement, comptes techniciens sans fiche |
+| `gestion@plumbly.test` | GESTIONNAIRE (Céline Payet) | Planning, interventions, clients, techniciens |
+| `kevin.hoarau@plumbly.test` | TECHNICIEN | Tournée du jour : une terminée, une en cours, une planifiée |
+| `mathieu.grondin@plumbly.test` | TECHNICIEN | Tournée de demain, historique terminé des deux jours précédents |
+| `sarah.techer@plumbly.test` | TECHNICIEN | Sans tournée, en congés après-demain et le jour suivant |
+| `lucas.payet@plumbly.test` | TECHNICIEN sans fiche | Mot de passe provisoire à changer ; fiche à créer par l'administrateur |
 
-```bash
-npm run test        # tests unitaires du back-end puis du front-end
-npm run test:e2e    # tests d'intégration de l'API (Docker doit tourner)
+Mot de passe : la valeur de `SEED_MOT_DE_PASSE`. La connexion est limitée à 5 tentatives par quart d'heure et par poste, connexions réussies comprises : `docker compose restart backend` remet le compteur à zéro. Le scénario de démonstration est dans [docs/demonstration.md](docs/demonstration.md).
+
+### Mode simulé, sans back-end
+
+Pour montrer les écrans sans Docker, depuis `frontend/` :
+
+```powershell
+npm run dev:simule
 ```
 
-Chaque dossier a aussi ses propres scripts (`npm run test`, `npm run test:watch`, `npm run test:cov` dans `backend/` et dans `frontend/`). Le rapport de couverture s'ouvre dans `coverage/index.html` du dossier concerné.
+MSW répond à la place de l'API, avec ses propres données (comptes `gestion@plumbly.demo` et `technicien@plumbly.demo`, n'importe quel mot de passe non vide). Détails et limites dans [frontend/README.md](frontend/README.md).
 
-Les tests d'intégration démarrent eux-mêmes une base PostgreSQL 17 jetable avec Testcontainers : Docker Desktop doit être lancé, mais `docker compose up` n'est pas nécessaire. Le premier lancement télécharge l'image, les suivants prennent une dizaine de secondes.
+### Assistant de saisie par IA (désactivé par défaut)
+
+L'assistant qui préremplit une intervention à partir d'un message du client (US30, ADR 0012) n'est actif que si `backend/.env` contient `IA_ACTIVEE=true` et une `ANTHROPIC_API_KEY` (ce fichier est lu aussi dans Docker, le dossier `backend/` étant monté dans le conteneur). Vide ou absent, l'écran de création répond « Pré-remplissage indisponible pour le moment » et rien n'est envoyé à Anthropic. Toute autre valeur de `IA_ACTIVEE` arrête le démarrage de l'API.
+
+## Qualité et tests
+
+Depuis la racine du dépôt :
+
+```powershell
+npm run lint             # ESLint sur frontend/ et backend/
+npm run format:check     # vérifie la mise en forme Prettier (npm run format pour l'appliquer)
+npm run test             # tests unitaires du back-end puis du front-end
+npm run test:e2e         # tests d'intégration de l'API : Docker Desktop doit tourner
+```
+
+Couverture, dans chaque dossier :
+
+```powershell
+npm run test:cov --prefix backend
+npm run test:cov --prefix frontend
+```
+
+Le rapport s'ouvre dans `backend/coverage/index.html` et `frontend/coverage/index.html`. Côté back, contrôleurs et dépôts sont couverts par `test:e2e` plutôt que par les tests unitaires.
+
+Les tests d'intégration démarrent eux-mêmes PostgreSQL 17 et MongoDB 8 jetables avec Testcontainers : `docker compose up` n'est pas nécessaire. Le premier lancement télécharge les images. Pour relancer un seul fichier pendant une correction : `npx vitest run chemin/du/fichier` dans `backend/` ou `frontend/`, ou `npx vitest run --config ./vitest.config.e2e.ts test/xxx.e2e-spec.ts` pour un test d'intégration.
+
+## Dépannage
+
+| Symptôme | Cause et solution |
+| --- | --- |
+| `npm` ou `node` introuvable | Commande lancée dans `cmd`, ou profil PowerShell sans `fnm env` (étape 1) |
+| `JWT_SECRET manquant dans .env` | Renseigner `JWT_SECRET` (étape 3) |
+| `port is already allocated` | Un autre service occupe le port : le changer dans `.env` |
+| L'API ne joint pas PostgreSQL après un changement de mot de passe | Le volume garde l'ancien : `docker compose down -v`, puis relancer et refaire le seed |
+| Module introuvable dans le conteneur après une mise à jour | `docker compose up -d --build -V` |
+| « Trop de tentatives » à la connexion | Limite de 5 connexions par quart d'heure : `docker compose restart backend` |
+| `SEED_MOT_DE_PASSE manquante` | La renseigner dans `.env` puis `docker compose up -d` pour la transmettre au conteneur |
 
 ## Auteurs
 

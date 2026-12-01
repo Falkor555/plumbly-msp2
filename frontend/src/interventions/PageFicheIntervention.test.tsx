@@ -72,7 +72,7 @@ function simulerApi(depart: Intervention = intervention()): Appels {
 }
 
 function afficher(chemin = '/interventions/4') {
-  render(
+  return render(
     <MemoryRouter initialEntries={[chemin]}>
       <Routes>
         <Route path="/interventions/:id" element={<PageFicheIntervention />} />
@@ -93,6 +93,20 @@ describe('fiche d’une intervention (US16)', () => {
     expect(screen.getByText('4 rue des Flamboyants')).toBeInTheDocument();
     expect(screen.getByText('Recherche de fuite chez Mme Hoarau')).toBeInTheDocument();
     expect(screen.getByText('Non affectée')).toBeInTheDocument();
+  });
+
+  it('RGAA 1.3.1 : la liste des rubriques ne contient que des groupes terme / définition', async () => {
+    simulerApi();
+    const { container } = afficher();
+    await screen.findByRole('heading', { name: 'Recherche de fuite · Mme Hoarau' });
+
+    const liste = container.querySelector('dl') as HTMLDListElement;
+    const enfants = Array.from(liste.children);
+    expect(enfants.length).toBeGreaterThan(0);
+    for (const enfant of enfants) {
+      expect(enfant.tagName).toBe('DIV');
+      expect(Array.from(enfant.children).map(({ tagName }) => tagName)).toEqual(['DT', 'DD']);
+    }
   });
 
   it('US24 : propose d’appeler le client et d’ouvrir l’itinéraire vers l’adresse', async () => {
@@ -138,6 +152,38 @@ describe('fiche d’une intervention (US16)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
     expect(screen.getByRole('alert')).toHaveTextContent('Aucune modification à enregistrer.');
+    expect(appels.modifications).toHaveLength(0);
+  });
+
+  it('US16 : refuse une durée hors limites dans la modification, sans appeler l’API', async () => {
+    const appels = simulerApi();
+    afficher();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }));
+    const duree = screen.getByLabelText('Durée estimée (minutes)');
+    await userEvent.clear(duree);
+    await userEvent.type(duree, '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La durée estimée doit être un nombre entier de minutes, entre 15 et 720.',
+    );
+    expect(appels.modifications).toHaveLength(0);
+  });
+
+  it('US16 : « Abandonner » referme le formulaire sans rien envoyer ni garder la saisie', async () => {
+    const appels = simulerApi();
+    afficher();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }));
+    const description = screen.getByLabelText('Description de la demande');
+    await userEvent.clear(description);
+    await userEvent.type(description, 'Texte abandonné');
+    await userEvent.click(screen.getByRole('button', { name: 'Abandonner' }));
+
+    expect(screen.queryByRole('form', { name: 'Modifier l’intervention' })).not.toBeInTheDocument();
+    expect(screen.getByText('Recherche de fuite chez Mme Hoarau')).toBeInTheDocument();
+    expect(screen.queryByText('Texte abandonné')).not.toBeInTheDocument();
     expect(appels.modifications).toHaveLength(0);
   });
 

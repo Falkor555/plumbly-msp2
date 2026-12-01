@@ -3,6 +3,7 @@ import type {
   ModificationIntervention,
   NouvelleIntervention,
   StatutIntervention,
+  SuggestionIntervention,
   TypeIntervention,
   Urgence,
 } from '../api/types';
@@ -50,6 +51,20 @@ export function avecType(saisie: Saisie, type: TypeIntervention | undefined): Sa
     ...saisie,
     typeInterventionId: type ? String(type.id) : '',
     dureeEstimeeMin: type ? String(type.dureeDefautMin) : saisie.dureeEstimeeMin,
+  };
+}
+
+/**
+ * US30 : la suggestion de l'assistant remplace les quatre champs de la demande. L'adresse reste
+ * celle choisie : l'assistant ne la connaît pas.
+ */
+export function avecSuggestion(saisie: Saisie, suggestion: SuggestionIntervention): Saisie {
+  return {
+    ...saisie,
+    typeInterventionId: String(suggestion.typeInterventionId),
+    dureeEstimeeMin: String(suggestion.dureeEstimeeMin),
+    urgence: suggestion.urgence,
+    description: suggestion.description,
   };
 }
 

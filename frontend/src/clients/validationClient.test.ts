@@ -244,6 +244,13 @@ describe('corps envoyés à l’API', () => {
     expect(versModificationClient(helene, saisie)).toEqual({});
   });
 
+  it('US10 : un nouveau numéro de téléphone part normalisé, sans espaces', () => {
+    const helene = heleneDeTest();
+    const saisie = { ...saisieDuClient(helene), telephone: '0693 98 76 54' };
+
+    expect(versModificationClient(helene, saisie)).toEqual({ telephone: '0693987654' });
+  });
+
   it('US10 : passer en professionnel envoie le type et la raison sociale', () => {
     const helene = heleneDeTest();
     const saisie: SaisieClient = {
@@ -275,5 +282,21 @@ describe('corps envoyés à l’API', () => {
       infosAcces: 'Code 9999',
     });
     expect(versModificationAdresse(initiale, saisieDeLAdresse(initiale))).toEqual({});
+  });
+
+  it('US07 : la correction envoie la rue, le code postal et la ville changés, sans espaces autour', () => {
+    const initiale = fabriquerAdresse({ id: 70 });
+    const saisie = {
+      ...saisieDeLAdresse(initiale),
+      rue: ' 3 chemin des Tamarins ',
+      codePostal: '97410',
+      ville: 'Saint-Pierre ',
+    };
+
+    expect(versModificationAdresse(initiale, saisie)).toEqual({
+      rue: '3 chemin des Tamarins',
+      codePostal: '97410',
+      ville: 'Saint-Pierre',
+    });
   });
 });

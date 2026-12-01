@@ -16,8 +16,13 @@ const NOM_COLLECTION = 'journal_actions';
  * la fourchette de 6 mois à 1 an recommandée par la CNIL. MongoDB supprime lui-même les
  * documents expirés (index TTL). L'historique des statuts et des comptes n'expire pas : il
  * répond à US19 et RG07.
+ *
+ * Les analyses de l'assistant de saisie (SUGGESTION_IA, US30) suivent la même durée : elles
+ * rattachent un usage à un salarié et ne servent qu'à mesurer l'usage et le coût de l'IA.
  */
 export const DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES = 183 * 24 * 60 * 60;
+export const DUREE_CONSERVATION_SUGGESTIONS_IA_EN_SECONDES =
+  DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES;
 const ACTIONS_JOURNAUX_D_ACCES: TypeAction[] = [
   'CONNEXION_REUSSIE',
   'CONNEXION_ECHOUEE',
@@ -34,6 +39,14 @@ export const INDEX_DU_JOURNAL: IndexDescription[] = [
     key: { date: 1 },
     expireAfterSeconds: DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES,
     partialFilterExpression: { action: { $in: ACTIONS_JOURNAUX_D_ACCES } },
+  },
+  {
+    // Index à part plutôt qu'une action de plus dans le précédent : changer le filtre d'un index
+    // existant sous le même nom fait échouer createIndexes sur les bases déjà créées.
+    name: 'expiration_suggestions_ia',
+    key: { date: 1 },
+    expireAfterSeconds: DUREE_CONSERVATION_SUGGESTIONS_IA_EN_SECONDES,
+    partialFilterExpression: { action: 'SUGGESTION_IA' },
   },
 ];
 

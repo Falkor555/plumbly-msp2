@@ -6,7 +6,7 @@ import {
   Rubrique,
   Section,
 } from '../commun/ElementsDeLaFiche';
-import { lienTelephone } from '../commun/liens';
+import { LienAppeler } from '../commun/LiensContact';
 import { telephoneLisible } from '../commun/telephone';
 import type { ActionFiche } from './FenetreDeLaFiche';
 import { identiteDuClient } from './presentation';
@@ -39,9 +39,10 @@ export function SectionCoordonnees({ client, actions }: Props) {
           </Rubrique>
         ))}
         <Rubrique titre="Téléphone">
-          <a href={lienTelephone(client.telephone)} className={`${LIEN_FICHE} tabular-nums`}>
-            {telephoneLisible(client.telephone)}
-          </a>
+          <span className="tabular-nums">{telephoneLisible(client.telephone)}</span>
+          <span className="mt-2 block">
+            <LienAppeler nom={client.nomAffiche} telephone={client.telephone} />
+          </span>
         </Rubrique>
         <Rubrique titre="E-mail">
           {client.emailClient ? (

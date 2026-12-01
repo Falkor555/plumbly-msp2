@@ -63,7 +63,15 @@ describe('règles de planification', () => {
       const conges = { debut: mardi('07:00'), fin: mardi('12:00'), motif: 'Congés' };
 
       expect(() => verifierDisponibilite(creneauDe(mardi('11:30'), 60), [conges])).toThrow(
-        /indisponible du 2026-12-08 07:00 au 2026-12-08 12:00 \(Congés\)/,
+        /indisponible du 08\/12\/2026 07:00 au 08\/12\/2026 12:00 \(Congés\)/,
+      );
+    });
+
+    it('RG10 : refuse en 409 une indisponibilité sans motif, sans parenthèses vides', () => {
+      const absence = { debut: mardi('07:00'), fin: mardi('12:00'), motif: null };
+
+      expect(() => verifierDisponibilite(creneauDe(mardi('08:00'), 60), [absence])).toThrow(
+        /indisponible du 08\/12\/2026 07:00 au 08\/12\/2026 12:00\.$/,
       );
     });
 
@@ -97,6 +105,14 @@ describe('règles de planification', () => {
       const creneau = creneauDe(mardi('09:00'), 60);
 
       expect(() => verifierHorairesOuvres(creneau, '2026-12-09')).toThrow(BadRequestException);
+    });
+
+    it('RG11 : écrit le jour du refus au format de l’écran (JJ/MM/AAAA), pas en AAAA-MM-JJ', () => {
+      const creneau = creneauDe(mardi('18:30'), 60);
+
+      expect(() => verifierHorairesOuvres(creneau, '2026-12-08')).toThrow(
+        /doit se situer le 08\/12\/2026 entre 07:00 et 19:00/,
+      );
     });
 
     it('lit l’heure à La Réunion et non en UTC', () => {

@@ -32,7 +32,10 @@ export function PlanningSemaine({
   onOuvrirJour,
 }: Props) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-bordure bg-white">
+    <div
+      data-guide="planning"
+      className="overflow-x-auto rounded-lg border border-bordure bg-white"
+    >
       <table className="w-full min-w-[960px] table-fixed border-collapse text-left">
         <caption className="sr-only">Planning de la semaine par technicien</caption>
         <thead>
@@ -49,7 +52,7 @@ export function PlanningSemaine({
                   type="button"
                   onClick={() => onOuvrirJour(jour)}
                   aria-label={`Voir le ${libelleJourLong(jour)}`}
-                  className={`rounded px-1.5 py-0.5 text-xs font-semibold capitalize ${
+                  className={`inline-flex min-h-6 items-center rounded px-1.5 py-0.5 text-xs font-semibold capitalize ${
                     jour === aujourdhui
                       ? 'bg-sarcelle text-white hover:bg-sarcelle-profonde'
                       : 'text-anthracite hover:bg-sarcelle-claire'

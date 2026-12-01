@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { clientsApi, NOMBRE_CLIENTS_PROPOSES } from '../api/clients.api';
 import type { AdresseClient, Client, ListePaginee } from '../api/types';
 import { messageErreur } from '../commun/messageErreur';
+import { telephoneLisible } from '../commun/telephone';
 
 const CHAMP =
   'mt-1 block h-11 w-full rounded border border-gray-300 bg-white px-3 text-sm text-anthracite focus-visible:border-sarcelle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sarcelle';
@@ -34,8 +35,8 @@ export function ChoixClient({ client, adresseId, onClient, onAdresse }: Props) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p>
-          <span className="font-semibold">{client.nomAffiche}</span>
-          <span className="ml-2 text-sm text-gris-texte">{client.telephone}</span>
+          <span className="font-semibold">{client.nomAffiche}</span>{' '}
+          <span className="ml-1 text-sm text-gris-texte">{telephoneLisible(client.telephone)}</span>
         </p>
         <button type="button" onClick={() => onClient(null)} className={BOUTON_SECONDAIRE}>
           Changer de client
@@ -171,7 +172,7 @@ function ResultatsClients({ liste, onChoisir }: PropsResultats) {
             >
               <span className="font-semibold">{client.nomAffiche}</span>
               <span className="text-gris-texte">
-                {client.telephone} · {client.adresses[0]?.ville ?? 'Sans adresse'}
+                {telephoneLisible(client.telephone)} · {client.adresses[0]?.ville ?? 'Sans adresse'}
               </span>
             </button>
           </li>

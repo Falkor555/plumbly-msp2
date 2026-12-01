@@ -51,3 +51,152 @@
     @apply font-titre;
   }
 }
+
+/*
+ * Bulle du guide de première connexion (US34, ADR 0015). Hors @layer et avec deux classes par
+ * sélecteur : driver.css n'est dans aucune couche et est chargée après cette feuille, elle
+ * l'emporterait sinon. Rapports de contraste : contrastesCharte.test.ts.
+ */
+.driver-popover.guide-plumbly {
+  width: 26rem;
+  max-width: calc(100vw - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--color-bordure);
+  border-radius: 0.75rem;
+  background-color: var(--color-white);
+  color: var(--color-anthracite);
+  font-family: var(--font-sans);
+}
+
+.guide-plumbly .driver-popover-title {
+  /* Place du bouton de fermeture, posé par-dessus le coin de la bulle. */
+  padding-right: 2.5rem;
+  font-family: var(--font-titre);
+  font-size: 1.125rem;
+}
+
+.guide-plumbly .driver-popover-description {
+  font-size: 1rem;
+}
+
+.guide-plumbly .driver-popover-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guide-plumbly .driver-popover-progress-text {
+  flex: 1 0 100%;
+  color: var(--color-gris-texte);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.guide-plumbly .driver-popover-navigation-btns {
+  flex: 1 1 auto;
+  gap: 0.5rem;
+}
+
+.guide-plumbly .driver-popover-footer .driver-popover-footer-btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  border: 1px solid var(--color-gray-300);
+  border-radius: 0.25rem;
+  background-color: var(--color-white);
+  color: var(--color-sarcelle-profonde);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.guide-plumbly .driver-popover-footer .driver-popover-footer-btn:hover {
+  background-color: var(--color-gray-100);
+}
+
+.guide-plumbly .driver-popover-footer .driver-popover-next-btn {
+  border-color: var(--color-sarcelle);
+  background-color: var(--color-sarcelle);
+  color: var(--color-white);
+}
+
+.guide-plumbly .driver-popover-footer .driver-popover-next-btn:hover {
+  border-color: var(--color-sarcelle-profonde);
+  background-color: var(--color-sarcelle-profonde);
+}
+
+/* À la première étape, « Précédent » désactivé serait un texte grisé illisible. */
+.guide-plumbly .driver-popover-footer .driver-popover-prev-btn:disabled {
+  display: none;
+}
+
+.guide-plumbly .driver-popover-close-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.25rem;
+  color: var(--color-gris-texte);
+  line-height: 2.75rem;
+}
+
+.guide-plumbly .driver-popover-close-btn:hover,
+.guide-plumbly .driver-popover-close-btn:focus-visible {
+  color: var(--color-anthracite);
+}
+
+.guide-plumbly .driver-popover-footer .driver-popover-footer-btn:focus-visible,
+.guide-plumbly .driver-popover-close-btn:focus-visible {
+  outline: 2px solid var(--color-sarcelle);
+  outline-offset: 2px;
+}
+
+.guide-plumbly .driver-popover-close-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Téléphone (technicien) : la bulle devient une carte fixée en bas de l'écran. */
+@media (max-width: 639px) {
+  /*
+   * Driver.js place la bulle par des styles en ligne (top, left, right, bottom), recalculés à
+   * chaque défilement : seul !important les remplace. La hauteur est bornée pour un écran bas.
+   */
+  .driver-popover.guide-plumbly {
+    inset: auto 1rem calc(1rem + env(safe-area-inset-bottom)) !important;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .guide-plumbly .driver-popover-arrow {
+    display: none;
+  }
+
+  .guide-plumbly .driver-popover-footer {
+    margin-top: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .guide-plumbly .driver-popover-progress-text {
+    flex: none;
+  }
+
+  .guide-plumbly .driver-popover-navigation-btns .driver-popover-footer-btn {
+    flex: 1 1 0;
+  }
+
+  /*
+   * L'élément mis en évidence défile en haut de l'écran : sans cette place sous le contenu, le
+   * dernier bouton de la page resterait sous la carte.
+   */
+  body.driver-active {
+    padding-bottom: 70dvh;
+  }
+
+  [data-guide] {
+    scroll-margin-top: 1rem;
+  }
+}

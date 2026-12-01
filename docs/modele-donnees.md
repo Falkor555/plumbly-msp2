@@ -47,6 +47,7 @@ Types indiqués au niveau logique. Les identifiants sont des entiers auto-incré
 | actif | Compte autorisé à se connecter | Booléen | Défaut : vrai | Utilisateur |
 | mdp_a_changer | Mot de passe provisoire à changer | Booléen | Défaut : vrai | Utilisateur |
 | derniere_connexion | Date de la dernière connexion | Date-heure | Facultatif | Utilisateur |
+| guide_vu_version | Dernière version du guide de première connexion terminée ou passée (RG36, RG37) | Entier | Facultatif (vide : jamais vu), au moins 1, ne diminue jamais | Utilisateur |
 | cree_le | Date de création | Date-heure | Obligatoire | Utilisateur, Client, Intervention, Tournée, jetons |
 | maj_le | Date de dernière modification | Date-heure | Obligatoire | Utilisateur, Client, Intervention |
 | id_jeton_rafraichissement | Identifiant du jeton | Entier | Clé primaire | Jeton de rafraîchissement |
@@ -148,7 +149,7 @@ Le MCD est dessiné en Mermaid, affiché directement par GitHub et par l'aperçu
 ```mermaid
 flowchart TB
     %% ---------- Entités ----------
-    UTILISATEUR["<b>UTILISATEUR</b><br/><u>id_utilisateur</u><br/>email<br/>mot_de_passe_hash<br/>nom<br/>prenom<br/>role<br/>actif<br/>mdp_a_changer<br/>derniere_connexion<br/>cree_le<br/>maj_le"]
+    UTILISATEUR["<b>UTILISATEUR</b><br/><u>id_utilisateur</u><br/>email<br/>mot_de_passe_hash<br/>nom<br/>prenom<br/>role<br/>actif<br/>mdp_a_changer<br/>derniere_connexion<br/>guide_vu_version<br/>cree_le<br/>maj_le"]
     JETON_R["<b>JETON_RAFRAICHISSEMENT</b><br/><u>id_jeton_rafraichissement</u><br/>hash_jeton<br/>expire_le<br/>revoque_le<br/>cree_le"]
     JETON_I["<b>JETON_REINITIALISATION</b><br/><u>id_jeton_reinitialisation</u><br/>hash_jeton<br/>expire_le<br/>utilise_le<br/>cree_le"]
     TECHNICIEN["<b>TECHNICIEN</b><br/><u>id_technicien</u><br/>telephone<br/>couleur_planning<br/>archive<br/>archive_le"]
@@ -205,7 +206,7 @@ Aucune association n'est de type N,N : aucune table de jointure n'est nécessair
 
 Notation : nom de table en italique, clé primaire en **gras**, clé étrangère précédée de `#`.
 
-- *utilisateur* (**id_utilisateur**, email, mot_de_passe_hash, nom, prenom, role, actif, mdp_a_changer, derniere_connexion, cree_le, maj_le)
+- *utilisateur* (**id_utilisateur**, email, mot_de_passe_hash, nom, prenom, role, actif, mdp_a_changer, derniere_connexion, guide_vu_version, cree_le, maj_le)
 - *jeton_rafraichissement* (**id_jeton_rafraichissement**, hash_jeton, expire_le, revoque_le, cree_le, #id_utilisateur)
 - *jeton_reinitialisation* (**id_jeton_reinitialisation**, hash_jeton, expire_le, utilise_le, cree_le, #id_utilisateur)
 - *technicien* (**id_technicien**, telephone, couleur_planning, archive, archive_le, #id_utilisateur)
@@ -245,6 +246,7 @@ erDiagram
         boolean actif
         boolean mdp_a_changer
         timestamp derniere_connexion
+        int guide_vu_version
         timestamp cree_le
         timestamp maj_le
     }
@@ -345,6 +347,7 @@ erDiagram
 | Table | Contrainte | Type | Règle |
 | --- | --- | --- | --- |
 | utilisateur | `email` unique | UNIQUE | Un e-mail par compte |
+| utilisateur | `guide_vu_version >= 1` | CHECK | RG37 : une version commence à 1, « jamais vu » est vide |
 | technicien | `id_utilisateur` unique | UNIQUE | D02 |
 | tournee | (`id_technicien`, `date_tournee`) unique | UNIQUE | D10 : une tournée par technicien et par jour |
 | intervention | (`id_tournee`, `ordre_tournee`) unique, **différée** | UNIQUE DEFERRABLE | Ordre unique dans une tournée, vérifié en fin de transaction pour permettre le réordonnancement |
@@ -417,7 +420,7 @@ Le journal des actions est stocké dans MongoDB, dans la collection `journal_act
 | --- | --- | --- | --- |
 | `_id` | ObjectId | Oui | Identifiant généré par MongoDB |
 | `date` | Date | Oui | Date et heure de l'action |
-| `action` | Chaîne | Oui | Type d'action : `STATUT_MODIFIE`, `INTERVENTION_ANNULEE`, `SIGNATURE_ENREGISTREE` (empreinte dans `contexte`, ni image ni nom du signataire), `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE`, `COMPTE_CREE`, `COMPTE_DESACTIVE`, `ACCES_REFUSE` (requête refusée en 403 ; méthode et modèle de route dans `contexte`), `EXPORT_CSV` (ressource, nombre de lignes et nom des filtres dans `contexte`), `CLIENTS_IMPORTES` (stratégie des doublons et compteurs dans `contexte`) |
+| `action` | Chaîne | Oui | Type d'action : `STATUT_MODIFIE`, `INTERVENTION_ANNULEE`, `SIGNATURE_ENREGISTREE` (empreinte dans `contexte`, ni image ni nom du signataire), `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE`, `COMPTE_CREE`, `COMPTE_DESACTIVE`, `ACCES_REFUSE` (requête refusée en 403 ; méthode et modèle de route dans `contexte`), `EXPORT_CSV` (ressource, nombre de lignes et nom des filtres dans `contexte`), `CLIENTS_IMPORTES` (stratégie des doublons et compteurs dans `contexte`), `SUGGESTION_IA` (analyse par l'assistant de saisie : résultat seul dans `contexte`, jamais le texte de la demande) |
 | `auteur` | Objet | Non | Utilisateur qui a agi : `{ id, role }` ; absent pour une connexion échouée |
 | `entite` | Objet | Oui | Élément concerné : `{ type, id }`, par exemple `{ "type": "intervention", "id": 42 }` ; `id` vaut `null` pour une connexion échouée sur un e-mail qui ne correspond à aucun compte (`{ "type": "utilisateur", "id": null }`) ; pour un accès refusé, l'utilisateur refusé (`{ "type": "utilisateur", "id": 7 }`) |
 | `avant` | Objet | Non | Valeurs modifiées avant l'action |
@@ -480,7 +483,8 @@ Exemple pour un import de clients (l'entité est l'auteur : l'action porte sur p
 | `{ "auteur.id": 1, "date": -1 }` | Actions d'un utilisateur |
 | `{ "action": 1, "date": -1 }` | Suivi des connexions échouées |
 | `{ "date": 1 }`, TTL de 6 mois, partiel sur `action` ∈ { `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE`, `ACCES_REFUSE` } (index `expiration_journaux_d_acces`) | Suppression automatique des journaux d'accès (connexions et accès refusés) après 6 mois (fourchette de 6 mois à 1 an recommandée par la CNIL) ; l'historique des statuts et des comptes est conservé (US19) |
+| `{ "date": 1 }`, TTL de 6 mois, partiel sur `action` = `SUGGESTION_IA` (index `expiration_suggestions_ia`) | Suppression automatique des analyses de l'assistant de saisie (US30) après 6 mois : elles rattachent un usage à un salarié et ne servent qu'à mesurer l'usage et le coût de l'IA |
 
-Les index sont créés par l'API à son démarrage (`createIndexes`, rejouable), ou à la première écriture si MongoDB était éteint au démarrage. La durée est la constante `DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES` de `backend/src/journal/journal.repository.ts`.
+Les index sont créés par l'API à son démarrage (`createIndexes`, rejouable), ou à la première écriture si MongoDB était éteint au démarrage. Les durées sont les constantes `DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES` et `DUREE_CONSERVATION_SUGGESTIONS_IA_EN_SECONDES` de `backend/src/journal/journal.repository.ts`.
 
 Une base créée avant l'ajout de `ACCES_REFUSE` garde l'ancien index `expiration_connexions` à côté du nouveau : il ne gêne pas (même durée), mais il est redondant. Pour le retirer : `db.journal_actions.dropIndex('expiration_connexions')` dans `mongosh`, ou `docker compose down -v` pour repartir d'une base vide.

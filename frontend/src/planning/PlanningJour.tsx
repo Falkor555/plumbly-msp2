@@ -73,6 +73,7 @@ export function PlanningJour({ jour, techniciens, onAffecter, onOuvrirInterventi
   return (
     <section
       aria-label={`Planning du ${libelleJourLong(jour)}`}
+      data-guide="planning"
       className="overflow-hidden rounded-lg border border-bordure bg-white"
     >
       <div className="overflow-x-auto">

@@ -84,6 +84,10 @@ model Utilisateur {
   /// Vrai tant que le mot de passe provisoire donné par l'administrateur n'a pas été remplacé.
   mdpAChanger       Boolean   @default(true) @map("mdp_a_changer")
   derniereConnexion DateTime? @map("derniere_connexion") @db.Timestamptz(3)
+  /// Dernière version du guide vue (RG36, RG37), gardée ici et non dans le navigateur pour ne pas
+  /// relancer le guide sur un autre appareil. Nulle tant que l'utilisateur ne l'a ni terminé ni passé ;
+  /// ne diminue jamais. CHECK de la migration : au moins 1.
+  guideVuVersion    Int?      @map("guide_vu_version")
   creeLe            DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
   majLe             DateTime  @updatedAt @map("maj_le") @db.Timestamptz(3)
 

@@ -1,14 +1,14 @@
 # User stories — Plumbly
 
-Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
+Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
 
 ## Priorisation MoSCoW
 
 | Priorité | Signification | Nombre |
 | --- | --- | --- |
 | **M** — Must | Indispensable au MVP, livré en semaine 2 | 19 |
-| **S** — Should | Important, livré si le temps le permet | 11 |
-| **C** — Could | Confort, prévu pour une version suivante | 2 |
+| **S** — Should | Important, livré si le temps le permet | 12 |
+| **C** — Could | Confort, prévu pour une version suivante | 3 |
 | **W** — Won't | Hors périmètre de cette version (voir cahier des charges, 3.3) | — |
 
 ## Vue d'ensemble
@@ -20,6 +20,7 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 | US03 | Comptes | Gérer les comptes utilisateurs | Administrateur | M | #13 |
 | US04 | Comptes | Réinitialiser son mot de passe | Tous | S | #13, #14 |
 | US05 | Comptes | Modifier son profil | Tous | C | — |
+| US34 | Comptes | Suivre un guide à la première connexion | Tous | C | #62 |
 | US06 | Clients | Créer un client | Gestionnaire | M | #15, #16 |
 | US07 | Clients | Gérer les adresses d'un client | Gestionnaire | M | #15, #16 |
 | US08 | Clients | Rechercher un client | Gestionnaire | M | #15, #16 |
@@ -34,6 +35,7 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 | US17 | Interventions | Changer le statut sur le terrain | Technicien | M | #17, #18 |
 | US18 | Interventions | Rédiger un compte rendu | Technicien | S | #17, #18 |
 | US19 | Interventions | Consulter l'historique des statuts | Gestionnaire | S | #27 |
+| US30 | Interventions | Pré-remplir une intervention depuis la demande | Gestionnaire | S | #63 |
 | US20 | Tournées | Créer une tournée | Gestionnaire | M | #19, #20 |
 | US21 | Tournées | Affecter une intervention | Gestionnaire | M | #19, #20 |
 | US22 | Tournées | Réordonner une tournée | Gestionnaire | M | #19, #20 |
@@ -91,6 +93,18 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 
 - **Étant donné** ma page profil, **quand** je modifie mon nom ou mon téléphone, **alors** les changements sont enregistrés.
 - **Étant donné** que je change mon mot de passe, **quand** je valide, **alors** l'ancien mot de passe m'est demandé.
+
+### US34 — Suivre un guide à la première connexion · Could
+
+**En tant qu'**utilisateur, **je veux** un guide court à ma première connexion **afin de** trouver seul les fonctions utiles de mon écran.
+
+- **Étant donné** que je n'ai ni terminé ni passé le guide et que mon mot de passe provisoire est changé, **quand** j'arrive sur la page d'accueil de mon rôle, **alors** le guide de mon rôle se lance (RG36).
+- **Étant donné** que mon mot de passe provisoire n'est pas encore changé, **quand** je me connecte, **alors** le guide ne se lance pas (RG36).
+- **Étant donné** une version du guide plus récente que celle que j'ai vue, **quand** j'arrive sur ma page d'accueil, **alors** le guide se lance (RG36).
+- **Étant donné** le guide affiché, **quand** je clique sur « Terminer » ou « Passer le guide », **alors** il ne se relance plus, même sur un autre appareil (RG37).
+- **Étant donné** le guide affiché, **quand** je le ferme avec la croix ou `Échap`, **alors** rien n'est enregistré et il revient au prochain chargement de l'application (RG37).
+- **Étant donné** un guide déjà vu, **quand** je clique sur « Revoir le guide », **alors** il se relance sur ma page d'accueil (RG37).
+- **Étant donné** que je suis technicien et que je n'ai pas d'intervention aujourd'hui, **quand** le guide se lance, **alors** les étapes sur les interventions sont ignorées.
 
 ---
 
@@ -207,6 +221,20 @@ Ce document détaille les 32 user stories de Plumbly, regroupées en 7 epics. Ch
 
 - **Étant donné** la fiche d'une intervention, **quand** j'ouvre l'historique, **alors** chaque changement apparaît avec la date, l'auteur, l'ancien et le nouveau statut (RG07).
 - **Étant donné** un changement de statut, **quand** il est enregistré, **alors** une entrée est ajoutée au journal des actions dans MongoDB.
+
+### US30 — Pré-remplir une intervention depuis la demande · Should
+
+**En tant que** gestionnaire, **je veux** pré-remplir le formulaire d'une intervention à partir du texte libre de la demande du client (e-mail, notes d'appel) **afin de** la saisir plus vite.
+
+Le modèle de langage propose, la gestionnaire décide (ADR 0012) : la suggestion remplit le formulaire de l'US14, rien n'est créé sans son clic sur « Créer l'intervention ».
+
+- **Étant donné** le texte d'une demande, **quand** j'appuie sur « Pré-remplir », **alors** le type, l'urgence, la durée estimée et la description sont remplis, et un message me demande de les relire.
+- **Étant donné** des champs pré-remplis, **quand** je les modifie puis crée l'intervention, **alors** elle est créée avec mes valeurs, au statut « à planifier » (RG01).
+- **Étant donné** un client choisi, **quand** je demande un pré-remplissage, **alors** son nom, son téléphone, son e-mail et ses adresses sont retirés du texte avant l'envoi au modèle, et son identifiant n'est pas transmis (RG38).
+- **Étant donné** une suggestion avec un type inexistant, une urgence inconnue, une durée hors de 15 à 480 minutes ou une description trop longue, **quand** l'analyse se termine, **alors** aucun champ n'est rempli (RG39).
+- **Étant donné** l'assistant désactivé, un texte trop vague ou le modèle indisponible, **quand** j'appuie sur « Pré-remplir », **alors** un message l'explique et je remplis le formulaire à la main.
+- **Étant donné** un technicien, **quand** il demande une analyse, **alors** c'est refusé.
+- **Étant donné** une analyse, **quand** elle se termine, **alors** le journal des actions garde l'utilisateur, la date et le résultat, jamais le texte de la demande.
 
 ### US33 — Faire signer le client à la clôture · Should
 

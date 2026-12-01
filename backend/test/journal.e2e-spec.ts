@@ -3,7 +3,10 @@ import { type Collection, type Document, MongoClient } from 'mongodb';
 import { inject } from 'vitest';
 import type { UtilisateurConnecte } from '../src/commun/autorisation/utilisateur-connecte.js';
 import { StatutIntervention, Urgence } from '../src/generated/prisma/client.ts';
-import { DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES } from '../src/journal/journal.repository.js';
+import {
+  DUREE_CONSERVATION_JOURNAUX_D_ACCES_EN_SECONDES,
+  DUREE_CONSERVATION_SUGGESTIONS_IA_EN_SECONDES,
+} from '../src/journal/journal.repository.js';
 import type { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   type ApplicationDeTest,
@@ -316,7 +319,7 @@ describe('journal des actions dans MongoDB (e2e)', () => {
       expect.objectContaining({ action: 'SIGNATURE_ENREGISTREE', contexte: { empreinte } }),
     );
   });
-  it('crée au démarrage les index du modèle de données, dont le TTL partiel des journaux d’accès', async () => {
+  it('crée au démarrage les index du modèle de données, dont les TTL partiels des journaux d’accès et des analyses de l’IA', async () => {
     const index = await journal.listIndexes().toArray();
 
     expect(index).toEqual(
@@ -334,6 +337,12 @@ describe('journal des actions dans MongoDB (e2e)', () => {
           partialFilterExpression: {
             action: { $in: ['CONNEXION_REUSSIE', 'CONNEXION_ECHOUEE', 'ACCES_REFUSE'] },
           },
+        }),
+        expect.objectContaining({
+          name: 'expiration_suggestions_ia',
+          key: { date: 1 },
+          expireAfterSeconds: DUREE_CONSERVATION_SUGGESTIONS_IA_EN_SECONDES,
+          partialFilterExpression: { action: 'SUGGESTION_IA' },
         }),
       ]),
     );

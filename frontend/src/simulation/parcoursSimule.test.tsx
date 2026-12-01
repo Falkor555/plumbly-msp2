@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../App';
 import { effacerJetonAcces } from '../api/jetonAcces';
+import { simulerMatchMedia } from '../test/matchMedia';
 import { serveurApi, urlApi } from '../test/msw/serveur';
 import { GESTIONNAIRE_DEMONSTRATION } from './comptesDemonstration';
 import { creerJeuDeDemonstration } from './donneesDemonstration';
@@ -28,6 +29,7 @@ const noterNonSimulee = ({ request }: { request: Request }): void => {
 
 beforeEach(() => {
   nonSimulees = [];
+  simulerMatchMedia();
   serveurApi.events.on('request:unhandled', noterNonSimulee);
   // La session simulée survit à un rechargement via sessionStorage : chaque test repart de zéro.
   sessionStorage.clear();
@@ -53,7 +55,7 @@ function navigationPrincipale(): HTMLElement {
 }
 
 describe('parcours du mode simulé (npm run dev:simule)', () => {
-  it('US01, US23, US08, US09, US02 : le gestionnaire de démonstration se connecte, voit le planning chargé, retrouve Hélène Payet sans accent et l’historique de sa fiche, ouvre la fiche d’un technicien et ses indisponibilités, puis se déconnecte, sans aucune requête non simulée', async () => {
+  it('US01, US34, US23, US08, US09, US02 : le gestionnaire de démonstration se connecte, voit le planning chargé, passe le guide de première connexion, retrouve Hélène Payet sans accent et l’historique de sa fiche, ouvre la fiche d’un technicien et ses indisponibilités, puis se déconnecte, sans aucune requête non simulée', async () => {
     const utilisateur = userEvent.setup();
     render(<App />);
 
@@ -71,6 +73,11 @@ describe('parcours du mode simulé (npm run dev:simule)', () => {
     // sans erreur. Le faux serveur renvoie les techniciens quelle que soit la semaine affichée.
     expect(await screen.findByRole('option', { name: 'Jean Rivière' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    // Première connexion : le guide, avec le vrai Driver.js, s'ouvre seul ; le passer l'enregistre.
+    await screen.findByRole('dialog', { name: 'Bienvenue' });
+    await utilisateur.click(screen.getByRole('button', { name: 'Passer le guide' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     // Clients : la liste, une recherche sans accent, puis la fiche d'Hélène Payet et l'historique.
     await utilisateur.click(within(navigationPrincipale()).getByRole('link', { name: 'Clients' }));

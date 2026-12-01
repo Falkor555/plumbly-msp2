@@ -327,6 +327,183 @@ describe('TourneesService', () => {
       await expect(retrait).rejects.toThrow(NotFoundException);
       expect(operations.remettreAPlanifier).not.toHaveBeenCalled();
     });
+    it('RG04 : ne décale aucun rang quand l’intervention retirée n’en avait pas', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.verrouillerIntervention).mockResolvedValue({
+        id: 30,
+        statut: 'PLANIFIEE',
+        dureeEstimeeMin: 60,
+        idTournee: ID_TOURNEE,
+      });
+      vi.mocked(operations.listerRangs).mockResolvedValue([
+        { id: 20, statut: 'PLANIFIEE', ordreTournee: 1 },
+      ]);
+
+      await service.retirerIntervention(ID_TOURNEE, 30, GESTIONNAIRE);
+
+      expect(operations.remettreAPlanifier).toHaveBeenCalledWith(30);
+      expect(operations.decalerRangs).not.toHaveBeenCalled();
+    });
+
+    it('RG04 : refuse de retirer une intervention démarrée, sans rien écrire ni journaliser', async () => {
+      const { service, operations, journal } = creerService();
+      vi.mocked(operations.verrouillerIntervention).mockResolvedValue({
+        id: 30,
+        statut: 'EN_COURS',
+        dureeEstimeeMin: 60,
+        idTournee: ID_TOURNEE,
+      });
+
+      const retrait = service.retirerIntervention(ID_TOURNEE, 30, GESTIONNAIRE);
+
+      await expect(retrait).rejects.toThrow(BadRequestException);
+      expect(operations.remettreAPlanifier).not.toHaveBeenCalled();
+      expect(operations.decalerRangs).not.toHaveBeenCalled();
+      expect(journal.enregistrer).not.toHaveBeenCalled();
+    });
+
+    it('RG04 : répond 404 pour une intervention inexistante', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.verrouillerIntervention).mockResolvedValue(null);
+
+      await expect(service.retirerIntervention(ID_TOURNEE, 99, GESTIONNAIRE)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+
+    it('RG04 : répond 404 pour une tournée inexistante, sans lire l’intervention', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.verrouillerTournee).mockResolvedValue(null);
+
+      await expect(service.retirerIntervention(99, 30, GESTIONNAIRE)).rejects.toThrow(
+        'Tournée introuvable.',
+      );
+      expect(operations.verrouillerIntervention).not.toHaveBeenCalled();
+    });
+
+    it('RG07 : trace l’échec du journal même quand l’erreur reçue n’est pas une Error', async () => {
+      const { service, operations, journal } = creerService();
+      vi.mocked(operations.verrouillerIntervention).mockResolvedValue({
+        id: 30,
+        statut: 'PLANIFIEE',
+        dureeEstimeeMin: 60,
+        idTournee: ID_TOURNEE,
+      });
+      journal.enregistrer.mockRejectedValue('délai dépassé');
+      const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+      const tournee = await service.retirerIntervention(ID_TOURNEE, 30, GESTIONNAIRE);
+
+      expect(tournee.id).toBe(ID_TOURNEE);
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('STATUT_MODIFIE non enregistré pour l’intervention 30'),
+        'délai dépassé',
+      );
+      log.mockRestore();
+    });
+  });
+
+  describe('réordonnancement (US22)', () => {
+    const RANGS = [
+      { id: 20, statut: 'TERMINEE' as const, ordreTournee: 1 },
+      { id: 30, statut: 'PLANIFIEE' as const, ordreTournee: 2 },
+      { id: 40, statut: 'PLANIFIEE' as const, ordreTournee: 3 },
+    ];
+
+    it('US22 : enregistre le nouvel ordre en une seule transaction, sans journaliser', async () => {
+      const { service, depot, operations, journal } = creerService();
+      vi.mocked(operations.listerRangs).mockResolvedValue(RANGS);
+
+      const tournee = await service.reordonner(ID_TOURNEE, { interventionIds: [20, 40, 30] });
+
+      expect(depot.modifierTournee).toHaveBeenCalledTimes(1);
+      expect(operations.enregistrerRangs).toHaveBeenCalledWith(
+        new Map([
+          [20, 1],
+          [40, 2],
+          [30, 3],
+        ]),
+      );
+      expect(journal.enregistrer).not.toHaveBeenCalled();
+      expect(tournee.id).toBe(ID_TOURNEE);
+    });
+
+    it('RG14 : refuse un ordre incomplet sans rien écrire', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.listerRangs).mockResolvedValue(RANGS);
+
+      const reordonnancement = service.reordonner(ID_TOURNEE, { interventionIds: [20, 30] });
+
+      await expect(reordonnancement).rejects.toThrow(BadRequestException);
+      expect(operations.enregistrerRangs).not.toHaveBeenCalled();
+    });
+
+    it('RG16 : refuse de déplacer une intervention terminée sans rien écrire', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.listerRangs).mockResolvedValue(RANGS);
+
+      const reordonnancement = service.reordonner(ID_TOURNEE, { interventionIds: [30, 20, 40] });
+
+      await expect(reordonnancement).rejects.toThrow(/n° 20 \(TERMINEE\)/);
+      expect(operations.enregistrerRangs).not.toHaveBeenCalled();
+    });
+
+    it('US22 : répond 404 pour une tournée inexistante', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.verrouillerTournee).mockResolvedValue(null);
+
+      await expect(service.reordonner(99, { interventionIds: [] })).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(operations.listerRangs).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('consultation', () => {
+    it('US21 : répond 404 pour une tournée introuvable', async () => {
+      const { service, depot } = creerService();
+      depot.trouverTournee.mockResolvedValue(null);
+
+      await expect(service.consulterTournee(99)).rejects.toThrow('Tournée introuvable.');
+    });
+
+    it('US23 : transmet la période et le technicien filtré, puis met le planning en forme', async () => {
+      const { service, depot } = creerService();
+      depot.listerPlanning.mockResolvedValue([
+        {
+          id: 4,
+          telephone: '0692000001',
+          couleurPlanning: '#0F766E',
+          archive: false,
+          utilisateur: { nom: 'Hoarau', prenom: 'Kévin' },
+          indisponibilites: [],
+          tournees: [],
+        },
+      ]);
+
+      const planning = await service.consulterPlanning({
+        du: '2026-12-07',
+        au: '2026-12-12',
+        technicienId: 4,
+      });
+
+      expect(depot.listerPlanning).toHaveBeenCalledWith('2026-12-07', '2026-12-12', 4);
+      expect(planning).toEqual({
+        du: '2026-12-07',
+        au: '2026-12-12',
+        techniciens: [
+          {
+            id: 4,
+            nom: 'Hoarau',
+            prenom: 'Kévin',
+            telephone: '0692000001',
+            couleurPlanning: '#0F766E',
+            indisponibilites: [],
+            tournees: [],
+          },
+        ],
+      });
+    });
   });
 
   describe('tournée du jour (US24)', () => {
@@ -338,6 +515,26 @@ describe('TourneesService', () => {
       expect(depot.trouverIdTechnicienDuCompte).toHaveBeenCalledWith(9);
       expect(depot.trouverTourneeDuJour).toHaveBeenCalledWith(4, '2026-12-07');
       expect(tournee).toBeNull();
+    });
+
+    it('US24 : renvoie la tournée du jour mise en forme quand le technicien en a une', async () => {
+      const { service, depot } = creerService();
+      depot.trouverTourneeDuJour.mockResolvedValue(TOURNEE_VIDE);
+
+      const tournee = await service.consulterTourneeDuJour({ id: 9, role: 'TECHNICIEN' });
+
+      expect(tournee).toEqual({
+        id: ID_TOURNEE,
+        dateTournee: '2026-12-08',
+        technicien: {
+          id: 4,
+          nom: 'Hoarau',
+          prenom: 'Kévin',
+          telephone: '0692000001',
+          couleurPlanning: '#0F766E',
+        },
+        interventions: [],
+      });
     });
 
     it('répond 404 pour un compte sans fiche technicien', async () => {

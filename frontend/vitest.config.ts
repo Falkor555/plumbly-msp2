@@ -23,6 +23,15 @@ export default mergeConfig(
       // charte dans index.css (import « ?raw »), il lui faut donc son vrai contenu. À garder :
       // sans cette option, index.css arrive vide et tous les couples de contraste échouent.
       css: { include: [/\/src\/index\.css/] },
+      // Rapport de couverture (npm run test:cov, #22) : tout le code de src/, même celui qu'aucun
+      // test n'importe, pour que le pourcentage ne flatte pas. Le mode simulé (src/simulation/)
+      // reste compté : ses handlers servent aussi de faux back-end aux tests.
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/**/*.d.ts'],
+        reporter: ['text-summary', 'html', 'json-summary'],
+      },
       restoreMocks: true,
       unstubGlobals: true,
       // npm run test:cov : sans include, Vitest ne compte que les fichiers chargés par un test, et
