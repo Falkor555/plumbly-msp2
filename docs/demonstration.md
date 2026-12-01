@@ -16,7 +16,7 @@ Quinze minutes avant :
 
 1. **Un jour ouvré** (lundi à samedi) : un dimanche, le seed place la « tournée du jour » au lundi et « Ma tournée du jour » est vide.
 2. `docker compose exec backend npx prisma db seed` : remet le planning à la date du jour, remet les guides de première connexion et le mot de passe provisoire de Lucas.
-3. `docker compose restart backend` : remet à zéro la limite de 5 connexions par quart d'heure (la démonstration en utilise 4, une répétition juste avant les épuiserait).
+3. Les connexions réussies ne sont pas limitées (#83) : la démonstration peut être répétée juste avant. Seuls 5 échecs pour un même e-mail bloquent ce compte un quart d'heure ; `docker compose restart backend` remet alors les compteurs à zéro.
 4. Ouvrir deux fenêtres de navigateur : une normale (bureau, 1366 px ou plus) et une en navigation privée avec les outils de développement en mode téléphone (390 px) pour le technicien. Zoom à 100 %.
 5. Garder ouverts, dans des onglets : http://localhost:3000/api/docs (Swagger) et MongoDB Compass connecté à `localhost:27017`, collection `journal_actions`.
 
@@ -68,6 +68,6 @@ Les tests TI09 (`backend/test/tableau-de-bord.e2e-spec.ts`) et ceux du reporting
 ## 4. Plan B
 
 - **L'API ne démarre pas** : `docker compose logs backend` ; le plus souvent `JWT_SECRET` ou un mot de passe de base modifié (voir le dépannage du README).
-- **« Trop de tentatives »** à la connexion : `docker compose restart backend`.
+- **« Trop de tentatives »** à la connexion (5 échecs pour le même e-mail) : `docker compose restart backend`.
 - **Pas de Docker** : `npm run dev:simule` dans `frontend/` montre les mêmes écrans avec des données simulées (comptes `@plumbly.demo`), sans journal MongoDB ni compte administrateur.
 - **Rien ne marche** : dérouler les captures de `captures-24` dans l'ordre du tableau.

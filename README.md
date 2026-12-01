@@ -164,7 +164,7 @@ Le seed **vide toutes les tables** puis crée des données fictives datées à p
 | `sarah.techer@plumbly.test` | TECHNICIEN | Sans tournée, en congés après-demain et le jour suivant |
 | `lucas.payet@plumbly.test` | TECHNICIEN sans fiche | Mot de passe provisoire à changer ; fiche à créer par l'administrateur |
 
-Mot de passe : la valeur de `SEED_MOT_DE_PASSE`. La connexion est limitée à 5 tentatives par quart d'heure et par poste, connexions réussies comprises : `docker compose restart backend` remet le compteur à zéro. Le scénario de démonstration est dans [docs/demonstration.md](docs/demonstration.md).
+Mot de passe : la valeur de `SEED_MOT_DE_PASSE`. Après 5 échecs de connexion pour le même e-mail en un quart d'heure, l'API répond « Trop de tentatives » (les connexions réussies ne comptent pas) : `docker compose restart backend` remet les compteurs à zéro. Le scénario de démonstration est dans [docs/demonstration.md](docs/demonstration.md).
 
 ### Mode simulé, sans back-end
 

@@ -1,12 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import { configurerApplication } from '../src/configurer-application.js';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { hacherJeton } from '../src/authentification/jetons.js';
+import { LimiteDesEchecsDeConnexion } from '../src/authentification/limite-des-echecs.js';
 import { hacherMotDePasse } from '../src/authentification/mots-de-passe.js';
 import type { Role } from '../src/generated/prisma/client.ts';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -36,11 +36,13 @@ interface Session {
   cookie: string;
 }
 
-/** Application complète ; la limitation des tentatives n'est active que si demandée. */
+/** Application complète ; la limitation des échecs de connexion n'est active que si demandée. */
 async function demarrer(limiterLesTentatives: boolean): Promise<INestApplication<App>> {
   let constructeur = Test.createTestingModule({ imports: [AppModule] });
   if (!limiterLesTentatives) {
-    constructeur = constructeur.overrideGuard(ThrottlerGuard).useValue({ canActivate: () => true });
+    constructeur = constructeur
+      .overrideProvider(LimiteDesEchecsDeConnexion)
+      .useValue({ verifier: () => {}, noterEchec: () => {}, noterReussite: () => {} });
   }
   const module = await constructeur.compile();
   const app = module.createNestApplication<NestExpressApplication>();
@@ -298,27 +300,60 @@ describe('limitation des tentatives de connexion (e2e)', () => {
     app = await demarrer(true);
     const prisma = app.get(PrismaService);
     await viderLaBase(prisma);
-    await creerCompte(prisma, 'sophie.martin@test.re', 'GESTIONNAIRE');
+    for (const email of [
+      'sophie.martin@test.re',
+      'paul.payet@test.re',
+      'lina.hoarau@test.re',
+      'marc.grondin@test.re',
+      'nadia.payet@test.re',
+    ]) {
+      await creerCompte(prisma, email, 'GESTIONNAIRE');
+    }
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it('répond 429 à la 6e tentative en 15 minutes, même avec le bon mot de passe', async () => {
-    const api = () => request(app.getHttpServer());
-    for (let essai = 1; essai <= 5; essai += 1) {
-      await api()
-        .post('/api/v1/auth/login')
-        .send({ email: 'sophie.martin@test.re', motDePasse: 'Mauvais#MotDePasse1' })
-        .expect(401);
+  const connexion = (email: string, motDePasse: string) =>
+    request(app.getHttpServer()).post('/api/v1/auth/login').send({ email, motDePasse });
+
+  // Les tests partagent l'application, donc ses compteurs : chacun utilise son propre e-mail.
+  it('US01 : accepte 6 connexions réussies de suite, sans 429', async () => {
+    for (let connexionReussie = 1; connexionReussie <= 6; connexionReussie += 1) {
+      await connexion('sophie.martin@test.re', MOT_DE_PASSE).expect(200);
     }
-    const reponse = await api()
-      .post('/api/v1/auth/login')
-      .send({ email: 'sophie.martin@test.re', motDePasse: MOT_DE_PASSE })
-      .expect(429);
+  });
+
+  it('US01 : répond 429 après 5 échecs, même avec le bon mot de passe', async () => {
+    for (let essai = 1; essai <= 5; essai += 1) {
+      await connexion('paul.payet@test.re', 'Mauvais#MotDePasse1').expect(401);
+    }
+
+    const reponse = await connexion('paul.payet@test.re', MOT_DE_PASSE).expect(429);
+
     expect(reponse.body.message).toBe(
       'Trop de tentatives de connexion : réessayer dans 15 minutes.',
     );
+  });
+
+  it('US01 : ne bloque pas un autre e-mail depuis la même adresse IP', async () => {
+    for (let essai = 1; essai <= 5; essai += 1) {
+      await connexion('lina.hoarau@test.re', 'Mauvais#MotDePasse1').expect(401);
+    }
+    await connexion('lina.hoarau@test.re', MOT_DE_PASSE).expect(429);
+
+    await connexion('marc.grondin@test.re', MOT_DE_PASSE).expect(200);
+  });
+
+  it('US01 : ne compte pas une requête refusée en 400, où rien n’a été essayé', async () => {
+    for (let essai = 1; essai <= 6; essai += 1) {
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .send({ email: 'nadia.payet@test.re' })
+        .expect(400);
+    }
+
+    await connexion('nadia.payet@test.re', MOT_DE_PASSE).expect(200);
   });
 });

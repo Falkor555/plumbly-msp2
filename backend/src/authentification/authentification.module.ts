@@ -8,6 +8,7 @@ import { AuthentificationGuard } from './authentification.guard.js';
 import { AuthentificationRepository } from './authentification.repository.js';
 import { AuthentificationService } from './authentification.service.js';
 import { DUREE_JETON_ACCES_SECONDES, lireSecretJwt } from './jetons.js';
+import { LimiteDesEchecsDeConnexion } from './limite-des-echecs.js';
 
 const QUINZE_MINUTES_MS = 15 * 60 * 1000;
 
@@ -22,7 +23,9 @@ const QUINZE_MINUTES_MS = 15 * 60 * 1000;
         verifyOptions: { algorithms: ['HS256'] },
       }),
     }),
-    // Appliqué uniquement aux routes marquées @UseGuards(ThrottlerGuard) : la connexion.
+    // Réglages par défaut du limiteur de débit, dont seul l'assistant se sert (LimiteDesAnalyses,
+    // qui fixe sa propre limite et son message). La connexion ne compte que ses échecs, avec
+    // LimiteDesEchecsDeConnexion (#83) : un limiteur de requêtes comptait aussi les réussites.
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: QUINZE_MINUTES_MS, limit: 5 }],
       errorMessage: 'Trop de tentatives de connexion : réessayer dans 15 minutes.',
@@ -32,6 +35,7 @@ const QUINZE_MINUTES_MS = 15 * 60 * 1000;
   providers: [
     AuthentificationRepository,
     AuthentificationService,
+    LimiteDesEchecsDeConnexion,
     Horloge,
     AuthentificationGuard,
     // useExisting plutôt que useClass : les tests peuvent remplacer AuthentificationGuard.
