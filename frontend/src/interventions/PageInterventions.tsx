@@ -6,6 +6,7 @@ import { lireToutesLesPages } from '../api/toutesLesPages';
 import type { DateIso, FicheTechnicien, Intervention, ListePaginee } from '../api/types';
 import { dateMetierCourte, jourMetier } from '../commun/dates';
 import { useChargement } from '../commun/useChargement';
+import { ZoneAnnonce } from '../commun/ZoneAnnonce';
 import { BadgesIntervention } from '../planning/BadgesIntervention';
 import {
   creneau,
@@ -29,6 +30,7 @@ import {
 } from './filtres';
 import type { EtatRetourListe } from './PageFicheIntervention';
 import type { EtatApresCreation } from './PageNouvelleIntervention';
+import { useExportInterventions } from './useExportInterventions';
 
 const CHAMP =
   'mt-1 block h-11 w-full rounded border border-gray-300 bg-white px-3 text-sm text-anthracite focus-visible:border-sarcelle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sarcelle';
@@ -50,6 +52,7 @@ interface Props {
 /**
  * US15 : liste des interventions pour le bureau, les plus urgentes d'abord (RG18). Les filtres
  * sont gardés dans l'adresse : ils survivent au rechargement et se partagent par lien.
+ * US29 : export en CSV de la liste filtrée, dans le même ordre.
  */
 export function PageInterventions({ aujourdhui = jourMetier(new Date()) }: Props) {
   const [parametres, setParametres] = useSearchParams();
@@ -62,7 +65,24 @@ export function PageInterventions({ aujourdhui = jourMetier(new Date()) }: Props
   const { etat, recharger } = useChargement<ListePaginee<Intervention>>(charger);
   const { etat: etatTechniciens } = useChargement(lireTechniciens);
   const techniciens = etatTechniciens.statut === 'pret' ? etatTechniciens.donnees : [];
-  const appliquer = (nouveaux: FiltresInterventions) => setParametres(versParametres(nouveaux));
+  const [annonce, setAnnonce] = useState<string | null>(null);
+  const exportInterventions = useExportInterventions((nomFichier) =>
+    setAnnonce(`Export prêt : le téléchargement de « ${nomFichier} » a commencé.`),
+  );
+  // Le refus d'un export (au-delà de 5 000 lignes) vaut pour les filtres d'alors : il disparaît
+  // dès que l'utilisateur les affine, comme le message l'y invite.
+  const appliquer = (nouveaux: FiltresInterventions) => {
+    setAnnonce(null);
+    exportInterventions.effacerErreur();
+    setParametres(versParametres(nouveaux));
+  };
+
+  function exporter() {
+    if (exportInterventions.enCours) return;
+    // Vidée d'abord, pour qu'un second export du même fichier soit annoncé de nouveau.
+    setAnnonce(null);
+    exportInterventions.exporter(filtres);
+  }
   // Présent seulement juste après une création : un changement de filtre le fait disparaître.
   const messageCreation = (useLocation().state as EtatApresCreation | null)?.messageCreation;
 
@@ -75,13 +95,34 @@ export function PageInterventions({ aujourdhui = jourMetier(new Date()) }: Props
             Demandes des clients, les plus urgentes d’abord.
           </p>
         </div>
-        <Link
-          to="/interventions/nouvelle"
-          className={`${BOUTON_PRINCIPAL} inline-flex items-center`}
-        >
-          Nouvelle intervention
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          {/* aria-disabled : le bouton garde le focus pendant le téléchargement (RGAA 12.8). */}
+          <button
+            type="button"
+            aria-disabled={exportInterventions.enCours || undefined}
+            onClick={exporter}
+            className={BOUTON_SECONDAIRE}
+          >
+            {exportInterventions.enCours ? 'Export en cours…' : 'Exporter en CSV'}
+          </button>
+          <Link
+            to="/interventions/nouvelle"
+            className={`${BOUTON_PRINCIPAL} inline-flex items-center`}
+          >
+            Nouvelle intervention
+          </Link>
+        </div>
       </header>
+
+      <ZoneAnnonce>{annonce}</ZoneAnnonce>
+      {exportInterventions.erreur && (
+        <p
+          role="alert"
+          className="rounded border border-erreur/30 bg-erreur-fond px-4 py-3 text-sm whitespace-pre-line text-erreur-texte"
+        >
+          {exportInterventions.erreur}
+        </p>
+      )}
 
       {messageCreation && (
         <p

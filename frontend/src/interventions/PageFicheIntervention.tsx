@@ -13,6 +13,7 @@ import { BadgesIntervention } from '../planning/BadgesIntervention';
 import { creneau, LIBELLES_STATUT, nomComplet } from '../planning/presentation';
 import { ChampsDemande } from './ChampsDemande';
 import { FenetreAnnulation } from './FenetreAnnulation';
+import { HistoriqueStatuts } from './HistoriqueStatuts';
 import {
   depuisIntervention,
   erreursDeLaSaisie,
@@ -43,7 +44,7 @@ interface DonneesFiche {
 /**
  * US16 : fiche d'une intervention pour le bureau, avec sa modification (description, urgence,
  * durée, type) et son annulation. Les boutons suivent les règles du cycle de vie (RG05, RG06,
- * RG15) ; l'API les vérifie de nouveau et garde le dernier mot.
+ * RG15) ; l'API les vérifie de nouveau et garde le dernier mot. US19 : historique des statuts.
  */
 export function PageFicheIntervention() {
   const { id } = useParams();
@@ -176,6 +177,9 @@ function Fiche({ initiale, types }: PropsFiche) {
           </div>
         </>
       )}
+
+      {/* La clé relit l'historique après une annulation : seul un changement de statut l'allonge. */}
+      <HistoriqueStatuts key={intervention.statut} idIntervention={intervention.id} />
 
       {annulationOuverte && (
         <FenetreAnnulation
