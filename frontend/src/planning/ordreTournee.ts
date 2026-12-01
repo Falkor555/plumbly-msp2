@@ -8,6 +8,17 @@ export function peutChangerDePlace(intervention: AvecStatut): boolean {
 }
 
 /**
+ * RG15, RG16 : premier rang où l'API accepte d'insérer une intervention. L'insertion décale d'un
+ * rang toutes celles qui suivent : elles doivent donc toutes pouvoir changer de place.
+ */
+export function premierRangInsertion(interventions: readonly AvecStatut[]): number {
+  const derniereFigee = interventions.findLastIndex(
+    (intervention) => !peutChangerDePlace(intervention),
+  );
+  return derniereFigee + 2;
+}
+
+/**
  * Vrai si l'intervention à cette position peut échanger sa place avec sa voisine
  * (sens -1 : monter, 1 : descendre). Les deux doivent être « planifiées » : sinon l'échange
  * changerait le rang d'une intervention en cours ou terminée, et l'API le refuserait (400).

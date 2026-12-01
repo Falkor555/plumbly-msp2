@@ -2,11 +2,13 @@ import { type FormEvent, useCallback, useEffect, useId, useState } from 'react';
 import { interventionsApi } from '../api/interventions.api';
 import { tourneesApi } from '../api/tournees.api';
 import type { Intervention } from '../api/types';
+import { CHAMP_DE_SAISIE } from '../commun/classes';
 import { HEURE_FERMETURE, HEURE_OUVERTURE, libelleJourLong, versInstant } from '../commun/dates';
 import { messageErreur } from '../commun/messageErreur';
 import { useChargement } from '../commun/useChargement';
 import type { CaseAAffecter } from './modele';
-import { LIBELLES_URGENCE, nomComplet } from './presentation';
+import { premierRangInsertion } from './ordreTournee';
+import { creneau, LIBELLES_URGENCE, nomComplet } from './presentation';
 
 const HEURE_PROPOSEE = '08:00';
 const PAS_DE_QUINZE_MINUTES_EN_SECONDES = 900;
@@ -45,6 +47,9 @@ export function FenetreAffectation({ caseAAffecter, onFermer }: Props) {
   const { etat } = useChargement(chargerInterventions);
 
   const [interventionId, setInterventionId] = useState('');
+  const interventionsDuJour = caseAAffecter.tournee?.interventions ?? [];
+  const dernierRang = interventionsDuJour.length + 1;
+  const [rang, setRang] = useState(dernierRang);
   const [heure, setHeure] = useState(HEURE_PROPOSEE);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -76,6 +81,8 @@ export function FenetreAffectation({ caseAAffecter, onFermer }: Props) {
       await tourneesApi.affecterIntervention(idTournee, {
         interventionId: Number(interventionId),
         debutPrevu: versInstant(jour, heure),
+        // Sans rang, l'API place en dernier, même si la tournée s'est allongée entre-temps.
+        ...(rang !== dernierRang && { ordreTournee: rang }),
       });
       onFermer(true);
     } catch (cause) {
@@ -90,7 +97,7 @@ export function FenetreAffectation({ caseAAffecter, onFermer }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitre}
-        className="w-full max-w-lg rounded-xl border border-bordure bg-white shadow-[0_4px_6px_-1px_rgb(31_41_55/0.08),0_2px_4px_-2px_rgb(31_41_55/0.06)]"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-bordure bg-white shadow-[0_4px_6px_-1px_rgb(31_41_55/0.08),0_2px_4px_-2px_rgb(31_41_55/0.06)]"
       >
         <header className="border-b border-bordure px-6 py-4">
           <h2 id={idTitre} className="text-lg font-semibold">
@@ -155,6 +162,13 @@ export function FenetreAffectation({ caseAAffecter, onFermer }: Props) {
                   Créneaux de {HEURE_OUVERTURE} h à {HEURE_FERMETURE} h, heure de La Réunion.
                 </p>
               </div>
+              {interventionsDuJour.length > 0 && (
+                <ChoixPosition
+                  interventions={interventionsDuJour}
+                  rang={rang}
+                  onChoisir={setRang}
+                />
+              )}
             </>
           )}
 
@@ -185,6 +199,45 @@ export function FenetreAffectation({ caseAAffecter, onFermer }: Props) {
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+interface PropsChoixPosition {
+  /** Interventions de la tournée, dans l'ordre de passage ; au moins une. */
+  interventions: Intervention[];
+  rang: number;
+  onChoisir: (rang: number) => void;
+}
+
+/** US21 : place de l'intervention dans la tournée, parmi celles que l'API accepte (RG15, RG16). */
+function ChoixPosition({ interventions, rang, onChoisir }: PropsChoixPosition) {
+  const idListe = useId();
+  const idAide = useId();
+  const premierRang = premierRangInsertion(interventions);
+  const dernierRang = interventions.length + 1;
+  return (
+    <div>
+      <label htmlFor={idListe} className="block text-xs font-medium">
+        Position dans la tournée
+      </label>
+      <select
+        id={idListe}
+        value={rang}
+        onChange={(evenement) => onChoisir(Number(evenement.target.value))}
+        aria-describedby={idAide}
+        className={CHAMP_DE_SAISIE}
+      >
+        {interventions.slice(premierRang - 1).map((suivante, index) => (
+          <option key={suivante.id} value={premierRang + index}>
+            {`${premierRang + index} – avant ${suivante.client.nomAffiche} (${creneau(suivante)})`}
+          </option>
+        ))}
+        <option value={dernierRang}>{`${dernierRang} – en dernier`}</option>
+      </select>
+      <p id={idAide} className="mt-1 text-xs text-gris-texte">
+        La position ne change pas les heures prévues : choisissez une heure cohérente avec l'ordre.
+      </p>
     </div>
   );
 }

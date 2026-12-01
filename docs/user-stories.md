@@ -271,6 +271,7 @@ La signature est dessinée au doigt sur l'écran du technicien. Elle ne crée pa
 - **Étant donné** un créneau qui chevauche une autre intervention du technicien, **quand** je l'affecte, **alors** l'affectation est refusée avec un message indiquant le conflit (RG09).
 - **Étant donné** un créneau hors des horaires d'ouverture, **quand** je l'affecte, **alors** c'est refusé (RG11).
 - **Étant donné** une intervention planifiée, **quand** je la retire de la tournée, **alors** elle revient à « à planifier » (RG04).
+- **Étant donné** une tournée qui a déjà des interventions, **quand** j'affecte une intervention en choisissant sa position, **alors** elle s'insère à ce rang, les suivantes sont décalées d'un rang et les heures prévues ne changent pas ; une position avant une intervention en cours ou terminée n'est pas proposée (RG15, RG16).
 
 ### US22 — Réordonner une tournée · Must
 

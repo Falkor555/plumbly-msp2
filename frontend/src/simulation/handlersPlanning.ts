@@ -11,10 +11,12 @@ import type {
 import { heureMetier } from '../commun/dates';
 import { creneau } from '../planning/presentation';
 import { type JeuDeDemonstration, planifier } from './donneesDemonstration';
+import { estUnIdentifiant } from './validationSimulee';
 
 /*
  * Simulation en mémoire des routes de planification, fidèle au contrat (docs/api.md, 6.7) mais
- * simplifiée : seul le chevauchement (RG09) est contrôlé. Les vraies règles sont dans l'API (#19).
+ * simplifiée : à l'affectation, seuls le chevauchement dans la tournée (RG09) et le rang (RG13,
+ * RG15, RG16) sont contrôlés. Les vraies règles sont dans l'API (#19).
  */
 
 /** Technicien « connecté » du mode simulé, faute d'authentification (#13). */
@@ -25,8 +27,22 @@ function chevauche(a: Intervention, debut: Date, fin: Date): boolean {
   return debut < new Date(a.finPrevue) && fin > new Date(a.debutPrevu);
 }
 
-function erreur(statusCode: number, message: string) {
+function erreur(statusCode: number, message: string | string[]) {
   return HttpResponse.json({ statusCode, message }, { status: statusCode });
+}
+
+/** Mêmes refus que l'API (regles-planification.ts, rangDInsertion) ; null si le rang est permis. */
+function refusDuRang(interventions: Intervention[], rang: number) {
+  const dernierRang = interventions.length + 1;
+  if (rang < 1 || rang > dernierRang) {
+    return erreur(400, `ordreTournee doit être compris entre 1 et ${dernierRang}.`);
+  }
+  const figee = interventions.slice(rang - 1).find(({ statut }) => statut !== 'PLANIFIEE');
+  if (!figee) return null;
+  return erreur(
+    400,
+    `Impossible d’insérer avant l’intervention n° ${figee.id} (${figee.statut}) : sa place ne peut plus changer.`,
+  );
 }
 
 export function creerHandlersPlanning(
@@ -104,15 +120,21 @@ export function creerHandlersPlanning(
       const trouvee = trouverTournee(Number(params.id));
       if (!trouvee) return erreur(404, 'Tournée introuvable.');
       const corps = (await request.json()) as Affectation;
-      const rang = jeu.interventionsAPlanifier.findIndex(({ id }) => id === corps.interventionId);
-      if (rang === -1) return erreur(400, "Cette intervention n'est pas à planifier.");
+      if (corps.ordreTournee !== undefined && !estUnIdentifiant(corps.ordreTournee)) {
+        return erreur(400, ['ordreTournee doit être un entier positif']);
+      }
+      const indexAPlanifier = jeu.interventionsAPlanifier.findIndex(
+        ({ id }) => id === corps.interventionId,
+      );
+      if (indexAPlanifier === -1) return erreur(400, "Cette intervention n'est pas à planifier.");
 
       const { tournee } = trouvee;
+      const rang = corps.ordreTournee ?? tournee.interventions.length + 1;
       const candidate = planifier(
-        jeu.interventionsAPlanifier[rang],
+        jeu.interventionsAPlanifier[indexAPlanifier],
         tournee.dateTournee,
         heureMetier(corps.debutPrevu),
-        tournee.interventions.length + 1,
+        rang,
       );
       const debut = new Date(corps.debutPrevu);
       const fin = new Date(debut.getTime() + candidate.dureeEstimeeMin * 60_000);
@@ -123,9 +145,10 @@ export function creerHandlersPlanning(
           `Ce créneau chevauche l'intervention n° ${conflit.id} (${creneau(conflit)}).`,
         );
       }
-      jeu.interventionsAPlanifier.splice(rang, 1);
-      tournee.interventions.push(candidate);
-      tournee.interventions.sort((a, b) => (a.debutPrevu ?? '').localeCompare(b.debutPrevu ?? ''));
+      const refus = refusDuRang(tournee.interventions, rang);
+      if (refus) return refus;
+      jeu.interventionsAPlanifier.splice(indexAPlanifier, 1);
+      tournee.interventions.splice(rang - 1, 0, candidate);
       tournee.interventions.forEach(
         (intervention, index) => (intervention.ordreTournee = index + 1),
       );
@@ -146,19 +169,8 @@ export function creerHandlersPlanning(
       if (indexAPlanifier === -1) return erreur(400, "Cette intervention n'est pas à planifier.");
       const { tournee } = trouvee;
       const rang = corps.ordreTournee;
-      const dernierRang = tournee.interventions.length + 1;
-      if (rang < 1 || rang > dernierRang) {
-        return erreur(400, `ordreTournee doit être compris entre 1 et ${dernierRang}.`);
-      }
-      const figee = tournee.interventions
-        .slice(rang - 1)
-        .find(({ statut }) => statut !== 'PLANIFIEE');
-      if (figee) {
-        return erreur(
-          400,
-          `Impossible d’insérer avant l’intervention n° ${figee.id} (${figee.statut}) : sa place ne peut plus changer.`,
-        );
-      }
+      const refus = refusDuRang(tournee.interventions, rang);
+      if (refus) return refus;
       const urgence = planifier(
         jeu.interventionsAPlanifier[indexAPlanifier],
         tournee.dateTournee,
