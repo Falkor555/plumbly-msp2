@@ -51,9 +51,14 @@ export function MiseEnPage() {
                 Techniciens
               </NavLink>
               {profil.role === 'ADMIN' && (
-                <NavLink to="/comptes" className={LIEN}>
-                  Comptes
-                </NavLink>
+                <>
+                  <NavLink to="/comptes" className={LIEN}>
+                    Comptes
+                  </NavLink>
+                  <NavLink to="/types-intervention" className={LIEN}>
+                    Types d’intervention
+                  </NavLink>
+                </>
               )}
             </nav>
           )}

@@ -182,6 +182,7 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 
 - **Étant donné** un client et une de ses adresses, un type, une description, un niveau d'urgence et une durée estimée, **quand** je valide, **alors** l'intervention est créée au statut « à planifier » (RG01).
 - **Étant donné** un type d'intervention choisi, **quand** le formulaire s'affiche, **alors** la durée estimée est préremplie avec la durée par défaut du type.
+- **Étant donné** un administrateur sur la page « Types d'intervention », **quand** il crée un type ou change sa durée par défaut (15 à 720 minutes, libellé unique), **alors** les nouvelles interventions reprennent cette durée, et celles déjà créées gardent la leur.
 - **Étant donné** une urgence « urgente », **quand** l'intervention est créée, **alors** elle apparaît en tête de la liste « à planifier » (RG18).
 
 ### US15 — Filtrer les interventions · Must
