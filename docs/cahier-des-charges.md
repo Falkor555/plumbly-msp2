@@ -85,6 +85,7 @@ Le MVP livré en deux semaines couvre l'authentification, la gestion des clients
 - Vue « ma tournée du jour » sur mobile pour le technicien
 - Signature du client sur le mobile du technicien à la clôture d'une intervention (Should, US33)
 - Import et export CSV des clients, export CSV des interventions filtrées (Should, US29, US31, US32)
+- Pré-remplissage d'une intervention à partir du texte libre de la demande, par un modèle de langage désactivable (Should, US30, ADR 0012)
 - Tableau de bord : indicateurs d'activité calculés en SQL
 - Journal des actions dans MongoDB, incluant l'historique des changements de statut
 
@@ -119,6 +120,7 @@ Les besoins sont exprimés en user stories, priorisées selon la méthode MoSCoW
 | US03 | En tant qu'administrateur, je veux créer, modifier et désactiver des comptes afin de gérer l'accès à l'application. | M | Un compte désactivé ne peut plus se connecter |
 | US04 | En tant qu'utilisateur, je veux réinitialiser mon mot de passe afin de retrouver l'accès à mon compte. | S | Lien à usage unique, valable 30 minutes |
 | US05 | En tant qu'utilisateur, je veux consulter et modifier mes informations afin de les garder à jour. | C | Changement de mot de passe avec saisie de l'ancien |
+| US34 | En tant qu'utilisateur, je veux un guide court à ma première connexion afin de trouver seul les fonctions utiles de mon écran. | C | Adapté au rôle ; lancé une fois le mot de passe provisoire changé (RG36) ; peut être passé, reporté ou revu (RG37) |
 
 ### 4.2 Clients
 
@@ -148,6 +150,7 @@ Les besoins sont exprimés en user stories, priorisées selon la méthode MoSCoW
 | US17 | En tant que technicien, je veux passer une intervention à « en cours » puis « terminée » afin d'informer le gestionnaire. | M | Seules les transitions autorisées sont possibles (voir 5.1) |
 | US18 | En tant que technicien, je veux ajouter un compte rendu à une intervention terminée afin de tracer ce qui a été fait. | S | Texte libre, 2 000 caractères maximum |
 | US19 | En tant que gestionnaire, je veux voir l'historique des changements de statut afin de savoir qui a fait quoi et quand. | S | Date, auteur, ancien et nouveau statut, lus dans le journal des actions |
+| US30 | En tant que gestionnaire, je veux pré-remplir une intervention à partir du texte de la demande du client afin de la saisir plus vite. | S | Type, urgence, durée et description proposés, que je relis et corrige ; l'intervention n'est créée que sur mon clic ; coordonnées du client retirées avant l'analyse (RG38) ; suggestion invalide rejetée entière (RG39) ; formulaire toujours utilisable à la main, même IA désactivée ; refusé au technicien ; analyse journalisée sans le texte |
 | US33 | En tant que technicien, je veux faire signer le client sur mon mobile à la clôture d'une intervention afin que la gestionnaire ait une confirmation de réalisation. | S | Signature enregistrée en même temps que le passage à « terminée » ; compte rendu obligatoire ; signature et compte rendu définitifs (RG30 à RG35) |
 
 ### 4.5 Tournées et planning
@@ -278,6 +281,22 @@ stateDiagram-v2
 | Consulter la signature d'une intervention | Oui | Oui | Les siennes |
 | Consulter le tableau de bord | Oui | Oui (partiel) | Non |
 | Import et export de données | Oui | Oui | Non |
+| Suivre et revoir le guide de première connexion | Oui | Oui | Oui |
+| Pré-remplir une intervention avec l'assistant de saisie | Oui | Oui | Non |
+
+### 5.7 Guide de première connexion
+
+| ID | Règle |
+| --- | --- |
+| RG36 | Le guide se lance automatiquement sur la page d'accueil du rôle (`/planning` ou `/ma-tournee`), une fois le mot de passe provisoire changé, si la version vue par l'utilisateur est absente ou inférieure à la version courante du guide. |
+| RG37 | « Terminer » et « Passer le guide » enregistrent la version courante. Fermer la bulle (croix, `Échap`) n'enregistre rien : le guide revient au prochain chargement de l'application. La version enregistrée ne diminue jamais. « Revoir le guide » le relance à la demande, sans condition et sans rien enregistrer d'autre. |
+
+### 5.8 Assistant de saisie
+
+| ID | Règle |
+| --- | --- |
+| RG38 | Avant l'envoi au modèle, le texte de la demande est minimisé : le nom, le téléphone, l'e-mail et les adresses connus du client choisi sont remplacés par `[CLIENT]`, `[TEL]`, `[EMAIL]` et `[ADRESSE]`, puis tout motif reconnaissable de téléphone, d'e-mail ou d'adresse. L'identifiant du client n'est jamais transmis. |
+| RG39 | Une suggestion n'est proposée que si le type existe, si l'urgence vaut `NORMALE`, `PRIORITAIRE` ou `URGENTE`, si la durée est un entier de 15 à 480 minutes et si la description fait de 1 à 1 000 caractères. Un seul champ invalide fait rejeter la suggestion entière. Elle ne crée rien : l'intervention est créée par la gestionnaire (US14). |
 
 ## 6. Besoins non fonctionnels
 
@@ -314,6 +333,7 @@ Les mesures suivent l'[OWASP Top 10 2025](https://owasp.org/www-project-top-ten/
 - **Registre des traitements** et mentions légales accessibles depuis l'application.
 - **Données de test** : uniquement des données fictives (seed), jamais de vraies données clients.
 - **Signature du client (US33)** : image de la signature et nom du signataire, avec l'horodatage et le technicien. Finalité : prouver la réalisation de l'intervention ; base légale : exécution du contrat de prestation. Le client est informé par la mention affichée au-dessus de la zone de signature. Seule l'image finale est gardée (pas la pression ni la vitesse du tracé) : ce n'est pas une donnée biométrique. Pas de géolocalisation. Conservation et anonymisation alignées sur celles du client ; l'anonymisation supprime l'image et le nom du signataire.
+- **Assistant de saisie (US30, ADR 0012)** : le texte d'une demande est envoyé au fournisseur du modèle (Anthropic), sous-traitant au sens du RGPD, après minimisation (RG38). Finalité : pré-remplir la fiche d'intervention ; le texte n'est ni enregistré dans Plumbly ni journalisé ; le journal ne garde que l'auteur, la date et le résultat de l'analyse, supprimés automatiquement après 6 mois. Désactivé par défaut (`IA_ACTIVEE`). Fournisseur à inscrire au registre des traitements et aux mentions légales ; lieu de traitement et conservation chez le fournisseur à vérifier avant une mise en production.
 
 ### 6.3 Accessibilité et ergonomie
 
@@ -454,7 +474,7 @@ Le modèle relationnel comporte 11 tables PostgreSQL, complétées par une colle
 
 | Entité | Attributs principaux | Relations |
 | --- | --- | --- |
-| Utilisateur | id, e-mail (unique), mot de passe haché, nom, prénom, rôle, actif, mot de passe à changer, dernière connexion, créé le | 0 ou 1 technicien ; 0 à n jetons |
+| Utilisateur | id, e-mail (unique), mot de passe haché, nom, prénom, rôle, actif, mot de passe à changer, dernière connexion, version du guide vue, créé le | 0 ou 1 technicien ; 0 à n jetons |
 | Jeton de rafraîchissement | id, empreinte du jeton, expire le, révoqué le | 1 utilisateur |
 | Jeton de réinitialisation | id, empreinte du jeton, expire le, utilisé le | 1 utilisateur |
 | Technicien | id, téléphone, couleur planning, archivé, archivé le | 1 utilisateur ; 0 à n indisponibilités ; 0 à n tournées |
@@ -520,6 +540,13 @@ Les tests unitaires répondent aux attendus du CCP 1 (composants métier testés
 | TI12 | Création d'une tournée pour une date passée | 400 ou 409 |
 | TI13 | Création d'une deuxième tournée pour le même technicien et la même date | 409 |
 | TI14 | Réordonnancement avec deux interventions au même ordre | 400 ou 409, transaction annulée |
+| TI15 | Version du guide lue par un compte neuf | 200, `versionVue` nulle |
+| TI16 | Enregistrement de la version du guide | 204, version relue, rien dans le journal |
+| TI17 | Enregistrement d'une version plus petite, ou simultané | 204, la plus grande version est gardée |
+| TI18 | Version du guide invalide | 400, rien n'est écrit |
+| TI19 | Routes du guide sans jeton | 401 |
+| TI20 | Un technicien enregistre sa version du guide | La version de la gestionnaire ne change pas |
+| TI21 | Routes du guide avec chacun des trois rôles | 200 et 204 |
 
 ### 10.3 Organisation
 

@@ -5,9 +5,16 @@ import type { Client, TypeIntervention } from '../api/types';
 import { typesInterventionApi } from '../api/typesIntervention.api';
 import { messageErreur } from '../commun/messageErreur';
 import { useChargement } from '../commun/useChargement';
+import { AssistantSaisie } from './AssistantSaisie';
 import { ChampsDemande } from './ChampsDemande';
 import { ChoixClient } from './ChoixClient';
-import { erreursDeLaSaisie, SAISIE_VIDE, type Saisie, versNouvelleIntervention } from './saisie';
+import {
+  avecSuggestion,
+  erreursDeLaSaisie,
+  SAISIE_VIDE,
+  type Saisie,
+  versNouvelleIntervention,
+} from './saisie';
 
 const BOUTON_PRINCIPAL =
   'inline-flex h-11 items-center rounded bg-sarcelle px-4 text-sm font-semibold text-white hover:bg-sarcelle-profonde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle disabled:cursor-not-allowed disabled:opacity-50';
@@ -113,6 +120,12 @@ function FormulaireIntervention({ types }: { types: TypeIntervention[] }) {
         <h2 id={`${id}-titre-demande`} className="text-lg font-semibold">
           2. Demande
         </h2>
+        <AssistantSaisie
+          clientId={client?.id}
+          onSuggestion={(suggestion) =>
+            setSaisie((courante) => avecSuggestion(courante, suggestion))
+          }
+        />
         <ChampsDemande types={types} saisie={saisie} onSaisie={setSaisie} />
 
         {erreurs.length > 0 && (

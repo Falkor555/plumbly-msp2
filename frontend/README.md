@@ -12,6 +12,7 @@ Application monopage de Plumbly (ADR 0004).
 | `npm run preview` | Sert la version construite |
 | `npm run test` | Tests Vitest + React Testing Library (fichiers `src/**/*.test.{ts,tsx}`) |
 | `npm run test:watch` | Mêmes tests, relancés à chaque modification |
+| `npm run test:cov` | Mêmes tests avec la couverture de tout `src/` (rapport HTML dans `coverage/index.html`) |
 
 Les appels vers `/api` sont relayés par Vite vers l'API (`http://localhost:3000` par défaut, `http://backend:3000` dans Docker).
 
@@ -28,11 +29,13 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | Domaine | Routes simulées | Faux serveur |
 | --- | --- | --- |
 | Connexion | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /users/me` | `handlersAuthentification.ts` |
-| Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
+| Guide de première connexion | `GET /onboarding`, `PUT /onboarding` | `handlersGuide.ts` |
+| Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `DELETE /tours/:id/interventions/:interventionId`, `PUT /tours/:id/order`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
 | Interventions (terrain) | `GET /interventions/:id`, démarrage, fin avec ou sans signature, compte rendu, signature | `handlersInterventions.ts` |
 | Clients et adresses | liste, fiche, création, modification, archivage, adresses, historique | `handlersClients.ts` |
 | Techniciens et indisponibilités | liste, fiche, création, modification, archivage, indisponibilités ; `GET /users` (ADMIN) | `handlersTechniciens.ts` |
 | Export et import CSV des clients | `GET /clients/export`, `POST /clients/import/analysis`, `POST /clients/import` | `handlersExportImport.ts`, avec `csvSimule.ts` et `analyseImportSimulee.ts` |
+| Tableau de bord | `GET /dashboard/activity`, `GET /dashboard/alerts` ; `GET /dashboard/processing-time` répond 403 au gestionnaire, comme l'API | `handlersTableauDeBord.ts` |
 
 ### Comptes de démonstration
 
@@ -40,7 +43,7 @@ La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.t
 
 | E-mail | Rôle | Écrans accessibles |
 | --- | --- | --- |
-| `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Planning, clients, techniciens |
+| `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Tableau de bord, planning, clients, techniciens |
 | `technicien@plumbly.demo` | TECHNICIEN (Jean Rivière) | Ma tournée du jour, détail et fin d'intervention, signature |
 
 Le changement de mot de passe (`/mot-de-passe`, `PATCH /users/me/password`) n'est pas simulé : l'écran s'affiche mais l'envoi échoue avec une erreur générique. Il n'y a pas de compte ADMIN simulé : `GET /users` est simulé mais répond 403 au gestionnaire, comme l'API. La session simulée survit à un rechargement de la page : le faux serveur retient l'e-mail du compte connecté dans `sessionStorage` (clé `plumbly-simulation.compte`), jamais de jeton ; se déconnecter l'efface.
@@ -52,6 +55,7 @@ Le jeu (`src/simulation/donneesDemonstration.ts`) est recréé à chaque chargem
 - **Clients** (`clientsDemonstration.ts`) : treize clients de La Réunion aux noms accentués (Hélène Payet, Boulangerie Chez Mémé Grondin, Marie-Claude Hoarau…), dont un archivé (Marie-Thérèse Dijoux), un client à deux adresses (Hélène Payet) et un client dont l'ancienne adresse est archivée (Jean-Bernard Técher). La recherche ignore les accents et la casse et porte sur les mêmes champs que l'API (nom, prénom, raison sociale, téléphone, ville des adresses en service). Les interventions du planning et de la tournée du jour sont rattachées à ces clients : leur historique (`GET /clients/:id/interventions`) les montre.
 - **Techniciens** : les trois techniciens du planning (Jean Rivière, Marie Técher, Paul Lebon) ont une fiche complète, plus une fiche archivée (Sébastien Payet). Une fiche créée ou archivée depuis l'écran apparaît ou disparaît aussitôt du planning. Chacun a une indisponibilité la semaine suivante ; Marie a en plus une formation le jeudi de la semaine en cours, visible au planning.
 - **Comptes utilisateurs** (`comptesDemonstration.ts`) : pour créer une fiche technicien, saisir l'identifiant d'un compte TECHNICIEN libre, **8** (Julie Roche) ou **9** (Rémi Dijoux). Les autres identifiants reproduisent les refus de l'API : 10 (compte désactivé, 400), 1 (gestionnaire, 400), 4, 5, 6 ou 7 (déjà une fiche, 409), tout autre numéro (compte inexistant, 400).
+- **Ordre d'une tournée** (US22) : le bouton « Ordre » apparaît en vue jour pour une tournée d'au moins deux interventions. Dans le jeu, la seule tournée de deux interventions (Jean, le lundi) a sa deuxième intervention en cours : rien ne peut bouger (RG15). Pour essayer, affecter d'abord le débouchage à Marie Técher le mardi (« + Affecter »), puis ouvrir « Ordre » sur sa tournée. Le compte technicien de démonstration étant Jean, ce nouvel ordre ne se voit pas dans « Ma tournée » ; `handlersPlanning.test.ts` vérifie que `GET /tours/me/today` suit l'ordre enregistré (US24).
 
 Les faux serveurs (`handlersClients.ts`, `handlersTechniciens.ts`, `handlersExportImport.ts`) reprennent les contrôles de l'API et leurs messages exacts (400 de validation, 404, 409 d'archivage ou de chevauchement d'une indisponibilité avec une intervention) ; `validationSimulee.ts` recopie les lecteurs de `backend/src/commun/validation.ts`.
 
@@ -75,10 +79,21 @@ Hoarau;Alix;06921;;3 rue du Port;97420;Le Port
 - **Séparateur de l'import** : `;` ou `,` seulement, détecté sur la ligne d'en-têtes (`;` à égalité) ou choisi dans l'assistant.
 - **En-têtes de l'import** : reconnus sans tenir compte de la casse, des accents, des espaces, de `_`, `-` et `.`, par les seuls synonymes de l'API (`Tel`, `Mobile`, `Portable`, `Courriel`, `CP`, `Commune`, `Digicode`…, liste complète dans `docs/import-export-csv.md`, section 4.3). Toute autre colonne est ignorée, sauf si l'assistant lui attribue un champ ; un champ obligatoire sans colonne (téléphone, rue, code postal, ville, nom ou raison sociale) fait refuser le fichier.
 - **Taille** : 1 Mo au plus, contrôlé par l'écran avant l'envoi ; 1 000 000 caractères et 1 000 lignes de données au plus, refusés en 400 par le faux serveur. Le 413 de l'API (corps de plus de 1,5 Mo) n'est pas simulé. L'export est limité à 5 000 lignes comme l'API.
+- **Guide de première connexion** : la version vue est gardée en mémoire ; le guide se relance donc après chaque rechargement de la page.
 - Ni journal des actions (RG25), ni verrou d'import (409 « Un import est déjà en cours »), ni transaction (RG29) : tout se passe en mémoire, dans un seul onglet.
-- Hors connexion et `GET /users`, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
+- Hors connexion, guide et `GET /users`, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
 
 Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm run format`).
+
+## Guide de première connexion
+
+Un guide de quelques bulles se lance à la première connexion (US34, RG36, RG37, ADR 0015), dans `src/guide/` :
+
+- **Étapes** : `etapes.ts`, une liste par rôle. Une étape cible un élément par son attribut `data-guide` ; sans `cible`, la bulle est centrée.
+- **Ajouter une étape** : poser `data-guide="ma-cible"` sur l'élément, dans une page d'accueil de rôle (`/planning`, `/ma-tournee`) ou dans la barre commune, puis ajouter `{ cible: 'ma-cible', titre, texte }` à la liste. Titre et texte sont du texte fixe : Driver.js les insère en HTML. `etapes.test.tsx` échoue si une cible manque à l'écran ; une cible absente à l'usage (technicien sans intervention) fait seulement ignorer l'étape.
+- **Relancer le guide chez tous** : après une nouvelle fonctionnalité, augmenter `VERSION_GUIDE` d'une unité dans `etapes.ts`.
+- **Page qui charge des données** : poser `data-guide-attente` sur ses messages de chargement et d'échec (et sur une action en cours) ; le guide ne se lance qu'une fois l'attribut retiré (`pagePrete.ts`).
+- **Driver.js** : seul `moteurVisite.ts` l'importe ; le style de la bulle est dans `index.css`, sous `.guide-plumbly`.
 
 ## Tests
 

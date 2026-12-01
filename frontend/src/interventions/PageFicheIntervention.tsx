@@ -8,6 +8,7 @@ import { dateMetierCourte } from '../commun/dates';
 import { LienAppeler, LienItineraire } from '../commun/LiensContact';
 import { messageErreur } from '../commun/messageErreur';
 import { useChargement } from '../commun/useChargement';
+import { telephoneLisible } from '../commun/telephone';
 import { BadgesIntervention } from '../planning/BadgesIntervention';
 import { creneau, LIBELLES_STATUT, nomComplet } from '../planning/presentation';
 import { ChampsDemande } from './ChampsDemande';
@@ -204,7 +205,7 @@ function Details({ intervention }: { intervention: Intervention }) {
     <dl className={`${CARTE} grid gap-x-6 text-sm sm:grid-cols-2`}>
       <Rubrique titre="Client">
         {client.nomAffiche}
-        <span className="block tabular-nums">{client.telephone}</span>
+        <span className="block tabular-nums">{telephoneLisible(client.telephone)}</span>
         <span className="mt-2 block">
           <LienAppeler nom={client.nomAffiche} telephone={client.telephone} />
         </span>
@@ -234,30 +235,34 @@ function Details({ intervention }: { intervention: Intervention }) {
       <Rubrique titre="Créée par">
         {nomComplet(intervention.createur)}, le {dateMetierCourte(intervention.creeLe)}
       </Rubrique>
-      <div className="sm:col-span-2">
-        <Rubrique titre="Description">
-          <span className="whitespace-pre-line">{intervention.description}</span>
-        </Rubrique>
-      </div>
+      <Rubrique titre="Description" pleineLargeur>
+        <span className="whitespace-pre-line">{intervention.description}</span>
+      </Rubrique>
       {intervention.motifAnnulation && (
-        <div className="sm:col-span-2">
-          <Rubrique titre="Motif de l’annulation">{intervention.motifAnnulation}</Rubrique>
-        </div>
+        <Rubrique titre="Motif de l’annulation" pleineLargeur>
+          {intervention.motifAnnulation}
+        </Rubrique>
       )}
       {intervention.compteRendu && (
-        <div className="sm:col-span-2">
-          <Rubrique titre="Compte rendu">
-            <span className="whitespace-pre-line">{intervention.compteRendu}</span>
-          </Rubrique>
-        </div>
+        <Rubrique titre="Compte rendu" pleineLargeur>
+          <span className="whitespace-pre-line">{intervention.compteRendu}</span>
+        </Rubrique>
       )}
     </dl>
   );
 }
 
-function Rubrique({ titre, children }: { titre: string; children: ReactNode }) {
+interface PropsRubrique {
+  titre: string;
+  /** Sur les deux colonnes. Porté par la rubrique elle-même : un <dl> n'accepte comme enfants
+   * que des paires dt/dd, ou des <div> qui les contiennent directement (WCAG 1.3.1). */
+  pleineLargeur?: boolean;
+  children: ReactNode;
+}
+
+function Rubrique({ titre, pleineLargeur = false, children }: PropsRubrique) {
   return (
-    <div className="py-1">
+    <div className={pleineLargeur ? 'py-1 sm:col-span-2' : 'py-1'}>
       <dt className="font-semibold">{titre}</dt>
       <dd className="text-anthracite">{children}</dd>
     </div>

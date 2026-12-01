@@ -104,11 +104,14 @@ export function PageMaTournee() {
       </p>
 
       {etat.statut === 'chargement' && tournee === undefined && (
-        <p className="text-sm text-gris-texte">Chargement de votre tournée…</p>
+        <p data-guide-attente className="text-sm text-gris-texte">
+          Chargement de votre tournée…
+        </p>
       )}
       {etat.statut === 'erreur' && (
         <div
           role="alert"
+          data-guide-attente
           className="space-y-2 rounded border border-erreur/30 bg-erreur-fond px-4 py-3 text-sm text-erreur-texte"
         >
           <p>{etat.message}</p>
@@ -135,7 +138,12 @@ export function PageMaTournee() {
               ? 'Aucune intervention prévue pour le moment.'
               : `${nombreDInterventions(tournee.interventions.length)}, dans l'ordre de passage`}
           </p>
-          <ol className="space-y-3" aria-busy={etat.statut === 'chargement'}>
+          <ol
+            // Une liste vide n'a pas de hauteur : rien à mettre en évidence dans le guide.
+            data-guide={tournee.interventions.length > 0 ? 'tournee' : undefined}
+            className="space-y-3"
+            aria-busy={etat.statut === 'chargement'}
+          >
             {tournee.interventions.map((intervention, rang) => (
               <EtapeTournee
                 key={intervention.id}
@@ -196,38 +204,40 @@ function EtapeTournee({ id, intervention, numero, onDemarree, onOuvrir }: PropsE
         </div>
       </div>
       <div className="space-y-2 px-4 py-3 text-sm">
-        <p className="font-semibold">{client.nomAffiche}</p>
-        <a
-          href={lienItineraire(adresse)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-start justify-between gap-3 rounded border border-bordure px-3 py-2 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
-        >
-          <address className="not-italic">
-            {adresse.rue}
-            {adresse.complement && <span className="block">{adresse.complement}</span>}
-            <span className="block">
-              {adresse.codePostal} {adresse.ville}
+        <div data-guide="contact" className="space-y-2">
+          <p className="font-semibold">{client.nomAffiche}</p>
+          <a
+            href={lienItineraire(adresse)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-start justify-between gap-3 rounded border border-bordure px-3 py-2 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+          >
+            <address className="not-italic">
+              {adresse.rue}
+              {adresse.complement && <span className="block">{adresse.complement}</span>}
+              <span className="block">
+                {adresse.codePostal} {adresse.ville}
+              </span>
+            </address>
+            <span className="shrink-0 font-semibold text-sarcelle-profonde underline">
+              Itinéraire
+              <span className="sr-only"> (nouvel onglet)</span>
             </span>
-          </address>
-          <span className="shrink-0 font-semibold text-sarcelle-profonde underline">
-            Itinéraire
-            <span className="sr-only"> (nouvel onglet)</span>
-          </span>
-        </a>
-        {adresse.infosAcces && (
-          <p className="rounded bg-fond px-3 py-2 text-gris-texte">
-            <span className="font-semibold text-anthracite">Accès : </span>
-            {adresse.infosAcces}
-          </p>
-        )}
-        <p className="text-gris-texte">{intervention.description}</p>
-        <a
-          href={lienTelephone(client.telephone)}
-          className="flex h-11 items-center justify-center rounded border border-gray-300 font-semibold text-sarcelle-profonde hover:bg-gray-100"
-        >
-          Appeler le client · {client.telephone}
-        </a>
+          </a>
+          {adresse.infosAcces && (
+            <p className="rounded bg-fond px-3 py-2 text-gris-texte">
+              <span className="font-semibold text-anthracite">Accès : </span>
+              {adresse.infosAcces}
+            </p>
+          )}
+          <p className="text-gris-texte">{intervention.description}</p>
+          <a
+            href={lienTelephone(client.telephone)}
+            className="flex h-11 items-center justify-center rounded border border-gray-300 font-semibold text-sarcelle-profonde hover:bg-gray-100"
+          >
+            Appeler le client · {client.telephone}
+          </a>
+        </div>
         <ActionsEtape intervention={intervention} onDemarree={onDemarree} onOuvrir={onOuvrir} />
       </div>
     </li>
@@ -278,7 +288,14 @@ function BoutonDemarrer({
 
   return (
     <div className="space-y-2">
-      <button type="button" onClick={demarrer} disabled={envoiEnCours} className={BOUTON_PRINCIPAL}>
+      <button
+        type="button"
+        data-guide="demarrer"
+        data-guide-attente={envoiEnCours || undefined}
+        onClick={demarrer}
+        disabled={envoiEnCours}
+        className={BOUTON_PRINCIPAL}
+      >
         {envoiEnCours ? 'Démarrage en cours…' : 'Démarrer'}
       </button>
       {erreur && (

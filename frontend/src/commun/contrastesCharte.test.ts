@@ -66,6 +66,12 @@ const COUPLES: [texte: string, fond: string, ou: string][] = [
   ['anthracite', 'gray-50', 'survol des cartes d’intervention et d’adresse'],
   ['sarcelle-profonde', 'gray-50', 'lien Itinéraire au survol de la carte d’adresse'],
   ['sarcelle-profonde', 'gray-100', 'survol du bouton secondaire de Ma tournée'],
+  ['anthracite', 'white', 'titre et texte de la bulle du guide, sa croix au survol (US34)'],
+  ['gris-texte', 'white', 'progression et croix de la bulle du guide (US34)'],
+  ['white', 'sarcelle', 'Suivant et Terminer du guide (US34)'],
+  ['white', 'sarcelle-profonde', 'Suivant et Terminer du guide au survol (US34)'],
+  ['sarcelle-profonde', 'white', 'Précédent et Passer le guide (US34)'],
+  ['sarcelle-profonde', 'gray-100', 'Précédent et Passer le guide au survol (US34)'],
 ];
 
 describe('contrastes des couples de couleurs de la charte', () => {
@@ -73,6 +79,12 @@ describe('contrastes des couples de couleurs de la charte', () => {
     const rapport = rapportDeContraste(valeurDe(texte), valeurDe(fond));
 
     expect(rapport).toBeGreaterThanOrEqual(CONTRASTE_MINIMAL_TEXTE);
+  });
+
+  it('RGAA 3.3 : le contour de focus des boutons du guide atteint 3:1 sur le fond de la bulle (US34)', () => {
+    const rapport = rapportDeContraste(valeurDe('sarcelle'), valeurDe('white'));
+
+    expect(rapport).toBeGreaterThanOrEqual(3);
   });
 
   it('RGAA 3.2 : mesure sous 4,5:1 l’ancien rouge d’erreur posé sur le fond d’erreur', () => {

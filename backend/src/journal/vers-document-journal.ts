@@ -76,6 +76,12 @@ export function versDocumentJournal(action: ActionJournalisee, date: Date): Docu
           rejetes: action.rejetes,
         },
       };
+    case 'SUGGESTION_IA':
+      // L'entité est l'auteur : la demande analysée n'est encore rattachée à aucune intervention.
+      return {
+        ...enTete(action.type, date, action.auteur, utilisateur(action.auteur.id)),
+        contexte: { resultat: action.resultat },
+      };
   }
 }
 

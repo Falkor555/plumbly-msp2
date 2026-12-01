@@ -1,6 +1,6 @@
 import { urlApi } from './msw/serveur';
 
-type Methode = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Methode = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 /**
  * Appelle une route simulée telle que le navigateur le ferait (fetch brut, corps JSON), pour

@@ -1,10 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Intervention } from '../api/types';
 import {
   creerJeuDeDemonstration,
   type JeuDeDemonstration,
+  planifier,
 } from '../simulation/donneesDemonstration';
 import { creerHandlersPlanning } from '../simulation/handlersPlanning';
 import { serveurApi, urlApi } from '../test/msw/serveur';
@@ -12,6 +14,7 @@ import { PagePlanning } from './PagePlanning';
 
 const LUNDI = '2026-11-23';
 const MERCREDI = '2026-11-25';
+const MARDI = '2026-11-24';
 
 let requetesPlanning: URLSearchParams[];
 
@@ -208,7 +211,7 @@ describe("détail d'une intervention du planning", () => {
     expect(detail).toHaveTextContent('08:00–09:00');
     expect(within(detail).getByText('Planifiée')).toBeInTheDocument();
     expect(detail).toHaveTextContent('Marie-Claude Hoarau');
-    expect(within(detail).getByRole('link', { name: '0692445566' })).toHaveAttribute(
+    expect(within(detail).getByRole('link', { name: '0692 44 55 66' })).toHaveAttribute(
       'href',
       'tel:0692445566',
     );
@@ -217,6 +220,78 @@ describe("détail d'une intervention du planning", () => {
     expect(detail).toHaveTextContent('Portail vert, sonner deux fois');
     expect(detail).toHaveTextContent('Recherche de fuite chez Marie-Claude Hoarau');
     expect(requetesPlanning).toHaveLength(requetesAvantOuverture);
+  });
+
+  it('US21 : retire une intervention planifiée de sa tournée après confirmation (RG04)', async () => {
+    const retraits: string[] = [];
+    serveurApi.events.on('request:start', ({ request }) => {
+      if (request.method === 'DELETE') retraits.push(new URL(request.url).pathname);
+    });
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+    const carte = screen.getByRole('article', { name: /08:00–09:00, Marie-Claude Hoarau/ });
+    await utilisateur.click(within(carte).getByRole('button'));
+    const detail = screen.getByRole('dialog', { name: 'Recherche de fuite' });
+
+    await utilisateur.click(within(detail).getByRole('button', { name: 'Retirer de la tournée' }));
+    expect(retraits).toEqual([]);
+    await utilisateur.click(within(detail).getByRole('button', { name: 'Confirmer le retrait' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Intervention retirée de la tournée : elle est de nouveau à planifier.',
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(retraits).toHaveLength(1);
+    expect(retraits[0]).toMatch(/\/tours\/\d+\/interventions\/\d+$/);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+    expect(
+      screen.queryByRole('article', { name: /08:00–09:00, Marie-Claude Hoarau/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US21 : garde l’intervention et affiche le refus de l’API quand le retrait échoue', async () => {
+    serveurApi.use(
+      http.delete(urlApi('/tours/:id/interventions/:interventionId'), () =>
+        HttpResponse.json(
+          { statusCode: 400, message: 'Impossible de retirer une intervention en cours.' },
+          { status: 400 },
+        ),
+      ),
+    );
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+    await utilisateur.click(
+      within(screen.getByRole('article', { name: /08:00–09:00, Marie-Claude Hoarau/ })).getByRole(
+        'button',
+      ),
+    );
+    const detail = screen.getByRole('dialog', { name: 'Recherche de fuite' });
+
+    await utilisateur.click(within(detail).getByRole('button', { name: 'Retirer de la tournée' }));
+    await utilisateur.click(within(detail).getByRole('button', { name: 'Confirmer le retrait' }));
+
+    expect(await within(detail).findByRole('alert')).toHaveTextContent(
+      'Impossible de retirer une intervention en cours.',
+    );
+    expect(screen.getByRole('dialog', { name: 'Recherche de fuite' })).toBeInTheDocument();
+  });
+
+  it('US21 : ne propose pas le retrait d’une intervention déjà démarrée (RG15)', async () => {
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+    const caseLundi = within(ligneDuTechnicien('Jean Rivière')).getAllByRole('cell')[0];
+    const enCours = within(caseLundi)
+      .getAllByRole('article')
+      .find((article) => within(article).queryByText('En cours') !== null) as HTMLElement;
+
+    await utilisateur.click(within(enCours).getByRole('button'));
+
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('button', { name: 'Retirer de la tournée' }),
+    ).not.toBeInTheDocument();
   });
 
   it("n'affiche pas la rubrique Accès quand l'adresse n'a pas d'infos d'accès", async () => {
@@ -271,5 +346,47 @@ describe("détail d'une intervention du planning", () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(blocChauffeEau).toHaveFocus();
+  });
+  it('US22 : propose « Ordre » en vue jour seulement pour une tournée d’au moins deux étapes', async () => {
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+
+    await utilisateur.click(screen.getByRole('button', { name: 'jour' }));
+
+    expect(
+      await screen.findByRole('button', { name: /^Ordre de la tournée de Jean Rivière/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Ordre de la tournée de Marie Técher/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US22 : enregistre le nouvel ordre depuis la vue jour et relit le planning', async () => {
+    const jeu: JeuDeDemonstration = creerJeuDeDemonstration(LUNDI);
+    const debouchage = jeu.interventionsAPlanifier.shift() as Intervention;
+    jeu.techniciens[1].tournees[0].interventions.push(planifier(debouchage, MARDI, '14:00', 2));
+    serveurApi.use(...creerHandlersPlanning(jeu, { urlApi, aujourdhui: () => MARDI }));
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={MARDI} />);
+    await screen.findByRole('rowheader', { name: /Marie Técher/ });
+    await utilisateur.click(screen.getByRole('button', { name: 'jour' }));
+
+    await utilisateur.click(
+      await screen.findByRole('button', { name: /^Ordre de la tournée de Marie Técher/ }),
+    );
+    const fenetre = screen.getByRole('dialog', { name: 'Ordre de la tournée' });
+    await utilisateur.click(
+      within(fenetre).getByRole('button', { name: 'Monter Rosemay Nativel' }),
+    );
+    await utilisateur.click(within(fenetre).getByRole('button', { name: 'Enregistrer l’ordre' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => {
+      const tournee = screen.getByRole('list', { name: 'Tournée de Marie Técher' });
+      const etapes = within(tournee).getAllByRole('listitem');
+      expect(etapes[0]).toHaveTextContent('Étape 1 : 14:00');
+      expect(etapes[1]).toHaveTextContent('Étape 2 : 09:00');
+    });
   });
 });

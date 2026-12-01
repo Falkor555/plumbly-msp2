@@ -20,6 +20,8 @@ export interface FiltresInterventions {
   recherche?: string;
   statut?: StatutIntervention;
   urgence?: Urgence;
+  /** Interventions des tournées de ce technicien (fiche technicien, pas compte utilisateur). */
+  technicienId?: number;
   du?: DateIso;
   au?: DateIso;
   page: number;
