@@ -1,13 +1,27 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import { Roles } from '../commun/autorisation/roles.decorator.js';
 import { RolesGuard } from '../commun/autorisation/roles.guard.js';
 import { AuthentificationService } from './authentification.service.js';
-import type { ReponseConnexion, ReponseRafraichissement } from './authentification.types.js';
+import type {
+  ReponseConnexion,
+  ReponseRafraichissement,
+  Session,
+} from './authentification.types.js';
 import { lireConnexion } from './authentification.validation.js';
 import { DUREE_JETON_RAFRAICHISSEMENT_MS } from './jetons.js';
+import { LimiteDesEchecsDeConnexion } from './limite-des-echecs.js';
 import { Public } from './public.decorator.js';
 
 const COOKIE_RAFRAICHISSEMENT = 'refresh_token';
@@ -32,18 +46,23 @@ const OPTIONS_COOKIE: CookieOptions = {
 @ApiTags('Authentification')
 @Controller('auth')
 export class AuthentificationController {
-  constructor(private readonly service: AuthentificationService) {}
+  constructor(
+    private readonly service: AuthentificationService,
+    private readonly limite: LimiteDesEchecsDeConnexion,
+  ) {}
 
   @Public()
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  // Limite fixée dans le module : 5 tentatives par adresse IP en 15 minutes, puis 429.
-  @UseGuards(ThrottlerGuard)
+  // Seuls les échecs comptent (#83) : 5 par e-mail et par adresse IP, 20 par adresse IP, en
+  // 15 minutes, puis 429. Un 400 (corps mal formé) n'est pas compté : rien n'a été essayé.
   @ApiOperation({
     summary: 'Se connecter (US01)',
     description:
       'Renvoie le jeton d’accès et pose le cookie de rafraîchissement. Même erreur 401 pour un ' +
-      'e-mail inconnu, un mot de passe faux ou un compte désactivé. 429 après 5 tentatives en 15 minutes.',
+      'e-mail inconnu, un mot de passe faux ou un compte désactivé. 429 après 5 échecs pour le ' +
+      'même e-mail, ou 20 échecs depuis la même adresse IP, en 15 minutes ; une connexion ' +
+      'réussie efface les échecs de son e-mail.',
   })
   @ApiBody({
     schema: {
@@ -57,9 +76,22 @@ export class AuthentificationController {
   })
   async connecter(
     @Body() corps: unknown,
+    @Req() requete: Request,
     @Res({ passthrough: true }) reponse: Response,
   ): Promise<ReponseConnexion> {
-    const session = await this.service.connecter(lireConnexion(corps));
+    const identifiants = lireConnexion(corps);
+    const adresse = requete.ip ?? 'inconnue';
+    this.limite.verifier(adresse, identifiants.email);
+    let session: Session<ReponseConnexion>;
+    try {
+      session = await this.service.connecter(identifiants);
+    } catch (erreur) {
+      if (erreur instanceof UnauthorizedException) {
+        this.limite.noterEchec(adresse, identifiants.email);
+      }
+      throw erreur;
+    }
+    this.limite.noterReussite(adresse, identifiants.email);
     poserCookie(reponse, session.jetonRafraichissement);
     return session.reponse;
   }

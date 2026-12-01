@@ -58,6 +58,6 @@ Reste à l'appréciation du binôme : sur téléphone, l'en-tête de navigation 
 | 5 | Accessibilité : `<dl>` de la fiche intervention, tableaux défilables, cibles de 20 px | Front, #18, #57, #20 | Corrigé |
 | 6 | Téléphone affiché brut (0692000102) et collé au nom dans le choix du client | Front, #18, #20 | Corrigé |
 | 7 | US03 : aucun écran de gestion des comptes | Front, #13, #14 (Loïc) | Issue à créer |
-| 8 | US01 : la limite de 5 tentatives compte aussi les connexions réussies, par adresse IP : la 6e connexion correcte reçoit 429 | Back, #13 (Loïc) | Issue à créer |
+| 8 | US01 : la limite de 5 tentatives compte aussi les connexions réussies, par adresse IP : la 6e connexion correcte reçoit 429 | Back, #13 (Loïc) | Corrigé (#83) : seuls les échecs comptent |
 | 9 | US22 : aucun écran pour réordonner une tournée | Front | Issue #75 |
 | 10 | Accueil du bureau : `/planning` dans le code et RG36, « tableau de bord » dans le texte d'US01 | Docs | À trancher |

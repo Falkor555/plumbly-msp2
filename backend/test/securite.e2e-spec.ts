@@ -58,7 +58,7 @@ const ROUTES_PUBLIQUES_AUTORISEES: ReadonlyMap<string, string> = new Map([
   ['GET /', 'Message de bienvenue qui prouve que l’API répond ; ne lit ni n’écrit aucune donnée.'],
   [
     'POST /auth/login',
-    'Connexion : l’utilisateur n’a pas encore de jeton ; 5 tentatives au plus en 15 minutes.',
+    'Connexion : l’utilisateur n’a pas encore de jeton ; 5 échecs au plus par e-mail en 15 minutes.',
   ],
   [
     'POST /auth/refresh',

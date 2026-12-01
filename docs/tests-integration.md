@@ -120,7 +120,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | TS-03 Accès refusés journalisés | `journal` › « TS-03 : les accès refusés (403) sont journalisés » | Couvert |
 | TS-05 Champ inconnu refusé sur chaque route | `securite` › « TS-05 : un champ inconnu est refusé sur chaque route » | Couvert |
 | TS-06 Aucune fuite d'erreur interne | `securite` › « TS-06 : une erreur interne ne fuit pas vers le client » | Couvert |
-| Authentification | `authentification` : jeton haché, jeton falsifié refusé, rotation et détection de vol, limitation des tentatives (429), en-têtes Helmet | Couvert |
+| Authentification | `authentification` : jeton haché, jeton falsifié refusé, rotation et détection de vol, limitation des échecs de connexion (429 après 5 échecs, connexions réussies jamais comptées, autre e-mail non bloqué), en-têtes Helmet | Couvert |
 
 ## 5. Restant à faire
 

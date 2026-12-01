@@ -68,7 +68,7 @@ Pour une erreur de validation, `message` contient la liste des champs en erreur 
 | `404` | Ressource introuvable | Intervention inexistante |
 | `409` | Conflit avec l'état existant | Créneau déjà occupé, e-mail déjà utilisé, deuxième tournée le même jour |
 | `413` | Corps de requête de plus de 100 Ko, ou de plus de 1,5 Mo sur `/clients/import` et `/clients/import/analysis` | Signature trop lourde, fichier CSV de plus de 1 Mo envoyé à l'import ; le serveur répond `{ "statusCode": 413, "message": "request entity too large" }`, sans liste de champs |
-| `429` | Trop de requêtes | Plus de 5 tentatives de connexion en 15 minutes ; plus de 10 analyses par l'assistant de saisie en une minute |
+| `429` | Trop de requêtes | 5 échecs de connexion pour le même e-mail en 15 minutes ; plus de 10 analyses par l'assistant de saisie en une minute |
 | `500` | Erreur interne | Message générique, sans détail technique |
 
 Un message d'erreur ne révèle jamais d'information sensible : pas de trace technique, pas de requête SQL, et un message unique « E-mail ou mot de passe incorrect » à la connexion.
@@ -238,7 +238,7 @@ En-tête de la réponse : `Set-Cookie: refresh_token=…; HttpOnly; Secure; Same
 | --- | --- |
 | `400` | Champ manquant ou e-mail mal formé |
 | `401` | E-mail inconnu, mot de passe incorrect **ou** compte désactivé : toujours le même message, « E-mail ou mot de passe incorrect » |
-| `429` | Plus de 5 tentatives en 15 minutes |
+| `429` | 5 échecs pour le même e-mail depuis la même adresse IP, ou 20 échecs depuis la même adresse IP, en 15 minutes : « Trop de tentatives de connexion : réessayer dans 15 minutes. » Seuls les `401` comptent ; une connexion réussie efface les échecs de son e-mail |
 
 Effets : mise à jour de `derniereConnexion` ; création d'un jeton de rafraîchissement (stocké haché) ; journal `CONNEXION_REUSSIE` ou `CONNEXION_ECHOUEE` (e-mail masqué).
 
