@@ -109,7 +109,7 @@ describe('mon compte (US05)', () => {
     enregistrerLesRequetes(
       'patch',
       '/users/me',
-      refus(['nom ne peut pas dépasser 100 caractères']),
+      refus(['nom ne doit pas dépasser 100 caractères']),
     );
     await ouvrirMonCompte();
     const nom = within(informations()).getByLabelText('Nom');
@@ -118,7 +118,7 @@ describe('mon compte (US05)', () => {
     await userEvent.click(within(informations()).getByRole('button', { name: 'Enregistrer' }));
 
     expect(await within(informations()).findByRole('alert')).toHaveTextContent(
-      'nom ne peut pas dépasser 100 caractères',
+      'nom ne doit pas dépasser 100 caractères',
     );
     expect(nom).toHaveValue('Rivièrex');
     expect(screen.queryByText('Informations personnelles enregistrées.')).not.toBeInTheDocument();

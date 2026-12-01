@@ -205,7 +205,7 @@ function lireNom(corps: Corps, champ: 'nom' | 'prenom', erreurs: string[]): stri
   const texte = valeur.trim();
   if (texte === '') erreurs.push(`${champ} ne peut pas être vide`);
   else if (texte.length > LONGUEUR_NOM_MAXIMUM) {
-    erreurs.push(`${champ} ne peut pas dépasser ${LONGUEUR_NOM_MAXIMUM} caractères`);
+    erreurs.push(`${champ} ne doit pas dépasser ${LONGUEUR_NOM_MAXIMUM} caractères`);
   } else return texte;
   return undefined;
 }
