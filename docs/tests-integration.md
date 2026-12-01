@@ -42,7 +42,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US22 Réordonner une tournée | M | `tournees` › « PUT /tours/:id/order : réordonner (US22) » | Couvert |
 | US23 Planning jour / semaine | M | `tournees` › « GET /tours : planning (US23) » | Couvert |
 | US24 Tournée du jour | M | `tournees` › « GET /tours/me/today : ma tournée du jour (US24) » | Couvert |
-| US25 Insérer une urgence | S | Route `POST /tours/:id/urgent-insertions` non développée | Non développé |
+| US25 Insérer une urgence | S | `tournees` › « POST /tours/:id/urgent-insertions : insérer une urgence (US25) » : simulation sans écriture ni journal, validation identique à la simulation, avertissement après 19 h, refus RG09, RG10 et RG15 | Couvert |
 | US26 Interventions par statut et technicien | M | `tableau-de-bord` › « TI09 : GET /dashboard/activity répond 200 avec des totaux cohérents avec le seed », « TI09 US26 : sans période… » ; requête SQL : `reporting` › « nombre d'interventions par technicien et par statut » | Couvert |
 | US27 Délai de traitement | S | `tableau-de-bord` › « TI09 : GET /dashboard/processing-time mesure le délai et la durée de l'intervention terminée » ; requête SQL : `reporting` › « temps moyen de traitement » | Couvert |
 | US28 Interventions en retard | S | `tableau-de-bord` › « TI09 : alertes du tableau de bord (US28, RG19, RG20) » | Couvert |
@@ -128,5 +128,5 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | --- | --- | --- |
 | US22 (Must) : écran | Route testée, mais aucun écran ne réordonne une tournée | Issue #75 |
 | US03 (Must) : écran | Routes `/users` testées, mais aucun écran de gestion des comptes | Issue à créer (vérification #23) |
-| US25 | Route d'insertion d'une urgence non développée | À planifier |
+| US25 | Route et écran livrés | Fait (#93) |
 | US04 | Mot de passe oublié non développé | Dépend de Mailpit |

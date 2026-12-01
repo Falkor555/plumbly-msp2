@@ -12,6 +12,8 @@ import { JournalDesActions } from '../journal/journal-des-actions.js';
 import type { TourneeVerrouillee } from './operations-verrouillees.js';
 import {
   creneauDe,
+  decalerLesSuivantes,
+  etapesApresFermeture,
   nouveauxRangs,
   rangDInsertion,
   semaineDe,
@@ -22,12 +24,19 @@ import {
   verifierHorairesOuvres,
   verifierRetirable,
 } from './regles-planification.js';
-import { versPlanningApi, versTourneeApi } from './tournees.presentation.js';
+import {
+  type InsertionCalculee,
+  versInsertionApi,
+  versPlanningApi,
+  versTourneeApi,
+} from './tournees.presentation.js';
 import { type OperationsSurTournee, TourneesRepository } from './tournees.repository.js';
 import type {
   Affectation,
   Auteur,
   FiltresPlanning,
+  InsertionUrgente,
+  InsertionUrgenteApi,
   NouvelleTournee,
   NouvelOrdre,
   PlanningApi,
@@ -38,6 +47,20 @@ interface ChangementDeStatut {
   interventionId: number;
   ancienStatut: StatutIntervention;
   nouveauStatut: StatutIntervention;
+}
+
+interface ResultatDInsertion extends InsertionCalculee {
+  changement: ChangementDeStatut;
+}
+
+/**
+ * Levée à la fin d'une simulation (US25) pour annuler la transaction : Prisma annule tout ce
+ * qui a été écrit quand le travail lève une erreur. Elle emporte le résultat calculé.
+ */
+class SimulationTerminee extends Error {
+  constructor(readonly resultat: ResultatDInsertion) {
+    super('Simulation terminée : la transaction est annulée.');
+  }
 }
 
 /** Planification des tournées : règles RG02, RG04 et RG08 à RG16 du cahier des charges. */
@@ -195,6 +218,116 @@ export class TourneesService {
     });
     await this.journaliser(changement, auteur);
     return this.consulterTournee(idTournee);
+  }
+
+  /**
+   * US25 : insère une intervention à planifier à un rang et une heure donnés, et décale en
+   * cascade les étapes suivantes qui la chevauchent. Mêmes contrôles et mêmes verrous que
+   * l'affectation (US21). En simulation, tout est calculé et écrit dans la transaction, puis
+   * annulé : l'aperçu est exactement ce que la validation enregistrera, et rien n'est journalisé.
+   */
+  async insererUrgence(
+    idTournee: number,
+    insertion: InsertionUrgente,
+    simulation: boolean,
+    auteur: Auteur,
+  ): Promise<InsertionUrgenteApi> {
+    let resultat: ResultatDInsertion;
+    try {
+      resultat = await this.depot.modifierTournee(async (operations) => {
+        const calcule = await this.calculerInsertion(operations, idTournee, insertion);
+        if (simulation) {
+          throw new SimulationTerminee(calcule);
+        }
+        return calcule;
+      });
+    } catch (erreur) {
+      if (!(erreur instanceof SimulationTerminee)) throw erreur;
+      return versInsertionApi(erreur.resultat, true, this.horloge.maintenant());
+    }
+    await this.journaliser(resultat.changement, auteur);
+    return versInsertionApi(resultat, false, this.horloge.maintenant());
+  }
+
+  private async calculerInsertion(
+    operations: OperationsSurTournee,
+    idTournee: number,
+    insertion: InsertionUrgente,
+  ): Promise<ResultatDInsertion> {
+    // Même ordre de verrous que l'affectation : technicien → tournée → intervention.
+    if ((await operations.verrouillerTechnicienDeLaTournee(idTournee)) === null) {
+      throw new NotFoundException('Tournée introuvable.');
+    }
+    const tournee = await this.verrouillerTournee(operations, idTournee);
+    const dateTournee = depuisColonneDate(tournee.dateTournee);
+    if (dateTournee < jourMetier(this.horloge.maintenant())) {
+      throw new BadRequestException('Impossible de planifier sur une tournée passée.');
+    }
+    const intervention = await operations.verrouillerIntervention(insertion.interventionId);
+    if (intervention === null) {
+      throw new BadRequestException('Intervention inexistante.');
+    }
+    verifierAffectable(intervention.statut);
+
+    const etapes = await operations.listerEtapes(tournee.id);
+    // RG15, RG16 : aucune étape démarrée, terminée ou annulée ne doit changer de rang.
+    const rang = rangDInsertion(etapes, insertion.ordreTournee);
+    const creneau = creneauDe(insertion.debutPrevu, intervention.dureeEstimeeMin);
+    verifierHorairesOuvres(creneau, dateTournee);
+    const suivantes = etapes.filter((etape) => etape.ordreTournee >= rang);
+    const idsSuivantes = new Set(suivantes.map(({ id }) => id));
+    // RG09 : seules les étapes d'avant restent en place ; les suivantes sont décalées.
+    verifierAbsenceDeChevauchement(
+      creneau,
+      (
+        await operations.listerInterventionsDuTechnicien(
+          tournee.idTechnicien,
+          creneau,
+          intervention.id,
+        )
+      ).filter(({ id }) => !idsSuivantes.has(id)),
+    );
+    verifierDisponibilite(
+      creneau,
+      await operations.listerIndisponibilites(tournee.idTechnicien, creneau),
+    );
+
+    const decalages = decalerLesSuivantes(
+      creneau.fin,
+      suivantes.map(({ id, debutPrevu, dureeEstimeeMin }) => ({
+        id,
+        debut: debutPrevu,
+        dureeMinutes: dureeEstimeeMin,
+      })),
+    );
+    const apresFermeture = etapesApresFermeture(decalages, dateTournee);
+    for (const { nouveau } of decalages) {
+      // RG10 : une étape décalée ne tombe pas sur une indisponibilité du technicien.
+      verifierDisponibilite(
+        nouveau,
+        await operations.listerIndisponibilites(tournee.idTechnicien, nouveau),
+      );
+    }
+
+    await operations.decalerRangs(tournee.id, rang, 1);
+    for (const { interventionId, nouveau } of decalages) {
+      await operations.deplacer(interventionId, nouveau.debut);
+    }
+    await operations.planifier(intervention.id, {
+      idTournee: tournee.id,
+      debutPrevu: insertion.debutPrevu,
+      ordreTournee: rang,
+    });
+    return {
+      tournee: await operations.lireTournee(tournee.id),
+      decalages,
+      apresFermeture,
+      changement: {
+        interventionId: intervention.id,
+        ancienStatut: intervention.statut,
+        nouveauStatut: StatutIntervention.PLANIFIEE,
+      },
+    };
   }
 
   /** US22 : nouvel ordre complet, appliqué dans une seule transaction (RG13 à RG16). */

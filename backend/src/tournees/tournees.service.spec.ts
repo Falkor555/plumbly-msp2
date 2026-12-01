@@ -47,6 +47,9 @@ function creerOperations(): OperationsSurTournee {
     remettreAPlanifier: vi.fn().mockResolvedValue(undefined),
     decalerRangs: vi.fn().mockResolvedValue(undefined),
     enregistrerRangs: vi.fn().mockResolvedValue(undefined),
+    listerEtapes: vi.fn().mockResolvedValue([]),
+    deplacer: vi.fn().mockResolvedValue(undefined),
+    lireTournee: vi.fn().mockResolvedValue(TOURNEE_VIDE),
   };
 }
 
@@ -551,5 +554,150 @@ describe('TourneesService', () => {
     const { service } = creerService();
 
     expect(service.semaineEnCours()).toEqual({ du: '2026-12-07', au: '2026-12-12' });
+  });
+
+  describe('insertion d’une urgence (US25)', () => {
+    /** Mardi 8 décembre 2026, heure de La Réunion. */
+    const mardi = (heure: string) => new Date(`2026-12-08T${heure}:00+04:00`);
+    const etape = (id: number, ordreTournee: number, heure: string, statut = 'PLANIFIEE') => ({
+      id,
+      statut,
+      ordreTournee,
+      debutPrevu: mardi(heure),
+      dureeEstimeeMin: 60,
+    });
+    // L'urgence n° 30 (60 min) va au rang 2, à 10:00 : la n° 12 (10:00) et la n° 13 (11:00) suivent.
+    const INSERTION = { interventionId: 30, ordreTournee: 2, debutPrevu: mardi('10:00') };
+
+    function serviceAvecTroisEtapes() {
+      const contexte = creerService();
+      vi.mocked(contexte.operations.listerEtapes).mockResolvedValue([
+        etape(11, 1, '08:00'),
+        etape(12, 2, '10:00'),
+        etape(13, 3, '11:00'),
+      ] as never);
+      return contexte;
+    }
+
+    it('US25 : décale en cascade les étapes suivantes, enregistre puis journalise l’urgence', async () => {
+      const { service, operations, journal } = serviceAvecTroisEtapes();
+
+      const reponse = await service.insererUrgence(ID_TOURNEE, INSERTION, false, GESTIONNAIRE);
+
+      expect(operations.decalerRangs).toHaveBeenCalledWith(ID_TOURNEE, 2, 1);
+      expect(vi.mocked(operations.deplacer).mock.calls).toEqual([
+        [12, mardi('11:00')],
+        [13, mardi('12:00')],
+      ]);
+      expect(operations.planifier).toHaveBeenCalledWith(30, {
+        idTournee: ID_TOURNEE,
+        debutPrevu: mardi('10:00'),
+        ordreTournee: 2,
+      });
+      expect(reponse).toMatchObject({
+        simulation: false,
+        decalees: [
+          { interventionId: 12, ancienDebut: mardi('10:00'), nouveauDebut: mardi('11:00') },
+          { interventionId: 13, ancienDebut: mardi('11:00'), nouveauDebut: mardi('12:00') },
+        ],
+        apresFermeture: [],
+      });
+      expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+        type: 'STATUT_MODIFIE',
+        interventionId: 30,
+        ancienStatut: 'A_PLANIFIER',
+        nouveauStatut: 'PLANIFIEE',
+        auteur: GESTIONNAIRE,
+      });
+    });
+
+    it('US25 : en simulation, annule la transaction et ne journalise rien', async () => {
+      const { service, depot, journal } = serviceAvecTroisEtapes();
+
+      const reponse = await service.insererUrgence(ID_TOURNEE, INSERTION, true, GESTIONNAIRE);
+
+      // Le travail lève pour que Prisma annule la transaction : le dépôt ne la valide jamais.
+      await expect(depot.modifierTournee.mock.results[0].value).rejects.toThrow(
+        'Simulation terminée',
+      );
+      expect(reponse.simulation).toBe(true);
+      expect(reponse.decalees.map(({ interventionId }) => interventionId)).toEqual([12, 13]);
+      expect(journal.enregistrer).not.toHaveBeenCalled();
+    });
+
+    it('US25 : signale les étapes décalées qui finiraient après 19 h', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.listerEtapes).mockResolvedValue([etape(12, 1, '17:30')] as never);
+
+      const reponse = await service.insererUrgence(
+        ID_TOURNEE,
+        // L'urgence occupe 17:30–18:30 : la n° 12 passe à 18:30–19:30.
+        { interventionId: 30, ordreTournee: 1, debutPrevu: mardi('17:30') },
+        true,
+        GESTIONNAIRE,
+      );
+
+      expect(reponse.apresFermeture).toEqual([12]);
+    });
+
+    it('RG15 : refuse d’insérer avant une étape en cours, sans rien écrire', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.listerEtapes).mockResolvedValue([
+        etape(11, 1, '08:00', 'EN_COURS'),
+      ] as never);
+
+      await expect(
+        service.insererUrgence(
+          ID_TOURNEE,
+          { interventionId: 30, ordreTournee: 1, debutPrevu: mardi('10:00') },
+          false,
+          GESTIONNAIRE,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(operations.planifier).not.toHaveBeenCalled();
+    });
+
+    it('RG09 : répond 409 si l’urgence chevauche une étape d’avant, mais pas une suivante', async () => {
+      const { service, operations } = serviceAvecTroisEtapes();
+      vi.mocked(operations.listerInterventionsDuTechnicien).mockResolvedValue([
+        { id: 12, debut: mardi('10:00'), fin: mardi('11:00') },
+      ]);
+
+      await expect(
+        service.insererUrgence(ID_TOURNEE, INSERTION, true, GESTIONNAIRE),
+      ).resolves.toMatchObject({ simulation: true });
+
+      vi.mocked(operations.listerInterventionsDuTechnicien).mockResolvedValue([
+        { id: 11, debut: mardi('09:30'), fin: mardi('10:30') },
+      ]);
+      await expect(
+        service.insererUrgence(ID_TOURNEE, INSERTION, true, GESTIONNAIRE),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('RG10 : répond 409 si une étape décalée tombe sur une indisponibilité, sans rien déplacer', async () => {
+      const { service, operations, journal } = serviceAvecTroisEtapes();
+      vi.mocked(operations.listerIndisponibilites).mockImplementation(
+        async (_technicien, creneau) =>
+          creneau.debut >= mardi('11:00')
+            ? [{ debut: mardi('11:00'), fin: mardi('19:00'), motif: 'Formation' }]
+            : [],
+      );
+
+      await expect(
+        service.insererUrgence(ID_TOURNEE, INSERTION, false, GESTIONNAIRE),
+      ).rejects.toThrow(ConflictException);
+      expect(operations.deplacer).not.toHaveBeenCalled();
+      expect(journal.enregistrer).not.toHaveBeenCalled();
+    });
+
+    it('US25 : répond 404 pour une tournée inexistante', async () => {
+      const { service, operations } = creerService();
+      vi.mocked(operations.verrouillerTechnicienDeLaTournee).mockResolvedValue(null);
+
+      await expect(service.insererUrgence(99, INSERTION, true, GESTIONNAIRE)).rejects.toThrow(
+        NotFoundException,
+      );
+    });
   });
 });

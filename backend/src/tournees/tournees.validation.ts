@@ -3,6 +3,7 @@ import {
   type Champs,
   estUnIdentifiant,
   estUneDate,
+  lireBooleenDeRequete,
   lireDateHeure,
   lireEntier,
   lireObjet,
@@ -12,6 +13,7 @@ import {
 import type {
   Affectation,
   FiltresPlanning,
+  InsertionUrgente,
   NouvelleTournee,
   NouvelOrdre,
 } from './tournees.types.js';
@@ -49,6 +51,30 @@ export function lireAffectation(corps: unknown): Affectation {
     affectation.ordreTournee = ordreTournee;
   }
   return affectation;
+}
+
+/** POST /tours/:id/urgent-insertions (US25) : les trois champs sont obligatoires. */
+export function lireInsertionUrgente(corps: unknown): InsertionUrgente {
+  const champs = lireObjet(corps, ['interventionId', 'ordreTournee', 'debutPrevu']);
+  const erreurs: string[] = [];
+  const interventionId = lireEntier(champs, 'interventionId', erreurs, { obligatoire: true });
+  const ordreTournee = lireEntier(champs, 'ordreTournee', erreurs, { obligatoire: true });
+  const debutPrevu = lireDateHeure(champs, 'debutPrevu', erreurs);
+  signalerErreurs(erreurs);
+  return {
+    interventionId: interventionId as number,
+    ordreTournee: ordreTournee as number,
+    debutPrevu: debutPrevu as Date,
+  };
+}
+
+/** ?simulation=true : le décalage est calculé et renvoyé, rien n'est enregistré (US25). */
+export function lireSimulation(requete: Record<string, unknown>): boolean {
+  const champs = lireObjet(requete, ['simulation']);
+  const erreurs: string[] = [];
+  const simulation = lireBooleenDeRequete(champs, 'simulation', erreurs);
+  signalerErreurs(erreurs);
+  return simulation;
 }
 
 export function lireNouvelOrdre(corps: unknown): NouvelOrdre {

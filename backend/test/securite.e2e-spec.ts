@@ -298,6 +298,12 @@ const ROUTES_QUI_LISENT_UN_CORPS: RouteQuiLit[] = [
   },
   {
     methode: 'POST',
+    route: '/tours/:id/urgent-insertions',
+    profil: 'gestionnaire',
+    url: (f) => `/tours/${f.idTournee}/urgent-insertions`,
+  },
+  {
+    methode: 'POST',
     route: '/intervention-types',
     profil: 'admin',
     url: () => '/intervention-types',
@@ -362,6 +368,12 @@ const ROUTES_QUI_LISENT_LA_REQUETE: RouteQuiLit[] = [
     url: (f) => `/technicians/${f.idTechnicien}/unavailabilities`,
   },
   { methode: 'GET', route: '/tours', profil: 'gestionnaire', url: () => '/tours' },
+  {
+    methode: 'POST',
+    route: '/tours/:id/urgent-insertions',
+    profil: 'gestionnaire',
+    url: (f) => `/tours/${f.idTournee}/urgent-insertions`,
+  },
   {
     methode: 'GET',
     route: '/dashboard/activity',
@@ -507,7 +519,7 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
     }
   }
 
-  it('TS-05 : la matrice couvre toutes les routes qui lisent un corps (27) ou une requête (11)', () => {
+  it('TS-05 : la matrice couvre toutes les routes qui lisent un corps (28) ou une requête (12)', () => {
     expect(decrireLaMatrice(ROUTES_QUI_LISENT_UN_CORPS)).toEqual(
       routesQuiLisent(RouteParamtypes.BODY),
     );
@@ -515,7 +527,7 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
       routesQuiLisent(RouteParamtypes.QUERY),
     );
     expect([ROUTES_QUI_LISENT_UN_CORPS.length, ROUTES_QUI_LISENT_LA_REQUETE.length]).toEqual([
-      27, 11,
+      28, 12,
     ]);
   });
 

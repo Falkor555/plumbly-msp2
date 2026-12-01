@@ -573,6 +573,195 @@ describe('planification des tournées (e2e)', () => {
     });
   });
 
+  describe('POST /tours/:id/urgent-insertions : insérer une urgence (US25)', () => {
+    /** Tournée du mardi : n° a à 08:00 (rang 1), n° b à 10:00 (rang 2), n° c à 11:00 (rang 3). */
+    async function tourneeDeTroisEtapes() {
+      const idTournee = await creerTournee(fixtures.kevin.idTechnicien);
+      const etape = (ordreTournee: number, heure: string) =>
+        creerIntervention({
+          statut: 'PLANIFIEE',
+          idTournee,
+          ordreTournee,
+          debutPrevu: mardiA(heure),
+        });
+      const [a, b, c] = [await etape(1, '08:00'), await etape(2, '10:00'), await etape(3, '11:00')];
+      const urgence = await creerIntervention();
+      return { idTournee, a, b, c, urgence };
+    }
+
+    async function debutsDeLaTournee(idTournee: number) {
+      const interventions = await prisma.intervention.findMany({
+        where: { idTournee },
+        orderBy: { ordreTournee: 'asc' },
+        select: { id: true, debutPrevu: true, finPrevue: true, statut: true },
+      });
+      return interventions.map(({ id, debutPrevu, finPrevue, statut }) => ({
+        id,
+        debut: debutPrevu?.toISOString(),
+        fin: finPrevue?.toISOString(),
+        statut,
+      }));
+    }
+
+    const iso = (heure: string) => new Date(mardiA(heure)).toISOString();
+
+    it('US25 : la simulation renvoie le décalage proposé sans rien enregistrer ni journaliser', async () => {
+      const { idTournee, a, b, c, urgence } = await tourneeDeTroisEtapes();
+      const avant = await debutsDeLaTournee(idTournee);
+
+      const reponse = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions?simulation=true`)
+        .send({ interventionId: urgence, ordreTournee: 2, debutPrevu: mardiA('10:00') })
+        .expect(200);
+
+      expect(reponse.body.simulation).toBe(true);
+      expect(reponse.body.decalees).toEqual([
+        { interventionId: b, ancienDebut: iso('10:00'), nouveauDebut: iso('11:00') },
+        { interventionId: c, ancienDebut: iso('11:00'), nouveauDebut: iso('12:00') },
+      ]);
+      expect(reponse.body.apresFermeture).toEqual([]);
+      expect(reponse.body.tournee.interventions.map(({ id }: { id: number }) => id)).toEqual([
+        a,
+        urgence,
+        b,
+        c,
+      ]);
+      expect(await debutsDeLaTournee(idTournee)).toEqual(avant);
+      expect((await prisma.intervention.findUniqueOrThrow({ where: { id: urgence } })).statut).toBe(
+        'A_PLANIFIER',
+      );
+      expect(journal.enregistrer).not.toHaveBeenCalled();
+    });
+
+    it('US25 : la validation enregistre le même décalage dans une transaction, puis journalise', async () => {
+      const { idTournee, a, b, c, urgence } = await tourneeDeTroisEtapes();
+      const insertion = { interventionId: urgence, ordreTournee: 2, debutPrevu: mardiA('10:00') };
+      const simulee = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions?simulation=true`)
+        .send(insertion)
+        .expect(200);
+
+      const reponse = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions`)
+        .send(insertion)
+        .expect(200);
+
+      expect(reponse.body.simulation).toBe(false);
+      expect(reponse.body.decalees).toEqual(simulee.body.decalees);
+      expect(await debutsDeLaTournee(idTournee)).toEqual([
+        { id: a, debut: iso('08:00'), fin: iso('09:00'), statut: 'PLANIFIEE' },
+        { id: urgence, debut: iso('10:00'), fin: iso('11:00'), statut: 'PLANIFIEE' },
+        { id: b, debut: iso('11:00'), fin: iso('12:00'), statut: 'PLANIFIEE' },
+        { id: c, debut: iso('12:00'), fin: iso('13:00'), statut: 'PLANIFIEE' },
+      ]);
+      expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+        type: 'STATUT_MODIFIE',
+        interventionId: urgence,
+        ancienStatut: 'A_PLANIFIER',
+        nouveauStatut: 'PLANIFIEE',
+        auteur: { id: fixtures.gestionnaire.id, role: 'GESTIONNAIRE' },
+      });
+    });
+
+    it('US25 : avertit des étapes décalées après 19 h, sans les refuser', async () => {
+      const idTournee = await creerTournee(fixtures.kevin.idTechnicien);
+      const tardive = await creerIntervention({
+        statut: 'PLANIFIEE',
+        idTournee,
+        ordreTournee: 1,
+        debutPrevu: mardiA('17:30'),
+      });
+      const urgence = await creerIntervention();
+
+      const reponse = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions`)
+        .send({ interventionId: urgence, ordreTournee: 1, debutPrevu: mardiA('17:30') })
+        .expect(200);
+
+      expect(reponse.body.apresFermeture).toEqual([tardive]);
+      expect((await debutsDeLaTournee(idTournee))[1]).toMatchObject({
+        id: tardive,
+        debut: iso('18:30'),
+        fin: iso('19:30'),
+      });
+    });
+
+    it('RG10 : répond 409 si une étape décalée tombe sur une indisponibilité, sans rien modifier', async () => {
+      const { idTournee, urgence } = await tourneeDeTroisEtapes();
+      await prisma.indisponibilite.create({
+        data: {
+          idTechnicien: fixtures.kevin.idTechnicien,
+          debut: new Date(mardiA('12:00')),
+          fin: new Date(mardiA('19:00')),
+          motif: 'Formation',
+        },
+      });
+      const avant = await debutsDeLaTournee(idTournee);
+
+      await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions`)
+        .send({ interventionId: urgence, ordreTournee: 2, debutPrevu: mardiA('10:00') })
+        .expect(409);
+
+      expect(await debutsDeLaTournee(idTournee)).toEqual(avant);
+      expect(journal.enregistrer).not.toHaveBeenCalled();
+    });
+
+    it('RG09 : répond 409 si l’urgence chevauche l’étape d’avant, qui ne bouge pas', async () => {
+      const { idTournee, urgence } = await tourneeDeTroisEtapes();
+
+      const reponse = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions?simulation=true`)
+        .send({ interventionId: urgence, ordreTournee: 2, debutPrevu: mardiA('08:30') })
+        .expect(409);
+
+      expect(reponse.body.message).toContain('déjà l’intervention');
+    });
+
+    it('RG15 : refuse en 400 d’insérer avant une intervention en cours', async () => {
+      const idTournee = await creerTournee(fixtures.kevin.idTechnicien);
+      await creerIntervention({
+        statut: 'EN_COURS',
+        idTournee,
+        ordreTournee: 1,
+        debutPrevu: mardiA('08:00'),
+      });
+      const urgence = await creerIntervention();
+
+      const reponse = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions?simulation=true`)
+        .send({ interventionId: urgence, ordreTournee: 1, debutPrevu: mardiA('07:00') })
+        .expect(400);
+
+      expect(reponse.body.message).toContain('sa place ne peut plus changer');
+    });
+
+    it('US25 : refuse en 400 un rang manquant et un paramètre simulation invalide', async () => {
+      const { idTournee, urgence } = await tourneeDeTroisEtapes();
+
+      const sansRang = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions`)
+        .send({ interventionId: urgence, debutPrevu: mardiA('10:00') })
+        .expect(400);
+      const simulationInvalide = await en(fixtures.gestionnaire)
+        .post(`/tours/${idTournee}/urgent-insertions?simulation=oui`)
+        .send({ interventionId: urgence, ordreTournee: 2, debutPrevu: mardiA('10:00') })
+        .expect(400);
+
+      expect(sansRang.body.message).toEqual(['ordreTournee doit être un entier positif']);
+      expect(simulationInvalide.body.message).toEqual(['simulation doit valoir true ou false']);
+    });
+
+    it('US25 : répond 403 au technicien', async () => {
+      const { idTournee, urgence } = await tourneeDeTroisEtapes();
+
+      await en(fixtures.kevin.compte)
+        .post(`/tours/${idTournee}/urgent-insertions?simulation=true`)
+        .send({ interventionId: urgence, ordreTournee: 2, debutPrevu: mardiA('10:00') })
+        .expect(403);
+    });
+  });
+
   describe('GET /tours : planning (US23)', () => {
     it('renvoie par défaut la semaine en cours, avec les techniciens sans tournée', async () => {
       const idTournee = await creerTournee(fixtures.kevin.idTechnicien);

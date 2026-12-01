@@ -22,12 +22,14 @@ import {
 } from '../commun/autorisation/utilisateur-connecte.js';
 import { lireIdentifiant } from '../commun/validation.js';
 import { TourneesService } from './tournees.service.js';
-import type { PlanningApi, TourneeApi } from './tournees.types.js';
+import type { InsertionUrgenteApi, PlanningApi, TourneeApi } from './tournees.types.js';
 import {
   lireAffectation,
   lireFiltresPlanning,
+  lireInsertionUrgente,
   lireNouvelleTournee,
   lireNouvelOrdre,
+  lireSimulation,
 } from './tournees.validation.js';
 
 /**
@@ -182,6 +184,56 @@ export class TourneesController {
     return this.service.retirerIntervention(
       lireIdentifiant(id),
       lireIdentifiant(interventionId),
+      utilisateur,
+    );
+  }
+
+  /** US25 : 200 dans les deux cas, simulation ou insertion enregistrée. */
+  @Post(':id/urgent-insertions')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Insérer une urgence dans la tournée, avec simulation du décalage (US25)',
+    description:
+      'Insère une intervention à planifier à un rang et une heure, et décale en cascade les ' +
+      'étapes suivantes. Avec simulation=true, renvoie la tournée telle qu’elle serait, sans ' +
+      'rien enregistrer. apresFermeture liste les étapes décalées qui finiraient après 19 h ' +
+      '(avertissement). Mêmes refus que l’affectation (400, 409 RG09 et RG10).',
+  })
+  @ApiQuery({
+    name: 'simulation',
+    required: false,
+    description: 'true : calculer et renvoyer le décalage sans rien enregistrer',
+    example: 'true',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['interventionId', 'ordreTournee', 'debutPrevu'],
+      properties: {
+        interventionId: { type: 'integer', example: 42 },
+        ordreTournee: { type: 'integer', description: 'Rang d’insertion', example: 2 },
+        debutPrevu: {
+          type: 'string',
+          format: 'date-time',
+          description: 'ISO 8601 avec fuseau obligatoire',
+          example: '2026-11-25T10:00:00+04:00',
+        },
+      },
+    },
+  })
+  insererUrgence(
+    @Param('id') id: string,
+    @Query() requete: Record<string, unknown>,
+    @Body() corps: unknown,
+    @UtilisateurCourant() utilisateur: UtilisateurConnecte,
+  ): Promise<InsertionUrgenteApi> {
+    const idTournee = lireIdentifiant(id);
+    // La requête avant le corps : un paramètre inconnu est refusé pour lui-même (TS-05).
+    const simulation = lireSimulation(requete);
+    return this.service.insererUrgence(
+      idTournee,
+      lireInsertionUrgente(corps),
+      simulation,
       utilisateur,
     );
   }

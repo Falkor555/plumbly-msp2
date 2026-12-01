@@ -17,6 +17,13 @@ export interface Affectation {
   ordreTournee?: number;
 }
 
+/** POST /tours/:id/urgent-insertions (US25) : le rang est obligatoire, contrairement à US21. */
+export interface InsertionUrgente {
+  interventionId: number;
+  ordreTournee: number;
+  debutPrevu: Date;
+}
+
 /** PUT /tours/:id/order (US22) : tous les identifiants de la tournée, dans le nouvel ordre. */
 export interface NouvelOrdre {
   interventionIds: number[];
@@ -50,6 +57,24 @@ export interface TourneeApi {
   technicien: TechnicienResume;
   /** Triées par ordreTournee. */
   interventions: InterventionApi[];
+}
+
+/** Étape que l'insertion fait commencer plus tard (US25). */
+export interface DecalageApi {
+  interventionId: number;
+  ancienDebut: Date;
+  nouveauDebut: Date;
+}
+
+/**
+ * Réponse de POST /tours/:id/urgent-insertions (US25), simulée ou enregistrée : la tournée
+ * après insertion, les étapes décalées et celles qui finiraient après 19 h (avertissement).
+ */
+export interface InsertionUrgenteApi {
+  simulation: boolean;
+  tournee: TourneeApi;
+  decalees: DecalageApi[];
+  apresFermeture: number[];
 }
 
 export interface IndisponibiliteApi {

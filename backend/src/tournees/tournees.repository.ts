@@ -84,6 +84,17 @@ export interface OperationsSurTournee {
   remettreAPlanifier(idIntervention: number): Promise<void>;
   decalerRangs(idTournee: number, aPartirDuRang: number, decalage: 1 | -1): Promise<void>;
   enregistrerRangs(rangs: Map<number, number>): Promise<void>;
+  /** US25 : étapes de la tournée avec leur créneau, dans l'ordre de la tournée. */
+  listerEtapes(idTournee: number): Promise<EtapeDeLaTournee[]>;
+  /** US25 : nouveau début d'une étape décalée ; fin_prevue suit, calculée par la base. */
+  deplacer(idIntervention: number, debutPrevu: Date): Promise<void>;
+  /** Tournée relue dans la transaction : la simulation d'US25 la renvoie avant l'annulation. */
+  lireTournee(idTournee: number): Promise<TourneeDetaillee>;
+}
+
+export interface EtapeDeLaTournee extends RangDansLaTournee {
+  debutPrevu: Date;
+  dureeEstimeeMin: number;
 }
 
 const CODE_PRISMA_UNICITE = 'P2002';
@@ -248,5 +259,34 @@ function creerOperations(tx: Prisma.TransactionClient): OperationsSurTournee {
         await tx.intervention.update({ where: { id: idIntervention }, data: { ordreTournee } });
       }
     },
+
+    async listerEtapes(idTournee) {
+      const etapes = await tx.intervention.findMany({
+        where: { idTournee },
+        select: {
+          id: true,
+          statut: true,
+          ordreTournee: true,
+          debutPrevu: true,
+          dureeEstimeeMin: true,
+        },
+        orderBy: { ordreTournee: 'asc' },
+      });
+      // Une intervention d'une tournée a toujours un rang et un début (contraintes de la base).
+      return etapes.map(({ id, statut, ordreTournee, debutPrevu, dureeEstimeeMin }) => ({
+        id,
+        statut,
+        ordreTournee: ordreTournee as number,
+        debutPrevu: debutPrevu as Date,
+        dureeEstimeeMin,
+      }));
+    },
+
+    async deplacer(idIntervention, debutPrevu) {
+      await tx.intervention.update({ where: { id: idIntervention }, data: { debutPrevu } });
+    },
+
+    lireTournee: (idTournee) =>
+      tx.tournee.findUniqueOrThrow({ where: { id: idTournee }, ...TOURNEE_DETAILLEE }),
   };
 }
