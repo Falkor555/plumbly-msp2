@@ -381,6 +381,7 @@ Certaines règles portent sur plusieurs lignes ou plusieurs tables. Elles sont v
 | intervention | `statut`, `urgence` | Liste « à planifier », urgences en tête |
 | intervention | `id_tournee`, `ordre_tournee` | Tournée du jour dans l'ordre (index créé par la contrainte unique) |
 | intervention | `id_adresse` | Historique d'un client |
+| intervention | `terminee_le` | Temps moyen de traitement sur une période (US27) : 45 blocs lus au lieu de 1 329 sur 70 000 interventions (`docs/eco-conception.md`) |
 | tournee | `date_tournee` | Planning jour / semaine |
 | client | `nom_client`, `raison_sociale`, `telephone` | Recherche de client |
 | adresse | `ville` | Recherche de client par ville |
