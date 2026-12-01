@@ -8,7 +8,7 @@ import { Fenetre } from '../commun/Fenetre';
 import { messageErreur } from '../commun/messageErreur';
 import { useChargement } from '../commun/useChargement';
 import type { TourneeDuPlanning } from './modele';
-import { peutChangerDePlace } from './ordreTournee';
+import { premierRangInsertion } from './ordreTournee';
 import { LIBELLES_URGENCE, nomComplet } from './presentation';
 
 const HEURE_PROPOSEE = '08:00';
@@ -34,24 +34,25 @@ interface Position {
  */
 function positionsPossibles(interventions: Intervention[]): Position[] {
   const derniere = interventions.at(-1);
-  const positions: Position[] = [
+  const avantUneEtape = interventions
+    .slice(premierRangInsertion(interventions) - 1)
+    .map((etape): Position => {
+      const rang = interventions.indexOf(etape) + 1;
+      const heure = etape.debutPrevu ? heureMetier(etape.debutPrevu) : HEURE_PROPOSEE;
+      return {
+        rang,
+        libelle: `Avant l’étape ${rang} : ${etape.client.nomAffiche} (${heure})`,
+        heure,
+      };
+    });
+  return [
+    ...avantUneEtape,
     {
       rang: interventions.length + 1,
       libelle: 'En fin de tournée',
       heure: derniere?.finPrevue ? heureMetier(derniere.finPrevue) : HEURE_PROPOSEE,
     },
   ];
-  for (let index = interventions.length - 1; index >= 0; index -= 1) {
-    const etape = interventions[index];
-    if (!peutChangerDePlace(etape)) break;
-    const heure = etape.debutPrevu ? heureMetier(etape.debutPrevu) : HEURE_PROPOSEE;
-    positions.unshift({
-      rang: index + 1,
-      libelle: `Avant l’étape ${index + 1} : ${etape.client.nomAffiche} (${heure})`,
-      heure,
-    });
-  }
-  return positions;
 }
 
 function libelleIntervention(intervention: Intervention): string {
