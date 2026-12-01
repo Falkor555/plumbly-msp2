@@ -31,6 +31,11 @@ const CLE_SESSION = 'plumbly-simulation.compte';
 const IDENTIFIANTS_INCORRECTS = 'E-mail ou mot de passe incorrect.';
 const SESSION_INVALIDE = 'Session expirée : se reconnecter.';
 const AUTHENTIFICATION_REQUISE = 'Authentification requise.';
+const CORPS_NON_OBJET = 'Le corps de la requête doit être un objet JSON';
+
+/** Bornes de PATCH /users/me et de la politique de mot de passe (back : utilisateurs.validation.ts, mots-de-passe.ts). */
+const LONGUEUR_NOM_MAXIMUM = 100;
+const LONGUEUR_MOT_DE_PASSE_MINIMUM = 12;
 
 let comptesConnus: readonly Profil[] = [];
 let emailEnMemoire: string | null = null;
@@ -168,6 +173,59 @@ function lireMotDePasseSaisi(valeur: unknown, erreurs: string[]): string | undef
   return valeur;
 }
 
+type Corps = Record<string, unknown>;
+
+/** Corps JSON objet, ou la réponse 400 du back (lireObjet) : corps non objet ou champ inconnu. */
+async function lireCorps(
+  request: Request,
+  champsAutorises: readonly string[],
+): Promise<Corps | Response> {
+  const corps: unknown = await request.json().catch(() => null);
+  if (typeof corps !== 'object' || corps === null || Array.isArray(corps)) {
+    return erreur(400, [CORPS_NON_OBJET]);
+  }
+  const inconnus = Object.keys(corps).filter((cle) => !champsAutorises.includes(cle));
+  if (inconnus.length > 0) {
+    return erreur(
+      400,
+      inconnus.map((cle) => `Le champ ${cle} n’est pas autorisé`),
+    );
+  }
+  return corps as Corps;
+}
+
+/** Nom ou prénom facultatif de PATCH /users/me, relu comme lireTexte du back. */
+function lireNom(corps: Corps, champ: 'nom' | 'prenom', erreurs: string[]): string | undefined {
+  const valeur = corps[champ];
+  if (valeur === undefined) return undefined;
+  if (typeof valeur !== 'string') {
+    erreurs.push(`${champ} doit être un texte`);
+    return undefined;
+  }
+  const texte = valeur.trim();
+  if (texte === '') erreurs.push(`${champ} ne peut pas être vide`);
+  else if (texte.length > LONGUEUR_NOM_MAXIMUM) {
+    erreurs.push(`${champ} ne peut pas dépasser ${LONGUEUR_NOM_MAXIMUM} caractères`);
+  } else return texte;
+  return undefined;
+}
+
+/** Politique du back (erreursDePolitique), sans la longueur maximale, hors de portée de l'écran. */
+function erreursDePolitique(motDePasse: string): string[] {
+  const champ = 'nouveauMotDePasse';
+  const regles: Array<[boolean, string]> = [
+    [
+      motDePasse.length >= LONGUEUR_MOT_DE_PASSE_MINIMUM,
+      `doit contenir au moins ${LONGUEUR_MOT_DE_PASSE_MINIMUM} caractères`,
+    ],
+    [/[A-Z]/.test(motDePasse), 'doit contenir au moins une majuscule'],
+    [/[a-z]/.test(motDePasse), 'doit contenir au moins une minuscule'],
+    [/\d/.test(motDePasse), 'doit contenir au moins un chiffre'],
+    [/[^A-Za-z0-9]/.test(motDePasse), 'doit contenir au moins un caractère spécial'],
+  ];
+  return regles.filter(([respectee]) => !respectee).map(([, message]) => `${champ} ${message}`);
+}
+
 export function creerHandlersAuthentification(
   comptes: readonly Profil[],
   options: { urlApi: (chemin: string) => string },
@@ -181,7 +239,8 @@ export function creerHandlersAuthentification(
     http.post(urlApi('/auth/login'), async ({ request }) => {
       const identifiants = await lireIdentifiants(request);
       if (identifiants instanceof Response) return identifiants;
-      const compte = comptes.find(({ email }) => email === identifiants.email);
+      // comptesConnus et non comptes : un nom changé depuis « Mon compte » survit à la reconnexion.
+      const compte = comptesConnus.find(({ email }) => email === identifiants.email);
       // Le mot de passe n'est pas vérifié (voir l'en-tête du fichier) : il est seulement non vide.
       if (!compte) return erreur(401, IDENTIFIANTS_INCORRECTS);
       ouvrirSession(compte.email);
@@ -204,6 +263,50 @@ export function creerHandlersAuthentification(
       const compte = compteAuthentifie(request);
       if (!compte) return erreur(401, AUTHENTIFICATION_REQUISE);
       return HttpResponse.json(versUtilisateurApi(compte));
+    }),
+
+    // US05 : seuls le nom et le prénom ; l'e-mail et le rôle sont refusés comme par le back.
+    http.patch(urlApi('/users/me'), async ({ request }) => {
+      const compte = compteAuthentifie(request);
+      if (!compte) return erreur(401, AUTHENTIFICATION_REQUISE);
+      const corps = await lireCorps(request, ['nom', 'prenom']);
+      if (corps instanceof Response) return corps;
+      const erreurs: string[] = [];
+      const nom = lireNom(corps, 'nom', erreurs);
+      const prenom = lireNom(corps, 'prenom', erreurs);
+      if (erreurs.length > 0) return erreur(400, erreurs);
+      if (nom === undefined && prenom === undefined) {
+        return erreur(400, ['Aucun champ à modifier : préciser nom ou prenom']);
+      }
+      const modifie = { ...compte, nom: nom ?? compte.nom, prenom: prenom ?? compte.prenom };
+      comptesConnus = comptesConnus.map((connu) => (connu.id === compte.id ? modifie : connu));
+      return HttpResponse.json(versUtilisateurApi(modifie));
+    }),
+
+    // US03, US05 : l'ancien mot de passe n'est pas vérifié (aucun n'existe) ; toutes les sessions
+    // sont fermées, comme sur le vrai serveur.
+    http.patch(urlApi('/users/me/password'), async ({ request }) => {
+      if (!compteAuthentifie(request)) return erreur(401, AUTHENTIFICATION_REQUISE);
+      const corps = await lireCorps(request, ['ancienMotDePasse', 'nouveauMotDePasse']);
+      if (corps instanceof Response) return corps;
+      const { ancienMotDePasse, nouveauMotDePasse } = corps;
+      if (typeof ancienMotDePasse !== 'string' || ancienMotDePasse === '') {
+        return erreur(400, ['ancienMotDePasse est obligatoire']);
+      }
+      if (typeof nouveauMotDePasse !== 'string') {
+        return erreur(400, ['nouveauMotDePasse est obligatoire']);
+      }
+      const erreurs = erreursDePolitique(nouveauMotDePasse);
+      if (nouveauMotDePasse === ancienMotDePasse) {
+        erreurs.push('nouveauMotDePasse doit être différent de l’ancien');
+      }
+      if (erreurs.length > 0) return erreur(400, erreurs);
+      const email = emailDeLaSession();
+      comptesConnus = comptesConnus.map((connu) =>
+        connu.email === email ? { ...connu, mdpAChanger: false } : connu,
+      );
+      fermerSession();
+      return new HttpResponse(null, { status: 204 });
     }),
 
     http.post(urlApi('/auth/logout'), ({ request }) => {

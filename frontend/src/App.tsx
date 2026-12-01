@@ -30,6 +30,9 @@ const PageNouvelleIntervention = lazy(() =>
     default: m.PageNouvelleIntervention,
   })),
 );
+const PageMonCompte = lazy(() =>
+  import('./mon-compte/PageMonCompte').then((m) => ({ default: m.PageMonCompte })),
+);
 const PageMaTournee = lazy(() =>
   import('./ma-tournee/PageMaTournee').then((m) => ({ default: m.PageMaTournee })),
 );
@@ -48,6 +51,7 @@ const PageTechniciens = lazy(() =>
 
 const ROLES_BUREAU = ['ADMIN', 'GESTIONNAIRE'] as const;
 const ROLES_TERRAIN = ['TECHNICIEN'] as const;
+const TOUS_LES_ROLES = [...ROLES_BUREAU, ...ROLES_TERRAIN] as const;
 
 /**
  * Routes de l'application (#9, #14). La protection des pages est un confort d'affichage :
@@ -78,6 +82,11 @@ export default function App() {
               <Route element={<RouteProtegee roles={ROLES_TERRAIN} />}>
                 <Route element={<MiseEnPage />}>
                   <Route path="/ma-tournee" element={<PageMaTournee />} />
+                </Route>
+              </Route>
+              <Route element={<RouteProtegee roles={TOUS_LES_ROLES} />}>
+                <Route element={<MiseEnPage />}>
+                  <Route path="/mon-compte" element={<PageMonCompte />} />
                 </Route>
               </Route>
               <Route path="*" element={<RedirectionAccueil />} />

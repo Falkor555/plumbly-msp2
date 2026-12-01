@@ -17,6 +17,8 @@ export interface ValeurSession {
   connecter(email: string, motDePasse: string): Promise<Profil>;
   deconnecter(): Promise<void>;
   changerMotDePasse(ancienMotDePasse: string, nouveauMotDePasse: string): Promise<void>;
+  /** US05 : nom et prénom changés depuis « Mon compte », repris tout de suite dans la barre. */
+  mettreAJourProfil(profil: Profil): void;
 }
 
 /*

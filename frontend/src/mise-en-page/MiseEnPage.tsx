@@ -9,7 +9,8 @@ const BOUTON_SECONDAIRE =
 
 /**
  * Barre commune aux pages connectées : nom de l'application, navigation selon le rôle,
- * relance du guide (US34), déconnexion (US02). Chaque page garde son propre <main> : une seule
+ * accès à « Mon compte » (US05), relance du guide
+ * (US34), déconnexion (US02). Chaque page garde son propre <main> : une seule
  * zone principale par page.
  */
 export function MiseEnPage() {
@@ -56,8 +57,9 @@ export function MiseEnPage() {
             <span className="hidden text-sm text-gris-texte sm:inline">
               {profil.prenom} {profil.nom}
             </span>
-            <NavLink to="/mot-de-passe" data-guide="mot-de-passe" className={LIEN}>
-              Mot de passe
+            {/* US05 : nom, prénom et mot de passe ; la cible du guide garde son nom. */}
+            <NavLink to="/mon-compte" data-guide="mot-de-passe" className={LIEN}>
+              Mon compte
             </NavLink>
             <button type="button" onClick={revoir} data-guide="aide" className={BOUTON_SECONDAIRE}>
               Revoir le guide

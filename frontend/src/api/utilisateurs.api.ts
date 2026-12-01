@@ -1,4 +1,4 @@
-import type { Role } from './auth.api';
+import type { Profil, Role } from './auth.api';
 import { api } from './clientHttp';
 import { parametresDePagination } from './parametres';
 import type { DateHeureIso, ListePaginee, Pagination } from './types';
@@ -14,6 +14,12 @@ export interface CompteUtilisateur {
   mdpAChanger: boolean;
   derniereConnexion: DateHeureIso | null;
   creeLe: DateHeureIso;
+}
+
+/** PATCH /users/me (US05) : l'e-mail et le rôle ne se modifient que par un administrateur. */
+export interface ModificationProfil {
+  nom: string;
+  prenom: string;
 }
 
 /** Tris acceptés par GET /users (backend/src/utilisateurs/utilisateurs.types.ts). */
@@ -41,4 +47,8 @@ export const utilisateursApi = {
       },
       signal,
     }),
+
+  /** US05 : renvoie le compte à jour, dont le profil de la session reprend les champs. */
+  modifierMonProfil: (modification: ModificationProfil): Promise<Profil> =>
+    api.patch<Profil>('/users/me', modification),
 };

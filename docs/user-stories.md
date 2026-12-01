@@ -91,7 +91,8 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 
 **En tant qu'**utilisateur, **je veux** consulter et modifier mes informations **afin de** les garder à jour.
 
-- **Étant donné** ma page profil, **quand** je modifie mon nom ou mon téléphone, **alors** les changements sont enregistrés.
+- **Étant donné** ma page « Mon compte », **quand** je modifie mon prénom ou mon nom, **alors** les changements sont enregistrés et affichés aussitôt dans la barre du haut.
+- **Étant donné** ma page « Mon compte », **quand** je la consulte, **alors** mon e-mail et mon rôle sont affichés en lecture seule : seul un administrateur les modifie (US03). Le téléphone appartient à la fiche technicien, tenue par le bureau (US11).
 - **Étant donné** que je change mon mot de passe, **quand** je valide, **alors** l'ancien mot de passe m'est demandé.
 
 ### US34 — Suivre un guide à la première connexion · Could
