@@ -358,3 +358,125 @@ describe('archivage du technicien (US11, RG22)', () => {
     expect(rubrique('Téléphone')).toHaveTextContent('0692 12 34 56');
   });
 });
+
+describe('compétences du technicien (US13)', () => {
+  const CHAUFFAGE = { id: 1, libelle: 'Chauffage' };
+  const SANITAIRE = { id: 5, libelle: 'Sanitaire' };
+
+  function competences(): HTMLElement {
+    return screen.getByRole('region', { name: 'Compétences' });
+  }
+
+  async function ouvrirLesCompetences(utilisateur: ReturnType<typeof userEvent.setup>) {
+    await utilisateur.click(bouton('Modifier les compétences'));
+    const fenetre = screen.getByRole('dialog', { name: 'Modifier les compétences' });
+    await within(fenetre).findByRole('group', { name: 'Compétences du technicien' });
+    return fenetre;
+  }
+
+  it('US13 : affiche « Aucune » pour un technicien sans compétence', async () => {
+    await ouvrirLaFiche();
+
+    expect(within(competences()).getByText('Aucune')).toBeInTheDocument();
+  });
+
+  it('US13 : affiche les compétences du technicien en liste', async () => {
+    await ouvrirLaFiche({ ...karimDeTest(), competences: [CHAUFFAGE, SANITAIRE] });
+
+    expect(
+      within(competences())
+        .getAllByRole('listitem')
+        .map((element) => element.textContent),
+    ).toEqual(['Chauffage', 'Sanitaire']);
+  });
+
+  it('US13 : coche les compétences actuelles, envoie l’ensemble choisi dans l’ordre de la liste, puis relit la fiche', async () => {
+    const utilisateur = userEvent.setup();
+    const { lectures, remplacer } = await ouvrirLaFiche({
+      ...karimDeTest(),
+      competences: [SANITAIRE],
+    });
+    const envois = enregistrerLesRequetes('put', '/technicians/2/competences', () => {
+      const modifie = {
+        ...karimDeTest(),
+        competences: [CHAUFFAGE, { id: 3, libelle: 'Débouchage' }, SANITAIRE],
+      };
+      remplacer(modifie);
+      return HttpResponse.json(modifie);
+    });
+    const fenetre = await ouvrirLesCompetences(utilisateur);
+    expect(within(fenetre).getByRole('checkbox', { name: 'Sanitaire' })).toBeChecked();
+    expect(within(fenetre).getByRole('checkbox', { name: 'Chauffage' })).not.toBeChecked();
+    expect(within(fenetre).getByRole('checkbox', { name: 'Chauffage' })).toHaveFocus();
+
+    await utilisateur.click(within(fenetre).getByRole('checkbox', { name: 'Débouchage' }));
+    await utilisateur.click(within(fenetre).getByRole('checkbox', { name: 'Chauffage' }));
+    await utilisateur.click(
+      within(fenetre).getByRole('button', { name: 'Enregistrer les compétences' }),
+    );
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(envois.map(({ corps }) => JSON.parse(corps) as unknown)).toEqual([
+      { competenceIds: [1, 3, 5] },
+    ]);
+    expect(await within(competences()).findByText('Débouchage')).toBeInTheDocument();
+    expect(lectures).toHaveLength(2);
+    expect(bouton('Modifier les compétences')).toHaveFocus();
+    expect(zoneDAnnonce()).toHaveTextContent('Compétences enregistrées.');
+  });
+
+  it('US13 : tout décocher envoie une liste vide', async () => {
+    const utilisateur = userEvent.setup();
+    const { remplacer } = await ouvrirLaFiche({ ...karimDeTest(), competences: [CHAUFFAGE] });
+    const envois = enregistrerLesRequetes('put', '/technicians/2/competences', () => {
+      remplacer(karimDeTest());
+      return HttpResponse.json(karimDeTest());
+    });
+    const fenetre = await ouvrirLesCompetences(utilisateur);
+
+    await utilisateur.click(within(fenetre).getByRole('checkbox', { name: 'Chauffage' }));
+    await utilisateur.click(
+      within(fenetre).getByRole('button', { name: 'Enregistrer les compétences' }),
+    );
+
+    await waitFor(() => expect(envois).toHaveLength(1));
+    expect(JSON.parse(envois[0].corps)).toEqual({ competenceIds: [] });
+  });
+
+  it('US13 : un refus 400 de l’API s’affiche tel quel et la fenêtre reste ouverte', async () => {
+    const utilisateur = userEvent.setup();
+    const { lectures } = await ouvrirLaFiche();
+    enregistrerLesRequetes('put', '/technicians/2/competences', () =>
+      HttpResponse.json(
+        { statusCode: 400, message: ['La compétence 9 n’existe pas.'], error: 'Bad Request' },
+        { status: 400 },
+      ),
+    );
+    const fenetre = await ouvrirLesCompetences(utilisateur);
+
+    await utilisateur.click(within(fenetre).getByRole('checkbox', { name: 'Chauffage' }));
+    await utilisateur.click(
+      within(fenetre).getByRole('button', { name: 'Enregistrer les compétences' }),
+    );
+
+    expect(await within(fenetre).findByText(/La compétence 9 n’existe pas\./)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Modifier les compétences' })).toBeInTheDocument();
+    expect(lectures).toHaveLength(1);
+  });
+
+  it('US13 : la liste de référence illisible est signalée et l’enregistrement reste désactivé', async () => {
+    const utilisateur = userEvent.setup();
+    await ouvrirLaFiche();
+    serveurApi.use(
+      http.get(urlApi('/competences'), () =>
+        HttpResponse.json({ statusCode: 500, message: 'Erreur' }, { status: 500 }),
+      ),
+    );
+
+    await utilisateur.click(bouton('Modifier les compétences'));
+    const fenetre = screen.getByRole('dialog', { name: 'Modifier les compétences' });
+
+    expect(await within(fenetre).findByRole('alert')).toBeInTheDocument();
+    expect(within(fenetre).getByRole('button', { name: /Enregistr/ })).toBeDisabled();
+  });
+});

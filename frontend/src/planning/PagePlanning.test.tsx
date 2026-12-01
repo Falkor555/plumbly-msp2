@@ -8,6 +8,7 @@ import {
   type JeuDeDemonstration,
   planifier,
 } from '../simulation/donneesDemonstration';
+import { fabriquerTechnicien } from '../simulation/fabriques';
 import { creerHandlersPlanning } from '../simulation/handlersPlanning';
 import { serveurApi, urlApi } from '../test/msw/serveur';
 import { PagePlanning } from './PagePlanning';
@@ -190,6 +191,99 @@ function jeuAvecInfosAcces(infosAcces: string): JeuDeDemonstration {
     })),
   };
 }
+
+describe('filtre du planning par compétence (US13)', () => {
+  /** Fiches renvoyées par GET /technicians?competence= ; les ids sont ceux du jeu de démonstration. */
+  function titulairesDeLaCompetence(parCompetence: Record<string, number[]>) {
+    const lues: string[] = [];
+    serveurApi.use(
+      http.get(urlApi('/technicians'), ({ request }) => {
+        const competence = new URL(request.url).searchParams.get('competence') ?? '';
+        lues.push(competence);
+        const data = (parCompetence[competence] ?? []).map((id) =>
+          fabriquerTechnicien({ id, nom: `Nom${id}`, prenom: `Prénom${id}` }),
+        );
+        return HttpResponse.json({
+          data,
+          meta: { page: 1, limit: 100, total: data.length, totalPages: 1 },
+        });
+      }),
+    );
+    return lues;
+  }
+
+  it('US13 : ne garde que les techniciens qui ont la compétence choisie, puis revient à tous', async () => {
+    const lues = titulairesDeLaCompetence({ '5': [1, 3] });
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+
+    await utilisateur.selectOptions(await screen.findByLabelText('Compétence'), 'Sanitaire');
+
+    await waitFor(() =>
+      expect(screen.queryByRole('rowheader', { name: /Marie Técher/ })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('rowheader', { name: /Jean Rivière/ })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: /Paul Lebon/ })).toBeInTheDocument();
+    expect(lues).toEqual(['5']);
+
+    await utilisateur.selectOptions(screen.getByLabelText('Compétence'), 'Toutes les compétences');
+
+    expect(screen.getAllByRole('rowheader')).toHaveLength(3);
+  });
+
+  it('US13 : se combine avec le filtre par technicien', async () => {
+    titulairesDeLaCompetence({ '5': [1, 3] });
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+
+    await utilisateur.selectOptions(await screen.findByLabelText('Compétence'), 'Sanitaire');
+    await utilisateur.selectOptions(screen.getByLabelText('Technicien'), 'Marie Técher');
+
+    expect(
+      await screen.findByText('Aucun technicien affiché n’a cette compétence.'),
+    ).toBeInTheDocument();
+    expect(screen.queryAllByRole('rowheader')).toHaveLength(0);
+  });
+
+  it('US13 : signale un échec de lecture des titulaires sans masquer le planning', async () => {
+    serveurApi.use(
+      http.get(urlApi('/technicians'), () =>
+        HttpResponse.json(
+          { statusCode: 500, message: 'Une erreur interne est survenue.' },
+          { status: 500 },
+        ),
+      ),
+    );
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+
+    await utilisateur.selectOptions(await screen.findByLabelText('Compétence'), 'Débouchage');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Filtre par compétence indisponible/,
+    );
+    expect(screen.getAllByRole('rowheader')).toHaveLength(3);
+  });
+
+  it('US13 : masque le sélecteur de compétence si la liste de référence ne se lit pas', async () => {
+    let refusee = false;
+    serveurApi.use(
+      http.get(urlApi('/competences'), () => {
+        refusee = true;
+        return HttpResponse.json({ statusCode: 500, message: 'Erreur' }, { status: 500 });
+      }),
+    );
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+    await waitFor(() => expect(refusee).toBe(true));
+
+    expect(screen.queryByLabelText('Compétence')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Technicien')).toBeInTheDocument();
+  });
+});
 
 describe("détail d'une intervention du planning", () => {
   it("ouvre le détail au clic en vue semaine, sans nouvel appel à l'API", async () => {

@@ -1,6 +1,7 @@
 import { api } from './clientHttp';
 import { parametresDeCriteresTechniciens, parametresDePagination } from './parametres';
 import type {
+  Competence,
   FicheTechnicien,
   FiltresTechniciens,
   Indisponibilite,
@@ -35,6 +36,14 @@ export const techniciensApi = {
   /** Téléphone et couleur seulement : nom, prénom et e-mail appartiennent au compte. */
   modifier: (id: number, modification: ModificationTechnicien): Promise<FicheTechnicien> =>
     api.patch<FicheTechnicien>(`/technicians/${id}`, modification),
+
+  /** US13 : la liste de référence, triée par libellé. */
+  listerCompetences: (signal?: AbortSignal): Promise<Competence[]> =>
+    api.get<Competence[]>('/competences', { signal }),
+
+  /** US13 : la liste envoyée remplace toutes les compétences ; 400 si le technicien est archivé. */
+  modifierCompetences: (id: number, competenceIds: number[]): Promise<FicheTechnicien> =>
+    api.put<FicheTechnicien>(`/technicians/${id}/competences`, { competenceIds }),
 
   /** Définitif ; 409 tant qu'il a des interventions en cours ou planifiées à venir. */
   archiver: (id: number): Promise<FicheTechnicien> =>

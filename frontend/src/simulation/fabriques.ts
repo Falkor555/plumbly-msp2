@@ -53,6 +53,7 @@ export function fabriquerTechnicien(surcharge: DescriptionTechnicien): FicheTech
     couleurPlanning: '#0F766E',
     archive: false,
     archiveLe: null,
+    competences: [],
     ...surcharge,
   };
 }

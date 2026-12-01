@@ -2,6 +2,7 @@ import { techniciensApi } from '../api/techniciens.api';
 import type { FicheTechnicien, Indisponibilite } from '../api/types';
 import { FenetreConfirmation } from '../commun/FenetreConfirmation';
 import { nomComplet } from '../planning/presentation';
+import { FenetreCompetences } from './FenetreCompetences';
 import { FenetreIndisponibilite } from './FenetreIndisponibilite';
 import { FenetreTechnicien } from './FenetreTechnicien';
 import { periodeLisible } from './indisponibilites';
@@ -9,6 +10,7 @@ import { periodeLisible } from './indisponibilites';
 /** Action de la fiche technicien qui ouvre une fenêtre. */
 export type ActionFicheTechnicien =
   | { nom: 'coordonnees' }
+  | { nom: 'competences' }
   | { nom: 'archivage' }
   | { nom: 'ajout-indisponibilite' }
   | { nom: 'suppression-indisponibilite'; indisponibilite: Indisponibilite };
@@ -21,12 +23,16 @@ interface Props {
   onTermine: () => void;
 }
 
-/** Fenêtre ouverte par une action de la fiche technicien (US11, US12, RG22). */
+/** Fenêtre ouverte par une action de la fiche technicien (US11, US12, US13, RG22). */
 export function FenetreDeLaFicheTechnicien({ action, technicien, onAnnuler, onTermine }: Props) {
   switch (action.nom) {
     case 'coordonnees':
       return (
         <FenetreTechnicien technicien={technicien} onFermer={onAnnuler} onEnregistre={onTermine} />
+      );
+    case 'competences':
+      return (
+        <FenetreCompetences technicien={technicien} onFermer={onAnnuler} onEnregistre={onTermine} />
       );
     case 'archivage':
       return (

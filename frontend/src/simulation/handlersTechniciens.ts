@@ -12,7 +12,11 @@ import type {
 } from '../api/types';
 import type { CompteUtilisateur } from '../api/utilisateurs.api';
 import { ajouterJours, dateMetier, heureMetier, jourMetier, versInstant } from '../commun/dates';
-import type { JeuDeDemonstration, TechnicienDeDemonstration } from './donneesDemonstration';
+import {
+  COMPETENCES_DEMONSTRATION,
+  type JeuDeDemonstration,
+  type TechnicienDeDemonstration,
+} from './donneesDemonstration';
 import { compteAuthentifie } from './handlersAuthentification';
 import {
   type Champs,
@@ -25,6 +29,7 @@ import {
   lireCouleur,
   lireDateHeure,
   lireEntier,
+  estUnIdentifiant,
   lireEnumeration,
   lireIdentifiant,
   lireObjet,
@@ -102,6 +107,7 @@ interface FiltresTechniciens {
   archives: boolean;
   tri: TriTechniciens;
   recherche?: string;
+  competence?: number;
 }
 
 interface FiltresUtilisateurs {
@@ -153,14 +159,53 @@ function lireModificationTechnicien(corps: unknown): ModificationTechnicien {
 }
 
 function lireFiltresTechniciens(request: Request): FiltresTechniciens {
-  const champs = lireParametres(request, ['page', 'limit', 'recherche', 'archives', 'tri']);
+  const champs = lireParametres(request, [
+    'page',
+    'limit',
+    'recherche',
+    'archives',
+    'tri',
+    'competence',
+  ]);
   const erreurs: string[] = [];
   const pagination = lirePagination(champs, erreurs);
   const archives = lireBooleenDeRequete(champs, 'archives', erreurs);
   const tri = lireTri(champs, TRIS_TECHNICIENS, 'nom', erreurs);
   const recherche = lireRecherche(champs, erreurs);
+  const competence = lireCompetenceDeRequete(champs.competence, erreurs);
   signalerErreurs(erreurs);
-  return { pagination, archives, tri, recherche };
+  return { pagination, archives, tri, recherche, competence };
+}
+
+function lireCompetenceDeRequete(valeur: unknown, erreurs: string[]): number | undefined {
+  if (valeur === undefined) return undefined;
+  const nombre = typeof valeur === 'string' && /^\d+$/.test(valeur) ? Number(valeur) : NaN;
+  if (!estUnIdentifiant(nombre)) {
+    erreurs.push('competence doit être un entier positif');
+    return undefined;
+  }
+  return nombre;
+}
+
+/** PUT /technicians/:id/competences : mêmes refus que le back (techniciens.validation.ts). */
+function lireCompetencesDuTechnicien(corps: unknown): number[] {
+  const ids = lireObjet(corps, ['competenceIds']).competenceIds;
+  if (!Array.isArray(ids)) throw refuser(['competenceIds doit être une liste d’identifiants']);
+  const erreurs: string[] = [];
+  if (ids.length > 20) erreurs.push('competenceIds contient au plus 20 compétences');
+  if (!ids.every(estUnIdentifiant)) {
+    erreurs.push('competenceIds ne doit contenir que des entiers positifs');
+  } else if (new Set(ids).size !== ids.length) {
+    erreurs.push('competenceIds contient deux fois la même compétence');
+  }
+  signalerErreurs(erreurs);
+  const inconnues = (ids as number[]).filter(
+    (id) => !COMPETENCES_DEMONSTRATION.some((competence) => competence.id === id),
+  );
+  if (inconnues.length > 0) {
+    throw refuser(inconnues.map((id) => `La compétence ${id} n’existe pas.`));
+  }
+  return ids as number[];
 }
 
 function lireNouvelleIndisponibilite(corps: unknown): NouvelleIndisponibilite {
@@ -293,6 +338,7 @@ function versFiche(technicien: TechnicienDeDemonstration): FicheTechnicien {
     couleurPlanning,
     archive: technicien.archive,
     archiveLe: technicien.archiveLe,
+    competences: technicien.competences,
   };
 }
 
@@ -319,10 +365,14 @@ function comparerParNom<T extends { id: number; nom: string; prenom: string }>(
 }
 
 function listerFiches(jeu: JeuDeDemonstration, filtres: FiltresTechniciens): FicheTechnicien[] {
-  const { archives, recherche, tri } = filtres;
+  const { archives, recherche, tri, competence } = filtres;
   return jeu.techniciens
     .filter((technicien) => archives || !technicien.archive)
     .filter((technicien) => recherche === undefined || correspondAuNom(technicien, recherche))
+    .filter(
+      (technicien) =>
+        competence === undefined || technicien.competences.some(({ id }) => id === competence),
+    )
     .sort(comparerParNom<TechnicienDeDemonstration>(tri))
     .map(versFiche);
 }
@@ -373,6 +423,7 @@ function creerTechnicien(contexte: Contexte, corps: unknown): TechnicienDeDemons
     couleurPlanning: nouveau.couleurPlanning ?? choisirCouleur(couleursEnService),
     archive: false,
     archiveLe: null,
+    competences: [],
     indisponibilites: [],
     tournees: [],
   };
@@ -558,6 +609,21 @@ function routesDesFiches(contexte: Contexte, urlApi: Options['urlApi']): HttpHan
         return HttpResponse.json(versFiche(technicien));
       }),
     ),
+    http.put(urlApi('/technicians/:id/competences'), ({ params, request }) =>
+      repondre(async () => {
+        const id = lireIdentifiant(params.id);
+        const ids = lireCompetencesDuTechnicien(await lireCorps(request));
+        const technicien = trouverTechnicien(jeu, id);
+        if (technicien.archive) {
+          throw refuser('Ce technicien est archivé : sa fiche ne peut plus être modifiée.');
+        }
+        technicien.competences = COMPETENCES_DEMONSTRATION.filter((competence) =>
+          ids.includes(competence.id),
+        );
+        return HttpResponse.json(versFiche(technicien));
+      }),
+    ),
+    http.get(urlApi('/competences'), () => HttpResponse.json(COMPETENCES_DEMONSTRATION)),
     http.post(urlApi('/technicians/:id/archive'), ({ params }) =>
       repondre(() => {
         const technicien = trouverTechnicien(jeu, lireIdentifiant(params.id));

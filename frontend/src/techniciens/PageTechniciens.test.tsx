@@ -77,12 +77,13 @@ describe('liste des techniciens (US11)', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Techniciens' })).toBeInTheDocument();
     expect(
-      screen.getByRole('table', { name: 'Techniciens : nom, e-mail et téléphone' }),
+      screen.getByRole('table', { name: 'Techniciens : nom, e-mail, téléphone et compétences' }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('columnheader').map((entete) => entete.textContent)).toEqual([
       'Nom',
       'E-mail',
       'Téléphone',
+      'Compétences',
     ]);
     expect(nomsAffiches()).toEqual(['Karim Benali', 'Loïc Grondin', 'Mickaël Hoarau']);
     expect(screen.getByRole('link', { name: 'Karim Benali' })).toHaveAttribute(
@@ -93,6 +94,7 @@ describe('liste des techniciens (US11)', () => {
     expect(karim.map((cellule) => cellule.textContent)).toEqual([
       'karim.benali@plumbly.re',
       '0692 12 34 56',
+      'Aucune',
     ]);
     expect(screen.queryByText('Sébastien Payet')).not.toBeInTheDocument();
     expect(within(navigationDesPages()).getByText('3 techniciens')).toBeInTheDocument();
