@@ -10,7 +10,7 @@ export interface CaseAAffecter {
   tournee: TourneeDuPlanning | null;
 }
 
-/** US22 : la tournée dont le gestionnaire change l'ordre de passage. */
+/** Tournée choisie en vue jour : pour changer son ordre (US22) ou y insérer une urgence (US25). */
 export interface TourneeAOrdonner {
   technicien: TechnicienDuPlanning;
   jour: DateIso;

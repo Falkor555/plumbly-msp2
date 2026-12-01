@@ -184,6 +184,59 @@ export function nouveauxRangs(
   return rangs;
 }
 
+/** Étape de la tournée placée après l'urgence insérée (US25), dans l'ordre de la tournée. */
+export interface EtapeSuivante {
+  id: number;
+  debut: Date;
+  dureeMinutes: number;
+}
+
+/** Étape que l'insertion d'une urgence fait commencer plus tard (US25). */
+export interface Decalage {
+  interventionId: number;
+  ancien: Creneau;
+  nouveau: Creneau;
+}
+
+/**
+ * US25 : décalage en cascade des étapes qui suivent l'urgence insérée. Dans l'ordre de la
+ * tournée, chaque étape commence au plus tôt à la fin de la précédente ; une étape qui commence
+ * déjà assez tard garde son heure, et les suivantes ne bougent alors que si elles chevauchent.
+ * Ne renvoie que les étapes qui bougent.
+ */
+export function decalerLesSuivantes(finDeLUrgence: Date, suivantes: EtapeSuivante[]): Decalage[] {
+  const decalages: Decalage[] = [];
+  let finPrecedente = finDeLUrgence;
+  for (const etape of suivantes) {
+    const ancien = creneauDe(etape.debut, etape.dureeMinutes);
+    if (ancien.debut >= finPrecedente) {
+      finPrecedente = ancien.fin;
+      continue;
+    }
+    const nouveau = creneauDe(finPrecedente, etape.dureeMinutes);
+    decalages.push({ interventionId: etape.id, ancien, nouveau });
+    finPrecedente = nouveau.fin;
+  }
+  return decalages;
+}
+
+/**
+ * US25 : une étape décalée peut finir après 19 h : le gestionnaire en est averti et décide
+ * (critère d'acceptation d'US25, exception assumée à RG11). Elle ne peut pas changer de jour :
+ * la tournée est celle d'une journée (RG08). Renvoie les étapes qui finissent après 19 h.
+ */
+export function etapesApresFermeture(decalages: Decalage[], dateTournee: string): number[] {
+  const changeDeJour = decalages.find(({ nouveau }) => jourMetier(nouveau.fin) !== dateTournee);
+  if (changeDeJour !== undefined) {
+    throw new BadRequestException(
+      `Le décalage ferait finir l’intervention n° ${changeDeJour.interventionId} après minuit : choisissez une autre heure ou une autre position.`,
+    );
+  }
+  return decalages
+    .filter(({ nouveau }) => minutesDepuisMinuitMetier(nouveau.fin) > FERMETURE_EN_MINUTES)
+    .map(({ interventionId }) => interventionId);
+}
+
 function decrire({ debut, fin }: Creneau): string {
   return `${heureMetier(debut)}–${heureMetier(fin)}`;
 }

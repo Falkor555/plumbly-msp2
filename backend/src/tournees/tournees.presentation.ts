@@ -5,7 +5,13 @@ import type {
   TechnicienDuPlanning,
   TourneeDetaillee,
 } from './tournees.repository.js';
-import type { PlanningApi, TechnicienResume, TourneeApi } from './tournees.types.js';
+import type { Decalage } from './regles-planification.js';
+import type {
+  InsertionUrgenteApi,
+  PlanningApi,
+  TechnicienResume,
+  TourneeApi,
+} from './tournees.types.js';
 
 /*
  * Mise en forme des réponses selon le contrat d'API : seuls les champs prévus sortent de l'API,
@@ -56,5 +62,30 @@ function versTechnicienResume(technicien: TechnicienAvecNom): TechnicienResume {
     prenom: technicien.utilisateur.prenom,
     telephone: technicien.telephone,
     couleurPlanning: technicien.couleurPlanning,
+  };
+}
+
+/** Ce que l'insertion d'une urgence a calculé, avant sa mise en forme (US25). */
+export interface InsertionCalculee {
+  tournee: TourneeDetaillee;
+  decalages: Decalage[];
+  apresFermeture: number[];
+}
+
+/** US25 : même réponse pour la simulation et pour l'insertion enregistrée. */
+export function versInsertionApi(
+  { tournee, decalages, apresFermeture }: InsertionCalculee,
+  simulation: boolean,
+  maintenant: Date,
+): InsertionUrgenteApi {
+  return {
+    simulation,
+    tournee: versTourneeApi(tournee, maintenant),
+    decalees: decalages.map(({ interventionId, ancien, nouveau }) => ({
+      interventionId,
+      ancienDebut: ancien.debut,
+      nouveauDebut: nouveau.debut,
+    })),
+    apresFermeture,
   };
 }

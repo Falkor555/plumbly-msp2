@@ -2,8 +2,10 @@ import { BadRequestException } from '@nestjs/common';
 import {
   lireAffectation,
   lireFiltresPlanning,
+  lireInsertionUrgente,
   lireNouvelleTournee,
   lireNouvelOrdre,
+  lireSimulation,
 } from './tournees.validation.js';
 
 const SEMAINE = { du: '2026-12-07', au: '2026-12-12' };
@@ -142,6 +144,40 @@ describe('validation des données des tournées', () => {
       ['un paramètre inconnu', { semaine: '50' }],
     ])('refuse %s', (_cas, requete) => {
       expect(() => lireFiltresPlanning(requete, SEMAINE)).toThrow(BadRequestException);
+    });
+  });
+
+  describe('insertion d’une urgence (US25)', () => {
+    it('US25 : lit l’intervention, le rang et le début', () => {
+      expect(
+        lireInsertionUrgente({
+          interventionId: 30,
+          ordreTournee: 2,
+          debutPrevu: '2026-12-08T10:00:00+04:00',
+        }),
+      ).toEqual({
+        interventionId: 30,
+        ordreTournee: 2,
+        debutPrevu: new Date('2026-12-08T06:00:00Z'),
+      });
+    });
+
+    it('US25 : exige les trois champs et refuse un champ inconnu', () => {
+      expect(messagesDe(() => lireInsertionUrgente({}))).toHaveLength(3);
+      expect(messagesDe(() => lireInsertionUrgente({ simulation: true }))).toEqual([
+        'Le champ simulation n’est pas autorisé',
+      ]);
+    });
+
+    it('US25 : simulation vaut faux par défaut, vrai pour « true », et refuse le reste', () => {
+      expect(lireSimulation({})).toBe(false);
+      expect(lireSimulation({ simulation: 'true' })).toBe(true);
+      expect(messagesDe(() => lireSimulation({ simulation: 'oui' }))).toEqual([
+        'simulation doit valoir true ou false',
+      ]);
+      expect(messagesDe(() => lireSimulation({ page: '1' }))).toEqual([
+        'Le champ page n’est pas autorisé',
+      ]);
     });
   });
 });

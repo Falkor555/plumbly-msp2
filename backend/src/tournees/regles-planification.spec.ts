@@ -1,6 +1,8 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import {
   creneauDe,
+  decalerLesSuivantes,
+  etapesApresFermeture,
   nouveauxRangs,
   rangDInsertion,
   semaineDe,
@@ -224,5 +226,81 @@ describe('règles de planification', () => {
     it('refuse de déplacer une intervention en cours (RG15)', () => {
       expect(() => nouveauxRangs(tournee, [11, 10, 12])).toThrow(/n° 10 \(EN_COURS\)/);
     });
+  });
+});
+
+describe('US25 : décalage des étapes après une urgence insérée', () => {
+  const etape = (id: number, heure: string, dureeMinutes: number) => ({
+    id,
+    debut: mardi(heure),
+    dureeMinutes,
+  });
+
+  it('US25 : décale en cascade les étapes qui chevauchent, dans l’ordre de la tournée', () => {
+    const decalages = decalerLesSuivantes(mardi('10:30'), [
+      etape(2, '10:00', 60),
+      etape(3, '11:00', 30),
+      etape(4, '14:00', 60),
+    ]);
+
+    expect(decalages).toEqual([
+      {
+        interventionId: 2,
+        ancien: { debut: mardi('10:00'), fin: mardi('11:00') },
+        nouveau: { debut: mardi('10:30'), fin: mardi('11:30') },
+      },
+      {
+        interventionId: 3,
+        ancien: { debut: mardi('11:00'), fin: mardi('11:30') },
+        nouveau: { debut: mardi('11:30'), fin: mardi('12:00') },
+      },
+    ]);
+  });
+
+  it('US25 : ne décale rien quand la première étape suivante commence après l’urgence', () => {
+    expect(decalerLesSuivantes(mardi('10:00'), [etape(2, '10:00', 60)])).toEqual([]);
+  });
+
+  it('US25 : une étape qui ne bouge pas arrête la cascade, la suivante repart de sa fin', () => {
+    // 2 est repoussée à 10:00–10:30 ; 3 commence déjà après, à 11:00, et finit à 12:00 ;
+    // 4 (11:30) chevauche alors 3 et repart de 12:00.
+    const decalages = decalerLesSuivantes(mardi('10:00'), [
+      etape(2, '09:30', 30),
+      etape(3, '11:00', 60),
+      etape(4, '11:30', 60),
+    ]);
+
+    expect(decalages.map(({ interventionId, nouveau }) => [interventionId, nouveau.debut])).toEqual(
+      [
+        [2, mardi('10:00')],
+        [4, mardi('12:00')],
+      ],
+    );
+  });
+
+  it('US25 : signale, sans les refuser, les étapes décalées qui finissent après 19 h', () => {
+    // 2 passe à 18:30–19:30, puis 3 à 19:30–20:00.
+    const decalages = decalerLesSuivantes(mardi('18:30'), [
+      etape(2, '17:30', 60),
+      etape(3, '18:30', 30),
+    ]);
+
+    expect(etapesApresFermeture(decalages, '2026-12-08')).toEqual([2, 3]);
+  });
+
+  it('US25 : n’avertit pas pour une étape qui finit à 19 h pile', () => {
+    const decalages = decalerLesSuivantes(mardi('18:00'), [etape(2, '17:30', 60)]);
+
+    expect(etapesApresFermeture(decalages, '2026-12-08')).toEqual([]);
+  });
+
+  it('RG08 : refuse en 400 un décalage qui ferait finir une étape le lendemain', () => {
+    const decalages = decalerLesSuivantes(mardi('23:00'), [etape(7, '22:00', 120)]);
+
+    expect(() => etapesApresFermeture(decalages, '2026-12-08')).toThrow(
+      new BadRequestException(
+        'Le décalage ferait finir l’intervention n° 7 après minuit : choisissez une autre heure ou une autre position.',
+      ),
+    );
   });
 });

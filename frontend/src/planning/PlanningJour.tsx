@@ -66,6 +66,7 @@ interface Props {
   techniciens: TechnicienDuPlanning[];
   onAffecter: (caseAAffecter: CaseAAffecter) => void;
   onOrdonner: (tourneeAOrdonner: TourneeAOrdonner) => void;
+  onInsererUrgence: (tournee: TourneeAOrdonner) => void;
   onOuvrirIntervention: (intervention: Intervention) => void;
 }
 
@@ -75,6 +76,7 @@ export function PlanningJour({
   techniciens,
   onAffecter,
   onOrdonner,
+  onInsererUrgence,
   onOuvrirIntervention,
 }: Props) {
   return (
@@ -111,6 +113,7 @@ export function PlanningJour({
               technicien={technicien}
               onAffecter={onAffecter}
               onOrdonner={onOrdonner}
+              onInsererUrgence={onInsererUrgence}
               onOuvrirIntervention={onOuvrirIntervention}
             />
           ))}
@@ -126,6 +129,7 @@ interface PropsLigne {
   technicien: TechnicienDuPlanning;
   onAffecter: (caseAAffecter: CaseAAffecter) => void;
   onOrdonner: (tourneeAOrdonner: TourneeAOrdonner) => void;
+  onInsererUrgence: (tournee: TourneeAOrdonner) => void;
   onOuvrirIntervention: (intervention: Intervention) => void;
 }
 
@@ -134,6 +138,7 @@ function LigneJournee({
   technicien,
   onAffecter,
   onOrdonner,
+  onInsererUrgence,
   onOuvrirIntervention,
 }: PropsLigne) {
   const couleur = couleurTechnicien(technicien.couleurPlanning);
@@ -178,6 +183,16 @@ function LigneJournee({
             className="w-full rounded border border-bordure bg-white px-2 py-1 text-xs font-medium text-anthracite hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
           >
             Ordre
+          </button>
+        )}
+        {tournee && (
+          <button
+            type="button"
+            onClick={() => onInsererUrgence({ technicien, jour, tournee })}
+            aria-label={`Urgence : insérer dans la tournée de ${nomComplet(technicien)} le ${libelleJourLong(jour)}`}
+            className="w-full rounded border border-chantier/40 bg-white px-2 py-1 text-xs font-medium text-chantier hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+          >
+            Urgence
           </button>
         )}
       </div>

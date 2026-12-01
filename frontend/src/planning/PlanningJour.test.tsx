@@ -45,6 +45,7 @@ function technicien({
 function afficher(marie = technicien()) {
   const onAffecter = vi.fn();
   const onOrdonner = vi.fn();
+  const onInsererUrgence = vi.fn();
   const onOuvrirIntervention = vi.fn();
   render(
     <PlanningJour
@@ -52,6 +53,7 @@ function afficher(marie = technicien()) {
       techniciens={[marie]}
       onAffecter={onAffecter}
       onOrdonner={onOrdonner}
+      onInsererUrgence={onInsererUrgence}
       onOuvrirIntervention={onOuvrirIntervention}
     />,
   );

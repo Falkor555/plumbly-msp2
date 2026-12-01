@@ -1147,15 +1147,44 @@ Réponse `200` : l'objet Tournée à jour.
 
 Effets : nouveaux rangs enregistrés dans une seule transaction (RG14).
 
-#### `POST /tours/:id/urgent-insertions` — insérer une urgence (US25, à développer)
+#### `POST /tours/:id/urgent-insertions` — insérer une urgence (US25)
 
 | Champ envoyé | Type | Validation |
 | --- | --- | --- |
 | `interventionId` | entier | Obligatoire ; intervention « à planifier » |
-| `ordreTournee` | entier | Obligatoire ; rang d'insertion |
+| `ordreTournee` | entier | Obligatoire ; rang d'insertion, entre 1 et n + 1 |
 | `debutPrevu` | date-heure | Obligatoire, ISO 8601 avec fuseau |
 
-Avec `?simulation=true` : réponse `200` avec la tournée telle qu'elle serait après insertion, les interventions décalées étant signalées ; rien n'est enregistré. Sans ce paramètre : le décalage validé par le gestionnaire est appliqué, avec les mêmes contrôles et effets que l'affectation.
+| Paramètre | Validation |
+| --- | --- |
+| `simulation` | `true` ou `false` (par défaut) |
+
+Décalage : dans l'ordre de la tournée, chaque étape placée après l'urgence commence au plus tôt à la fin de la précédente ; une étape qui commence déjà assez tard garde son heure. Seuls les débuts changent (la fin prévue suit, calculée par la base).
+
+Avec `?simulation=true` : le calcul et les écritures sont faits dans la transaction, puis annulés ; rien n'est enregistré ni journalisé. La réponse est donc exactement ce que la validation enregistrera, tant que la tournée ne change pas entre-temps. Sans ce paramètre : l'insertion et le décalage sont enregistrés dans une seule transaction, avec les mêmes verrous que l'affectation.
+
+Réponse `200`, dans les deux cas :
+
+```json
+{
+  "simulation": true,
+  "tournee": { "id": 5, "dateTournee": "2026-11-25", "technicien": { "id": 2, "nom": "Benali", "prenom": "Karim" }, "interventions": [] },
+  "decalees": [
+    { "interventionId": 43, "ancienDebut": "2026-11-25T06:00:00.000Z", "nouveauDebut": "2026-11-25T07:00:00.000Z" }
+  ],
+  "apresFermeture": [43]
+}
+```
+
+`apresFermeture` liste les étapes décalées qui finiraient après 19 h : c'est un avertissement, pas un refus (US25 ; exception assumée à RG11, que le gestionnaire valide en connaissance de cause).
+
+| Erreur | Cas |
+| --- | --- |
+| `400` | Champ manquant ou invalide ; `simulation` autre que `true` ou `false` ; tournée passée ; intervention inexistante ou qui n'est pas « à planifier » ; rang hors de 1 à n + 1 ; insertion avant une étape en cours, terminée ou annulée (RG15, RG16) ; urgence hors de 7 h – 19 h (RG11) ; décalage qui ferait finir une étape après minuit (RG08) |
+| `404` | Tournée inexistante |
+| `409` | L'urgence chevauche une étape d'avant, qui ne bouge pas (RG09) ; l'urgence ou une étape décalée tombe sur une indisponibilité du technicien (RG10) |
+
+Effets (sans simulation) : l'intervention passe à « planifiée » ; journal `STATUT_MODIFIE` pour elle seule, après la transaction (un décalage d'heure n'est pas un changement de statut).
 
 ### 6.8 Tableau de bord
 

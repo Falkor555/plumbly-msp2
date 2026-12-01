@@ -1,5 +1,31 @@
 import { api } from './clientHttp';
-import type { Affectation, FiltresPlanning, NouvelleTournee, Planning, Tournee } from './types';
+import type {
+  Affectation,
+  DateHeureIso,
+  FiltresPlanning,
+  NouvelleTournee,
+  Planning,
+  Tournee,
+} from './types';
+
+/** POST /tours/:id/urgent-insertions (US25) : le rang est obligatoire. */
+export type InsertionUrgente = Required<Affectation>;
+
+/** Étape que l'insertion fait commencer plus tard. */
+export interface Decalage {
+  interventionId: number;
+  ancienDebut: DateHeureIso;
+  nouveauDebut: DateHeureIso;
+}
+
+/** Réponse simulée ou enregistrée : la tournée après insertion et les étapes décalées. */
+export interface ResultatInsertionUrgente {
+  simulation: boolean;
+  tournee: Tournee;
+  decalees: Decalage[];
+  /** Étapes décalées qui finiraient après 19 h : un avertissement, pas un refus. */
+  apresFermeture: number[];
+}
 
 export const tourneesApi = {
   /** US23 : planning d'une période (du = au pour un jour). */
@@ -31,4 +57,17 @@ export const tourneesApi = {
    */
   reordonner: (tourneeId: number, interventionIds: number[]): Promise<Tournee> =>
     api.put<Tournee>(`/tours/${tourneeId}/order`, { interventionIds }),
+
+  /**
+   * US25 : insère une urgence et décale les étapes suivantes. Avec `simulation`, l'API calcule
+   * le décalage sans rien enregistrer : le gestionnaire le voit avant de valider.
+   */
+  insererUrgence: (
+    tourneeId: number,
+    insertion: InsertionUrgente,
+    simulation: boolean,
+  ): Promise<ResultatInsertionUrgente> =>
+    api.post<ResultatInsertionUrgente>(`/tours/${tourneeId}/urgent-insertions`, insertion, {
+      parametres: simulation ? { simulation: true } : undefined,
+    }),
 };

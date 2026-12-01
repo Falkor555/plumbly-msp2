@@ -389,4 +389,32 @@ describe("détail d'une intervention du planning", () => {
       expect(etapes[1]).toHaveTextContent('Étape 2 : 09:00');
     });
   });
+
+  it('US25 : insère une urgence depuis la vue jour, avec le décalage, et relit le planning', async () => {
+    const jeu = creerJeuDeDemonstration(LUNDI);
+    serveurApi.use(...creerHandlersPlanning(jeu, { urlApi, aujourdhui: () => MARDI }));
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={MARDI} />);
+    await screen.findByRole('rowheader', { name: /Marie Técher/ });
+    await utilisateur.click(screen.getByRole('button', { name: 'jour' }));
+
+    await utilisateur.click(
+      await screen.findByRole('button', { name: /^Urgence : insérer dans la tournée de Marie/ }),
+    );
+    const fenetre = screen.getByRole('dialog', { name: 'Insérer une urgence' });
+    const liste = within(fenetre).getByLabelText('Intervention à insérer');
+    await waitFor(() => expect(liste).toBeEnabled());
+    await utilisateur.selectOptions(liste, '4');
+    await utilisateur.click(within(fenetre).getByRole('button', { name: 'Calculer le décalage' }));
+    await within(fenetre).findByRole('region', { name: 'Décalage proposé' });
+    await utilisateur.click(within(fenetre).getByRole('button', { name: 'Valider l’insertion' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => {
+      const tournee = screen.getByRole('list', { name: 'Tournée de Marie Técher' });
+      const etapes = within(tournee).getAllByRole('listitem');
+      expect(etapes[0]).toHaveTextContent('Étape 1 : 09:00');
+      expect(etapes[1]).toHaveTextContent('Étape 2 : 10:00');
+    });
+  });
 });
