@@ -8,6 +8,7 @@ import {
   BOUTON_PRINCIPAL,
   BOUTON_SECONDAIRE,
   CELLULE_TABLEAU,
+  CHAMP_DE_FILTRE,
   CLASSES_ARCHIVE,
   ENTETE_TABLEAU,
 } from '../commun/classes';
@@ -16,6 +17,13 @@ import { messageErreur } from '../commun/messageErreur';
 import { useChargement } from '../commun/useChargement';
 import { ZoneAnnonce } from '../commun/ZoneAnnonce';
 import { useSession } from '../session/session';
+import {
+  AUCUN_FILTRE,
+  type EtatDuCompte,
+  type FiltresComptes,
+  filtrerComptes,
+  filtresActifs,
+} from './filtresComptes';
 import { FormulaireCompte } from './FormulaireCompte';
 import { comparerComptes, LIBELLES_ROLE } from './validationCompte';
 
@@ -56,6 +64,8 @@ function GestionDesComptes({ idConnecte }: { idConnecte: number }) {
   const [compteCree, setCompteCree] = useState<CompteCree | null>(null);
   const [erreurAction, setErreurAction] = useState<string | null>(null);
   const [activationEnCours, setActivationEnCours] = useState<number | null>(null);
+  const [filtres, setFiltres] = useState<FiltresComptes>(AUCUN_FILTRE);
+  const affiches = comptes ? filtrerComptes(comptes, filtres) : [];
   const premierChamp = useRef<HTMLDivElement>(null);
   const titreListe = useId();
 
@@ -175,8 +185,28 @@ function GestionDesComptes({ idConnecte }: { idConnecte: number }) {
             </div>
           )}
           {comptes && (
+            <BarreDeFiltres
+              filtres={filtres}
+              onChange={setFiltres}
+              affiches={affiches.length}
+              total={comptes.length}
+            />
+          )}
+          {comptes && comptes.length > 0 && affiches.length === 0 && (
+            <p className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm text-gris-texte">
+              Aucun compte ne correspond aux filtres.
+              <button
+                type="button"
+                onClick={() => setFiltres(AUCUN_FILTRE)}
+                className={BOUTON_SECONDAIRE}
+              >
+                Effacer les filtres
+              </button>
+            </p>
+          )}
+          {comptes && (comptes.length === 0 || affiches.length > 0) && (
             <TableauComptes
-              comptes={comptes}
+              comptes={affiches}
               idConnecte={idConnecte}
               activationEnCours={activationEnCours}
               onModifier={(compte) => ouvrir({ mode: 'modification', compte })}
@@ -274,6 +304,82 @@ function MotDePasseProvisoire({
           J’ai transmis le mot de passe
         </button>
       </div>
+    </div>
+  );
+}
+
+const LIBELLES_ETAT: Record<EtatDuCompte, string> = {
+  tous: 'Tous',
+  actifs: 'Actifs',
+  desactives: 'Désactivés',
+};
+
+interface PropsFiltres {
+  filtres: FiltresComptes;
+  onChange: (filtres: FiltresComptes) => void;
+  affiches: number;
+  total: number;
+}
+
+/** Recherche, rôle et état : la liste se filtre à chaque saisie, sans bouton à valider. */
+function BarreDeFiltres({ filtres, onChange, affiches, total }: PropsFiltres) {
+  const id = useId();
+  const modifier = (changement: Partial<FiltresComptes>) => onChange({ ...filtres, ...changement });
+  return (
+    <div
+      role="search"
+      aria-label="Filtrer les comptes"
+      className="flex flex-wrap items-end gap-3 border-b border-bordure px-4 py-3"
+    >
+      <label htmlFor={`${id}-recherche`} className="text-xs font-medium">
+        Rechercher
+        <input
+          id={`${id}-recherche`}
+          type="search"
+          value={filtres.recherche}
+          onChange={(evenement) => modifier({ recherche: evenement.target.value })}
+          placeholder="Nom, prénom ou e-mail"
+          className={`${CHAMP_DE_FILTRE} w-60`}
+        />
+      </label>
+      <label htmlFor={`${id}-role`} className="text-xs font-medium">
+        Rôle
+        <select
+          id={`${id}-role`}
+          value={filtres.role}
+          onChange={(evenement) =>
+            modifier({ role: evenement.target.value as FiltresComptes['role'] })
+          }
+          className={CHAMP_DE_FILTRE}
+        >
+          <option value="">Tous les rôles</option>
+          {Object.entries(LIBELLES_ROLE).map(([role, libelle]) => (
+            <option key={role} value={role}>
+              {libelle}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label htmlFor={`${id}-etat`} className="text-xs font-medium">
+        État
+        <select
+          id={`${id}-etat`}
+          value={filtres.etat}
+          onChange={(evenement) => modifier({ etat: evenement.target.value as EtatDuCompte })}
+          className={CHAMP_DE_FILTRE}
+        >
+          {Object.entries(LIBELLES_ETAT).map(([etat, libelle]) => (
+            <option key={etat} value={etat}>
+              {libelle}
+            </option>
+          ))}
+        </select>
+      </label>
+      {filtresActifs(filtres) && (
+        <p role="status" className="pb-2 text-sm text-gris-texte">
+          {affiches} sur {total} {total > 1 ? 'comptes' : 'compte'}
+        </p>
+      )}
     </div>
   );
 }

@@ -422,3 +422,82 @@ describe('gestion des comptes (US03)', () => {
     expect(within(alerte).getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
   });
 });
+
+describe('filtres de la page Comptes (US03)', () => {
+  // Chaque en-tête de ligne commence par les deux initiales décoratives (aria-hidden).
+  const nomsAffiches = () =>
+    screen
+      .getAllByRole('rowheader')
+      .map((entete) => entete.textContent?.slice(2).replace('Votre compte', ''));
+  const filtres = () => screen.getByRole('search', { name: 'Filtrer les comptes' });
+
+  it('US03 : la recherche trouve un compte sans tenir compte des accents ni des majuscules', async () => {
+    servirLesComptes();
+    await ouvrirComptes();
+    await attendreLaListe();
+
+    await userEvent.type(within(filtres()).getByLabelText('Rechercher'), 'TECHER');
+
+    expect(nomsAffiches()).toEqual(['Marc Técher']);
+    expect(within(filtres()).getByRole('status')).toHaveTextContent('1 sur 4 comptes');
+  });
+
+  it('US03 : la recherche porte aussi sur l’e-mail et sur le prénom suivi du nom', async () => {
+    servirLesComptes();
+    await ouvrirComptes();
+    await attendreLaListe();
+    const recherche = within(filtres()).getByLabelText('Rechercher');
+
+    await userEvent.type(recherche, 'gestion@');
+    expect(nomsAffiches()).toEqual(['Sophie Martin']);
+
+    await userEvent.clear(recherche);
+    await userEvent.type(recherche, 'julien leb');
+    expect(nomsAffiches()).toEqual(['Julien Lebon']);
+  });
+
+  it('US03 : combine le rôle et l’état', async () => {
+    servirLesComptes();
+    await ouvrirComptes();
+    await attendreLaListe();
+
+    await userEvent.selectOptions(within(filtres()).getByLabelText('Rôle'), 'Technicien');
+    expect(nomsAffiches()).toEqual(['Julien Lebon', 'Marc Técher']);
+
+    await userEvent.selectOptions(within(filtres()).getByLabelText('État'), 'Désactivés');
+    expect(nomsAffiches()).toEqual(['Julien Lebon']);
+  });
+
+  it('US03 : sans résultat, le dit et propose d’effacer les filtres', async () => {
+    servirLesComptes();
+    await ouvrirComptes();
+    await attendreLaListe();
+
+    await userEvent.type(within(filtres()).getByLabelText('Rechercher'), 'personne');
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByText('Aucun compte ne correspond aux filtres.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
+    expect(nomsAffiches()).toHaveLength(4);
+    expect(within(filtres()).getByLabelText('Rechercher')).toHaveValue('');
+  });
+
+  it('US03 : un compte réactivé sort de la liste filtrée sur « Désactivés », sans relire l’API', async () => {
+    const lectures = servirLesComptes();
+    enregistrerLesRequetes('post', '/users/4/activate', () =>
+      HttpResponse.json(
+        fabriquerCompte({ id: 4, nom: 'Lebon', prenom: 'Julien', email: 'julien.b@plumbly.test' }),
+      ),
+    );
+    await ouvrirComptes();
+    await attendreLaListe();
+    await userEvent.selectOptions(within(filtres()).getByLabelText('État'), 'Désactivés');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Activer le compte de Julien Lebon' }),
+    );
+
+    expect(await screen.findByText('Aucun compte ne correspond aux filtres.')).toBeInTheDocument();
+    expect(lectures).toHaveLength(1);
+  });
+});

@@ -79,6 +79,7 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 - **Étant donné** un e-mail déjà utilisé, **quand** je crée le compte, **alors** un message indique que l'e-mail existe déjà (RG23).
 - **Étant donné** un compte actif, **quand** je le désactive, **alors** l'utilisateur ne peut plus se connecter mais ses données restent dans l'historique.
 - **Étant donné** que je suis gestionnaire ou technicien, **quand** j'essaie d'accéder à la gestion des comptes, **alors** l'accès est refusé.
+- **Étant donné** la liste des comptes, **quand** je tape un nom ou un e-mail, ou choisis un rôle ou un état (actifs, désactivés), **alors** seuls les comptes correspondants restent affichés, avec leur nombre.
 
 ### US04 — Réinitialiser son mot de passe · Should
 
