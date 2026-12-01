@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -137,10 +137,13 @@ describe('mon compte (US05)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le mot de passe' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
     expect(
-      screen.getByText('Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.'),
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
     ).toBeInTheDocument();
+    const message = screen.getByText(
+      'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.',
+    );
+    await waitFor(() => expect(message).toHaveFocus());
     expect(JSON.parse(envois[0].corps)).toEqual({
       ancienMotDePasse: 'Ancien#MotDePasse1',
       nouveauMotDePasse: NOUVEAU,

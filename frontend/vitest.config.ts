@@ -10,6 +10,9 @@ process.env.TZ = 'UTC';
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    // Logo.test.tsx compare le logo aux fichiers de référence de docs/design (#78), hors de
+    // frontend/ : Vite refuse par défaut de lire au-dessus de la racine du projet.
+    server: { fs: { allow: ['..'] } },
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],

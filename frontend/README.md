@@ -41,7 +41,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 
 ### Comptes de démonstration
 
-La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.ts`, comptes dans `src/simulation/comptesDemonstration.ts`) : sur http://localhost:5173/connexion, saisir l'un des e-mails ci-dessous et **n'importe quel mot de passe non vide**. Aucun mot de passe n'est défini, il n'y a donc aucun secret dans le dépôt ; un e-mail inconnu ou un mot de passe vide est refusé comme le ferait l'API.
+La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.ts`, comptes dans `src/simulation/comptesDemonstration.ts`) : sur http://localhost:5173 (vitrine, puis « Se connecter ») ou directement http://localhost:5173/connexion, saisir l'un des e-mails ci-dessous et **n'importe quel mot de passe non vide**. Aucun mot de passe n'est défini, il n'y a donc aucun secret dans le dépôt ; un e-mail inconnu ou un mot de passe vide est refusé comme le ferait l'API.
 
 | E-mail | Rôle | Écrans accessibles |
 | --- | --- | --- |
@@ -89,6 +89,15 @@ Hoarau;Alix;06921;;3 rue du Port;97420;Le Port
 - Hors connexion, guide, comptes (`/users`), types d'intervention et délai de traitement, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
 
 Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm run format`).
+
+## Vitrine et logo
+
+La racine du site (`/`) affiche la page de présentation à un visiteur sans session (US35, #78), et l'accueil du rôle à un utilisateur connecté (`src/vitrine/AccueilPublic.tsx`). Une adresse inconnue mène toujours à `/connexion`.
+
+- **Vitrine** : `src/vitrine/`, refaite d'après `docs/design/references-stitch/desktop/page-vitrine.html` avec les jetons de la charte. Ni appel à l'API ni formulaire. Les aperçus du planning et de la tournée sont décoratifs (`aria-hidden`), résumés par un `figcaption` en `sr-only` ; leurs données (`donneesDemo.ts`) sont vérifiées par `PageVitrine.test.tsx`.
+- **Logo** : `src/commun/Logo.tsx` reprend à l'identique `docs/design/assets/` ; `Logo.test.tsx` compare les deux (d'où `server.fs.allow` dans `vitest.config.ts`). Le favicon est le symbole. Ne pas redessiner le logo.
+- **Pictogrammes** : SVG en ligne (`src/vitrine/Icone.tsx`), pas de police d'icônes.
+- **Connexion** : écran partagé ; le panneau de marque (`src/connexion/PanneauDeMarque.tsx`) n'apparaît qu'à partir de 1024 px. Ses lignes de tournée se tracent une seule fois en 2,5 s (`.trace-tournee` dans `index.css`), sans mouvement sous `prefers-reduced-motion` : moins de 5 s, elles n'appellent pas de bouton pause (WCAG 2.2.2). Le lien « Mot de passe oublié ? » mène à `/mot-de-passe-oublie` (US04).
 
 ## Guide de première connexion
 

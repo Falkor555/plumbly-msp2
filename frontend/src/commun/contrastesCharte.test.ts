@@ -72,6 +72,12 @@ const COUPLES: [texte: string, fond: string, ou: string][] = [
   ['white', 'sarcelle-profonde', 'Suivant et Terminer du guide au survol (US34)'],
   ['sarcelle-profonde', 'white', 'Précédent et Passer le guide (US34)'],
   ['sarcelle-profonde', 'gray-100', 'Précédent et Passer le guide au survol (US34)'],
+  ['sarcelle', 'white', 'surtitres des sections de la vitrine (US35)'],
+  ['sarcelle', 'fond', 'surtitres des sections de la vitrine sur fond gris (US35)'],
+  ['chantier', 'white', 'compteur des demandes à planifier de la vitrine (US35)'],
+  ['white', 'sarcelle-profonde', 'bandeau final de la vitrine (US35)'],
+  ['sarcelle-profonde', 'white', 'bouton « Accéder à mon espace » de la vitrine (US35)'],
+  ['gris-texte', 'fond', 'texte d’accompagnement de la connexion et de la vitrine (US35)'],
 ];
 
 describe('contrastes des couples de couleurs de la charte', () => {

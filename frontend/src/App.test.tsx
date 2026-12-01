@@ -82,13 +82,15 @@ describe('connexion et navigation (US01, US02, US24)', () => {
   it('envoie vers la page de connexion sans session', async () => {
     serveurApi.use(sansSession);
     ouvrir('/planning');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/connexion');
   });
 
   it('connecte un gestionnaire et l’emmène au planning', async () => {
     serveurApi.use(sansSession, connexionReussie(SOPHIE), planningVide);
-    ouvrir('/');
+    ouvrir('/connexion');
     await seConnecter(SOPHIE.email);
     expect(await screen.findByRole('heading', { level: 1, name: 'Planning' })).toBeInTheDocument();
     expect(screen.getByText('Sophie Martin')).toBeInTheDocument();
@@ -96,7 +98,7 @@ describe('connexion et navigation (US01, US02, US24)', () => {
 
   it('connecte un technicien et l’emmène à sa tournée, sans lien vers le planning', async () => {
     serveurApi.use(sansSession, connexionReussie(KARIM), pasDeTournee);
-    ouvrir('/');
+    ouvrir('/connexion');
     await seConnecter(KARIM.email);
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Ma tournée du jour' }),
@@ -109,6 +111,32 @@ describe('connexion et navigation (US01, US02, US24)', () => {
     ouvrir('/connexion');
     await seConnecter(SOPHIE.email, 'Mauvais#MotDePasse1');
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou mot de passe incorrect.');
+    expect(window.location.pathname).toBe('/connexion');
+  });
+
+  it('US01 : « Afficher » montre le mot de passe saisi, « Masquer » le cache de nouveau', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/connexion');
+    const champ = await screen.findByLabelText('Mot de passe');
+    await userEvent.type(champ, 'Plombier#2026!');
+    expect(champ).toHaveAttribute('type', 'password');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }));
+    expect(champ).toHaveAttribute('type', 'text');
+    expect(champ).toHaveValue('Plombier#2026!');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Masquer le mot de passe' }));
+    expect(champ).toHaveAttribute('type', 'password');
+  });
+
+  it('US01 : la bascule du mot de passe n’envoie pas le formulaire', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/connexion');
+    await userEvent.type(await screen.findByLabelText('Adresse e-mail'), SOPHIE.email);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(window.location.pathname).toBe('/connexion');
   });
 
@@ -158,7 +186,71 @@ describe('connexion et navigation (US01, US02, US24)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('vitrine à la racine du site (US35, #78)', () => {
+  it('US35 : affiche la vitrine à un visiteur sans session, sans le renvoyer vers la connexion', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Organisez vos tournées/ }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
+  it('US35 : « Se connecter » mène de la vitrine à la page de connexion', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/');
+    const enTete = await screen.findByRole('banner');
+
+    await userEvent.click(within(enTete).getByRole('link', { name: 'Se connecter' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/connexion');
+  });
+
+  it('US35 : le logo de la page de connexion ramène à la vitrine', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/connexion');
+
+    await userEvent.click(await screen.findByRole('link', { name: "Plumbly, retour à l'accueil" }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Organisez vos tournées/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('US35 : envoie un gestionnaire déjà connecté vers son planning, sans montrer la vitrine', async () => {
+    serveurApi.use(...sessionDe(SOPHIE), planningVide);
+    ouvrir('/');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Planning' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /Organisez vos tournées/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US35 : envoie un technicien déjà connecté vers sa tournée', async () => {
+    serveurApi.use(...sessionDe(KARIM), pasDeTournee);
+    ouvrir('/');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ma tournée du jour' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/ma-tournee');
+  });
+
+  it('US35 : une adresse inconnue sans session mène toujours à la connexion, pas à la vitrine', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/adresse-inconnue');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/connexion');
   });
 });
 
@@ -480,7 +572,9 @@ describe('mot de passe provisoire (US03)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le mot de passe' }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Bon retour sur Plumbly' }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText('Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.'),
     ).toBeInTheDocument();

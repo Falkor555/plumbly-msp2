@@ -10,6 +10,7 @@ import { PageReinitialisation } from './mot-de-passe/PageReinitialisation';
 import { FournisseurSession } from './session/FournisseurSession';
 import { RedirectionAccueil } from './session/RedirectionAccueil';
 import { RouteProtegee } from './session/RouteProtegee';
+import { AccueilPublic } from './vitrine/AccueilPublic';
 
 // Écrans chargés à la demande : la page de connexion ne télécharge pas le code du planning,
 // et un technicien ne télécharge pas les écrans du bureau (et inversement).
@@ -74,6 +75,7 @@ export default function App() {
         <FournisseurGuide>
           <Suspense fallback={<EcranChargement />}>
             <Routes>
+              <Route path="/" element={<AccueilPublic />} />
               <Route path="/connexion" element={<PageConnexion />} />
               <Route path="/mot-de-passe" element={<PageMotDePasse />} />
               <Route path="/mot-de-passe-oublie" element={<PageMotDePasseOublie />} />
