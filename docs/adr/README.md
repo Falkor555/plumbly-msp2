@@ -21,6 +21,7 @@ Ce dossier contient les ADR (*Architecture Decision Records*) de Plumbly. Un ADR
 | [0013](0013-signature-client-a-la-cloture.md) | Signature du client à la clôture d'une intervention | Proposée | 2026-11-25 |
 | [0014](0014-import-export-csv.md) | Import et export CSV, sans dépendance, fichier envoyé en JSON | Proposée | 2026-11-25 |
 | [0015](0015-guide-interactif-premiere-connexion.md) | Guide interactif à la première connexion, avec Driver.js | Acceptée | 2026-11-26 |
+| [0016](0016-envoi-d-e-mails-avec-mailpit-et-nodemailer.md) | Envoi d'e-mails avec nodemailer, et Mailpit en développement | Proposée | 2026-12-01 |
 
 ## Rédiger un nouvel ADR
 
