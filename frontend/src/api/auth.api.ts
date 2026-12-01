@@ -64,4 +64,18 @@ export const authApi = {
     await api.patch('/users/me/password', { ancienMotDePasse, nouveauMotDePasse });
     effacerJetonAcces();
   },
+
+  /** US04. Publique ; l'API répond de la même façon que l'e-mail ait un compte ou non. */
+  async demanderReinitialisation(email: string): Promise<void> {
+    await api.post('/auth/forgot-password', { email }, { publique: true });
+  },
+
+  /**
+   * US04. Publique : le jeton du lien reçu par e-mail suffit. L'API coupe ensuite toutes les
+   * sessions du compte ; celle de cet onglet, s'il y en a une, est oubliée aussi.
+   */
+  async reinitialiserMotDePasse(jeton: string, nouveauMotDePasse: string): Promise<void> {
+    await api.post('/auth/reset-password', { jeton, nouveauMotDePasse }, { publique: true });
+    effacerJetonAcces();
+  },
 };

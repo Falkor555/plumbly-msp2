@@ -1,12 +1,9 @@
 import { type FormEvent, type ReactNode, useId, useState } from 'react';
 import { messageErreur } from '../commun/messageErreur';
 import { useSession } from '../session/session';
-import { REGLES_MOT_DE_PASSE, respecteLaPolitique } from './reglesMotDePasse';
-
-const CHAMP =
-  'mt-1 block h-11 w-full rounded border border-gray-300 bg-white px-3 text-base text-anthracite focus-visible:border-sarcelle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sarcelle aria-[invalid=true]:border-erreur';
-const BOUTON_PRINCIPAL =
-  'flex h-11 w-full items-center justify-center rounded bg-sarcelle px-4 font-semibold text-white hover:bg-sarcelle-profonde focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle disabled:cursor-not-allowed disabled:opacity-50';
+import { ChampsNouveauMotDePasse } from './ChampsNouveauMotDePasse';
+import { BOUTON_PRINCIPAL, CHAMP } from './classesFormulaire';
+import { respecteLaPolitique } from './reglesMotDePasse';
 
 interface Props {
   /** Mot de passe provisoire à remplacer (US03) plutôt que changement volontaire (US05). */
@@ -29,7 +26,6 @@ export function FormulaireMotDePasse({ obligatoire, annulation }: Props) {
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
-  const confirmationDifferente = confirmation !== '' && confirmation !== nouveau;
   const peutEnvoyer =
     actuel !== '' && respecteLaPolitique(nouveau) && nouveau === confirmation && !envoiEnCours;
 
@@ -66,57 +62,12 @@ export function FormulaireMotDePasse({ obligatoire, annulation }: Props) {
         />
       </div>
 
-      <div>
-        <label htmlFor={`${id}-nouveau`} className="text-sm font-semibold">
-          Nouveau mot de passe
-        </label>
-        <input
-          id={`${id}-nouveau`}
-          type="password"
-          autoComplete="new-password"
-          required
-          aria-describedby={`${id}-regles`}
-          value={nouveau}
-          onChange={(evenement) => setNouveau(evenement.target.value)}
-          className={CHAMP}
-        />
-        <ul id={`${id}-regles`} className="mt-2 space-y-1 text-sm">
-          {REGLES_MOT_DE_PASSE.map((regle) => {
-            const respectee = regle.estRespectee(nouveau);
-            return (
-              <li
-                key={regle.libelle}
-                className={respectee ? 'text-succes-texte' : 'text-gris-texte'}
-              >
-                <span aria-hidden="true">{respectee ? '✓' : '○'}</span> {regle.libelle}
-                <span className="sr-only">{respectee ? ' : respectée' : ' : à respecter'}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div>
-        <label htmlFor={`${id}-confirmation`} className="text-sm font-semibold">
-          Confirmer le nouveau mot de passe
-        </label>
-        <input
-          id={`${id}-confirmation`}
-          type="password"
-          autoComplete="new-password"
-          required
-          aria-invalid={confirmationDifferente}
-          aria-describedby={confirmationDifferente ? `${id}-difference` : undefined}
-          value={confirmation}
-          onChange={(evenement) => setConfirmation(evenement.target.value)}
-          className={CHAMP}
-        />
-        {confirmationDifferente && (
-          <p id={`${id}-difference`} className="mt-1 text-sm text-erreur-texte">
-            Les deux mots de passe ne sont pas identiques.
-          </p>
-        )}
-      </div>
+      <ChampsNouveauMotDePasse
+        nouveau={nouveau}
+        confirmation={confirmation}
+        onNouveau={setNouveau}
+        onConfirmation={setConfirmation}
+      />
 
       {erreur !== null && (
         <p role="alert" className="text-sm whitespace-pre-line text-erreur-texte">

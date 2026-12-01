@@ -42,6 +42,11 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
     setEtat({ statut: 'deconnecte', motif: 'motDePasseChange' });
   }, []);
 
+  const reinitialiserMotDePasse = useCallback(async (jeton: string, nouveau: string) => {
+    await authApi.reinitialiserMotDePasse(jeton, nouveau);
+    setEtat({ statut: 'deconnecte', motif: 'motDePasseReinitialise' });
+  }, []);
+
   const mettreAJourProfil = useCallback((profil: Profil) => {
     // Sans effet si la session s'est fermée entre-temps : la réponse arrive trop tard.
     setEtat((courant) =>
@@ -50,8 +55,15 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   }, []);
 
   const valeur = useMemo(
-    () => ({ etat, connecter, deconnecter, changerMotDePasse, mettreAJourProfil }),
-    [etat, connecter, deconnecter, changerMotDePasse, mettreAJourProfil],
+    () => ({
+      etat,
+      connecter,
+      deconnecter,
+      changerMotDePasse,
+      reinitialiserMotDePasse,
+      mettreAJourProfil,
+    }),
+    [etat, connecter, deconnecter, changerMotDePasse, reinitialiserMotDePasse, mettreAJourProfil],
   );
   return <ContexteSession.Provider value={valeur}>{children}</ContexteSession.Provider>;
 }

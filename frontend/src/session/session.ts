@@ -9,7 +9,7 @@ import type { Profil } from '../api/auth.api';
  */
 export type EtatSession =
   | { statut: 'verification' }
-  | { statut: 'deconnecte'; motif?: 'expiree' | 'motDePasseChange' }
+  | { statut: 'deconnecte'; motif?: 'expiree' | 'motDePasseChange' | 'motDePasseReinitialise' }
   | { statut: 'connecte'; profil: Profil };
 
 export interface ValeurSession {
@@ -17,6 +17,8 @@ export interface ValeurSession {
   connecter(email: string, motDePasse: string): Promise<Profil>;
   deconnecter(): Promise<void>;
   changerMotDePasse(ancienMotDePasse: string, nouveauMotDePasse: string): Promise<void>;
+  /** US04 : avec le jeton du lien reçu par e-mail, sans session. */
+  reinitialiserMotDePasse(jeton: string, nouveauMotDePasse: string): Promise<void>;
   /** US05 : nom et prénom changés depuis « Mon compte », repris tout de suite dans la barre. */
   mettreAJourProfil(profil: Profil): void;
 }

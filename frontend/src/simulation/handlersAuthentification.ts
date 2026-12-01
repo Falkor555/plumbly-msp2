@@ -31,7 +31,15 @@ const CLE_SESSION = 'plumbly-simulation.compte';
 const IDENTIFIANTS_INCORRECTS = 'E-mail ou mot de passe incorrect.';
 const SESSION_INVALIDE = 'Session expirée : se reconnecter.';
 const AUTHENTIFICATION_REQUISE = 'Authentification requise.';
+const LIEN_INVALIDE = 'Lien de réinitialisation invalide ou expiré : faites une nouvelle demande.';
 const CORPS_NON_OBJET = 'Le corps de la requête doit être un objet JSON';
+
+/**
+ * US04 : seul jeton accepté par le mode simulé, qui n'envoie aucun e-mail
+ * (/reinitialiser-mot-de-passe#jeton=demonstration). Public, il n'ouvre rien ; réutilisable, pour
+ * rejouer la démonstration.
+ */
+const JETON_DE_REINITIALISATION = 'demonstration';
 
 /** Bornes de PATCH /users/me et de la politique de mot de passe (back : utilisateurs.validation.ts, mots-de-passe.ts). */
 const LONGUEUR_NOM_MAXIMUM = 100;
@@ -305,6 +313,34 @@ export function creerHandlersAuthentification(
       comptesConnus = comptesConnus.map((connu) =>
         connu.email === email ? { ...connu, mdpAChanger: false } : connu,
       );
+      fermerSession();
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    // US04 : même réponse que le compte existe ou non, comme le back ; aucun e-mail n'est envoyé.
+    http.post(urlApi('/auth/forgot-password'), async ({ request }) => {
+      const corps = await lireCorps(request, ['email']);
+      if (corps instanceof Response) return corps;
+      const erreurs: string[] = [];
+      lireEmail(corps.email, erreurs);
+      if (erreurs.length > 0) return erreur(400, erreurs);
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    // US04 : le back coupe toutes les sessions du compte, la session simulée est fermée de même.
+    http.post(urlApi('/auth/reset-password'), async ({ request }) => {
+      const corps = await lireCorps(request, ['jeton', 'nouveauMotDePasse']);
+      if (corps instanceof Response) return corps;
+      const { jeton, nouveauMotDePasse } = corps;
+      const erreurs: string[] = [];
+      if (typeof jeton !== 'string' || jeton === '') erreurs.push('jeton est obligatoire');
+      if (typeof nouveauMotDePasse !== 'string' || nouveauMotDePasse === '') {
+        erreurs.push('nouveauMotDePasse est obligatoire');
+      } else {
+        erreurs.push(...erreursDePolitique(nouveauMotDePasse));
+      }
+      if (erreurs.length > 0) return erreur(400, erreurs);
+      if (jeton !== JETON_DE_REINITIALISATION) return erreur(400, LIEN_INVALIDE);
       fermerSession();
       return new HttpResponse(null, { status: 204 });
     }),

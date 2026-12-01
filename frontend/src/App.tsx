@@ -5,6 +5,8 @@ import { PageConnexion } from './connexion/PageConnexion';
 import { FournisseurGuide } from './guide/FournisseurGuide';
 import { MiseEnPage } from './mise-en-page/MiseEnPage';
 import { PageMotDePasse } from './mot-de-passe/PageMotDePasse';
+import { PageMotDePasseOublie } from './mot-de-passe/PageMotDePasseOublie';
+import { PageReinitialisation } from './mot-de-passe/PageReinitialisation';
 import { FournisseurSession } from './session/FournisseurSession';
 import { RedirectionAccueil } from './session/RedirectionAccueil';
 import { RouteProtegee } from './session/RouteProtegee';
@@ -74,6 +76,8 @@ export default function App() {
             <Routes>
               <Route path="/connexion" element={<PageConnexion />} />
               <Route path="/mot-de-passe" element={<PageMotDePasse />} />
+              <Route path="/mot-de-passe-oublie" element={<PageMotDePasseOublie />} />
+              <Route path="/reinitialiser-mot-de-passe" element={<PageReinitialisation />} />
               <Route element={<RouteProtegee roles={ROLES_BUREAU} />}>
                 <Route element={<MiseEnPage />}>
                   <Route path="/tableau-de-bord" element={<PageTableauDeBord />} />
