@@ -59,8 +59,8 @@ export class UtilisateursRepository {
   }
 
   /**
-   * Nouveau mot de passe et révocation de toutes les sessions, dans une seule transaction :
-   * soit les deux sont faits, soit aucun.
+   * Nouveau mot de passe, révocation de toutes les sessions et annulation des liens de
+   * réinitialisation en attente (US04), dans une seule transaction : soit tout est fait, soit rien.
    */
   async changerMotDePasse(id: number, motDePasseHash: string, le: Date): Promise<void> {
     await this.prisma.$transaction([
@@ -71,6 +71,10 @@ export class UtilisateursRepository {
       this.prisma.jetonRafraichissement.updateMany({
         where: { idUtilisateur: id, revoqueLe: null },
         data: { revoqueLe: le },
+      }),
+      this.prisma.jetonReinitialisation.updateMany({
+        where: { idUtilisateur: id, utiliseLe: null },
+        data: { utiliseLe: le },
       }),
     ]);
   }
@@ -114,16 +118,33 @@ export class UtilisateursRepository {
     }
   }
 
-  /** null si le nouvel e-mail est déjà utilisé par un autre compte. */
+  /**
+   * null si le nouvel e-mail est déjà utilisé par un autre compte. Un changement d'e-mail annule,
+   * dans la même transaction, les liens de réinitialisation envoyés à l'ancienne adresse (US04).
+   */
   async modifierCompte(
     id: number,
     modification: ModificationUtilisateur,
+    le: Date,
   ): Promise<UtilisateurApi | null> {
     try {
-      return await this.prisma.utilisateur.update({
-        where: { id },
-        data: modification,
-        select: CHAMPS_UTILISATEUR,
+      return await this.prisma.$transaction(async (transaction) => {
+        const avant = await transaction.utilisateur.findUniqueOrThrow({
+          where: { id },
+          select: { email: true },
+        });
+        const modifie = await transaction.utilisateur.update({
+          where: { id },
+          data: modification,
+          select: CHAMPS_UTILISATEUR,
+        });
+        if (modifie.email !== avant.email) {
+          await transaction.jetonReinitialisation.updateMany({
+            where: { idUtilisateur: id, utiliseLe: null },
+            data: { utiliseLe: le },
+          });
+        }
+        return modifie;
       });
     } catch (erreur) {
       if (estUnDoublon(erreur)) {
@@ -141,7 +162,10 @@ export class UtilisateursRepository {
     return fiche !== null;
   }
 
-  /** Désactivation et coupure de toutes les sessions, dans une seule transaction. */
+  /**
+   * Désactivation, coupure de toutes les sessions et annulation des liens de réinitialisation en
+   * attente, dans une seule transaction : un lien envoyé avant ne sert plus après une réactivation.
+   */
   async desactiver(id: number, le: Date): Promise<UtilisateurApi> {
     const [utilisateur] = await this.prisma.$transaction([
       this.prisma.utilisateur.update({
@@ -152,6 +176,10 @@ export class UtilisateursRepository {
       this.prisma.jetonRafraichissement.updateMany({
         where: { idUtilisateur: id, revoqueLe: null },
         data: { revoqueLe: le },
+      }),
+      this.prisma.jetonReinitialisation.updateMany({
+        where: { idUtilisateur: id, utiliseLe: null },
+        data: { utiliseLe: le },
       }),
     ]);
     return utilisateur;

@@ -23,6 +23,15 @@ export interface JetonStocke {
   compte: { role: Role; actif: boolean };
 }
 
+/** Session à ouvrir, avec l'empreinte du mot de passe telle qu'elle a été vérifiée. */
+export interface SessionAOuvrir {
+  idUtilisateur: number;
+  empreinteLue: string;
+  hashJeton: string;
+  expireLe: Date;
+  le: Date;
+}
+
 const CHAMPS_CONNEXION = {
   id: true,
   email: true,
@@ -47,20 +56,34 @@ export class AuthentificationRepository {
     });
   }
 
-  async enregistrerConnexion(idUtilisateur: number, le: Date): Promise<void> {
-    await this.prisma.utilisateur.update({
-      where: { id: idUtilisateur },
-      data: { derniereConnexion: le },
-    });
-  }
-
-  async creerJetonRafraichissement(
-    idUtilisateur: number,
-    hashJeton: string,
-    expireLe: Date,
-  ): Promise<void> {
-    await this.prisma.jetonRafraichissement.create({
-      data: { idUtilisateur, hashJeton, expireLe },
+  /**
+   * Ouvre la session d'une connexion acceptée, sauf si le compte a changé depuis la lecture du
+   * mot de passe : une réinitialisation, un changement de mot de passe ou une désactivation
+   * survenus pendant la vérification argon2 auraient déjà révoqué les sessions, et la nouvelle
+   * passerait entre les mailles. Le verrou sur le compte attend la fin d'une telle transaction ;
+   * l'empreinte relue tranche. Renvoie false, sans rien écrire, si le compte a changé.
+   */
+  ouvrirSession(session: SessionAOuvrir): Promise<boolean> {
+    return this.prisma.$transaction(async (transaction) => {
+      const comptes = await transaction.$queryRaw<{ motDePasseHash: string; actif: boolean }[]>`
+        SELECT mot_de_passe_hash AS "motDePasseHash", actif
+        FROM utilisateur WHERE id_utilisateur = ${session.idUtilisateur} FOR UPDATE`;
+      const compte = comptes[0];
+      if (compte === undefined || !compte.actif || compte.motDePasseHash !== session.empreinteLue) {
+        return false;
+      }
+      await transaction.utilisateur.update({
+        where: { id: session.idUtilisateur },
+        data: { derniereConnexion: session.le },
+      });
+      await transaction.jetonRafraichissement.create({
+        data: {
+          idUtilisateur: session.idUtilisateur,
+          hashJeton: session.hashJeton,
+          expireLe: session.expireLe,
+        },
+      });
+      return true;
     });
   }
 

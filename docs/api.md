@@ -242,7 +242,7 @@ En-tête de la réponse : `Set-Cookie: refresh_token=…; HttpOnly; Secure; Same
 | `401` | E-mail inconnu, mot de passe incorrect **ou** compte désactivé : toujours le même message, « E-mail ou mot de passe incorrect » |
 | `429` | 5 échecs pour le même e-mail depuis la même adresse IP, ou 20 échecs depuis la même adresse IP, en 15 minutes : « Trop de tentatives de connexion : réessayer dans 15 minutes. » Seuls les `401` comptent ; une connexion réussie efface les échecs de son e-mail |
 
-Effets : mise à jour de `derniereConnexion` ; création d'un jeton de rafraîchissement (stocké haché) ; journal `CONNEXION_REUSSIE` ou `CONNEXION_ECHOUEE` (e-mail masqué).
+Effets : mise à jour de `derniereConnexion` ; création d'un jeton de rafraîchissement (stocké haché) ; journal `CONNEXION_REUSSIE` ou `CONNEXION_ECHOUEE` (e-mail masqué). Ces écritures se font dans une transaction qui verrouille le compte et relit l'empreinte du mot de passe : si une réinitialisation, un changement de mot de passe ou une désactivation a eu lieu pendant la vérification, la connexion est refusée en `401`, sans session ouverte.
 
 Le front redirige selon `role` : tableau de bord pour ADMIN et GEST, « Ma tournée du jour » pour TECH. Si `mdpAChanger` vaut `true`, il impose d'abord le changement de mot de passe.
 
@@ -307,6 +307,8 @@ Réponse `204`.
 
 Effets, dans une seule transaction : mot de passe mis à jour (haché avec argon2id) ; jeton marqué comme utilisé, par une mise à jour conditionnelle (présenté deux fois en même temps, il ne sert qu'une fois) ; **toutes les sessions de l'utilisateur révoquées** ; `mdpAChanger` passe à `false`. Après la transaction : journal `MOT_DE_PASSE_REINITIALISE`.
 
+Un lien en attente est aussi annulé, dans la transaction de l'opération, quand le mot de passe est changé par `PATCH /users/me/password`, quand l'e-mail du compte change par `PATCH /users/:id`, ou quand le compte est désactivé : il ne sert plus après une réactivation.
+
 ### 6.2 Utilisateurs — Loïc
 
 L'objet **Utilisateur** renvoyé par l'API ne contient jamais l'empreinte du mot de passe :
@@ -363,7 +365,7 @@ Réponse `204`.
 | `400` | Ancien mot de passe incorrect ; nouveau mot de passe non conforme ou identique à l'ancien |
 | `401` | Non connecté |
 
-Effets, dans une seule transaction : mot de passe mis à jour ; `mdpAChanger` passe à `false` ; **toutes** les sessions de l'utilisateur sont révoquées, la session en cours comprise. Le cookie de rafraîchissement n'étant envoyé qu'aux routes `/api/v1/auth`, cette route ne peut pas distinguer la session en cours ; tout couper est aussi le plus sûr si l'ancien mot de passe avait fuité. Le front renvoie l'utilisateur vers la connexion.
+Effets, dans une seule transaction : mot de passe mis à jour ; `mdpAChanger` passe à `false` ; liens de réinitialisation en attente annulés ; **toutes** les sessions de l'utilisateur sont révoquées, la session en cours comprise. Le cookie de rafraîchissement n'étant envoyé qu'aux routes `/api/v1/auth`, cette route ne peut pas distinguer la session en cours ; tout couper est aussi le plus sûr si l'ancien mot de passe avait fuité. Le front renvoie l'utilisateur vers la connexion.
 
 Un ancien mot de passe incorrect renvoie `400` et non `401` : le front interprète un `401` comme une session expirée et déconnecterait l'utilisateur à tort.
 
@@ -441,6 +443,8 @@ Réponse `200` : l'objet Utilisateur mis à jour.
 | `404` | Compte inexistant |
 | `409` | E-mail déjà utilisé ; changement de rôle d'un technicien qui a une fiche technicien |
 
+Effets : un changement d'e-mail annule, dans la même transaction, les liens de réinitialisation envoyés à l'ancienne adresse (US04).
+
 #### `POST /users/:id/deactivate` — désactiver un compte (US03)
 
 Aucun corps. Réponse `200` : l'objet Utilisateur avec `actif` à `false`.
@@ -452,7 +456,7 @@ Aucun corps. Réponse `200` : l'objet Utilisateur avec `actif` à `false`.
 | `403` | Rôle autre qu'ADMIN |
 | `404` | Compte inexistant |
 
-Effets : toutes les sessions du compte sont révoquées immédiatement ; journal `COMPTE_DESACTIVE`. Les données du compte restent dans l'historique.
+Effets : toutes les sessions du compte sont révoquées et ses liens de réinitialisation en attente annulés, dans une seule transaction ; journal `COMPTE_DESACTIVE`. Les données du compte restent dans l'historique.
 
 #### `POST /users/:id/activate` — réactiver un compte (US03)
 

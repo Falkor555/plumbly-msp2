@@ -65,8 +65,24 @@ export class AuthentificationService {
       throw new UnauthorizedException(IDENTIFIANTS_INCORRECTS);
     }
     const maintenant = this.horloge.maintenant();
-    await this.depot.enregistrerConnexion(compte.id, maintenant);
-    const jetonRafraichissement = await this.ouvrirSession(compte.id, maintenant);
+    const { jeton: jetonRafraichissement, hashJeton } = genererJetonRafraichissement();
+    const ouverte = await this.depot.ouvrirSession({
+      idUtilisateur: compte.id,
+      empreinteLue: compte.motDePasseHash,
+      hashJeton,
+      expireLe: expiration(maintenant),
+      le: maintenant,
+    });
+    if (!ouverte) {
+      // Le mot de passe a changé, ou le compte a été désactivé, pendant la vérification : l'ancien
+      // mot de passe n'ouvre plus de session.
+      await this.journal.enregistrer({
+        type: 'CONNEXION_ECHOUEE',
+        emailMasque: masquerEmail(email),
+        utilisateurId: compte.id,
+      });
+      throw new UnauthorizedException(IDENTIFIANTS_INCORRECTS);
+    }
     // Après les écritures PostgreSQL : une session qui n'a pas pu s'ouvrir n'est pas journalisée.
     await this.journal.enregistrer({
       type: 'CONNEXION_REUSSIE',
@@ -129,12 +145,6 @@ export class AuthentificationService {
     if (jeton !== undefined && jeton !== '') {
       await this.depot.revoquerJetonRafraichissement(hacherJeton(jeton), this.horloge.maintenant());
     }
-  }
-
-  private async ouvrirSession(idUtilisateur: number, maintenant: Date): Promise<string> {
-    const { jeton, hashJeton } = genererJetonRafraichissement();
-    await this.depot.creerJetonRafraichissement(idUtilisateur, hashJeton, expiration(maintenant));
-    return jeton;
   }
 
   private signer(id: number, role: Role): Promise<string> {
