@@ -1,4 +1,4 @@
-# Scénario de démonstration (#24)
+﻿# Scénario de démonstration (#24)
 
 Démonstration de bout en bout du MVP en **15 minutes**, sur l'application réelle (API, PostgreSQL, MongoDB), avec le jeu de données du seed. Elle suit une journée : le gestionnaire planifie une urgence, le technicien clôture une intervention chez le client, l'administrateur en voit l'effet au tableau de bord.
 
@@ -44,7 +44,7 @@ L'heure de la démonstration change quelques badges : après 14 h 15, l'entretie
 | 12:15 | Administrateur | Interventions : ouvrir l'intervention de la Boulangerie signée à 7:45 | « Historique des statuts » de la fiche : En cours → Terminée et signature du client, par Kévin Hoarau, heure de La Réunion, lus dans MongoDB | US19, RG07 |
 | 13:00 | Technicien `lucas.payet@plumbly.test` | Se connecter | Changement de mot de passe imposé (politique : 12 caractères, majuscule, minuscule, chiffre, caractère spécial) | US03 |
 | 13:45 | Bureau | Se déconnecter, puis bouton « Précédent » du navigateur | Aucune page protégée ne revient | US02 |
-| 14:15 | — | Conclusion | Ce qui reste : mot de passe oublié (US04, #94), compétences des techniciens (US13, hors MVP) ; l'assistant IA est désactivé par défaut | |
+| 14:15 | — | Conclusion | Ce qui reste : compétences des techniciens (US13, hors MVP) ; l'assistant IA est désactivé par défaut | |
 
 Si le temps manque, sauter dans cet ordre : la recherche de clients (5:45), le filtre et l'export des interventions (5:15), l'historique des statuts (12:15).
 
