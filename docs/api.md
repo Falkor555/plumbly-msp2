@@ -12,6 +12,7 @@ Ce document définit le contrat de l'API REST de Plumbly : les routes, les donn�
 | Élément | Convention | Exemple |
 | --- | --- | --- |
 | URL de base | Préfixe versionné | `http://localhost:3000/api/v1` |
+| Vérification du démarrage | `GET /api/v1`, sans jeton (`@Public`), répond `Hello World!` ; masquée dans Swagger, elle ne lit ni n'écrit aucune donnée | `curl http://localhost:3000/api/v1` |
 | Format | JSON en UTF-8 ; les exports sont des fichiers CSV (section 6.12) | `Content-Type: application/json` |
 | Noms des ressources | Anglais, au pluriel (cahier des charges, 8.3) | `/interventions`, `/tours` |
 | Noms des champs | Français, en camelCase, identiques au dictionnaire de données | `debutPrevu`, `dureeEstimeeMin` |
@@ -244,7 +245,7 @@ En-tête de la réponse : `Set-Cookie: refresh_token=…; HttpOnly; Secure; Same
 
 Effets : mise à jour de `derniereConnexion` ; création d'un jeton de rafraîchissement (stocké haché) ; journal `CONNEXION_REUSSIE` ou `CONNEXION_ECHOUEE` (e-mail masqué). Ces écritures se font dans une transaction qui verrouille le compte et relit l'empreinte du mot de passe : si une réinitialisation, un changement de mot de passe ou une désactivation a eu lieu pendant la vérification, la connexion est refusée en `401`, sans session ouverte.
 
-Le front redirige selon `role` : tableau de bord pour ADMIN et GEST, « Ma tournée du jour » pour TECH. Si `mdpAChanger` vaut `true`, il impose d'abord le changement de mot de passe.
+Le front redirige selon `role` : planning (`/planning`) pour ADMIN et GEST, « Ma tournée du jour » (`/ma-tournee`) pour TECH. Si `mdpAChanger` vaut `true`, il impose d'abord le changement de mot de passe.
 
 #### `POST /auth/refresh` — renouveler le jeton d'accès
 

@@ -59,7 +59,7 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 
 **En tant qu'**utilisateur, **je veux** me connecter avec mon e-mail et mon mot de passe **afin d'**accéder à mon espace.
 
-- **Étant donné** un compte actif, **quand** je saisis un e-mail et un mot de passe corrects, **alors** j'arrive sur mon écran d'accueil : tableau de bord pour l'administrateur et le gestionnaire, « Ma tournée du jour » pour le technicien.
+- **Étant donné** un compte actif, **quand** je saisis un e-mail et un mot de passe corrects, **alors** j'arrive sur mon écran d'accueil : le planning pour l'administrateur et le gestionnaire, « Ma tournée du jour » pour le technicien (RG36) ; le tableau de bord reste à un clic dans la navigation.
 - **Étant donné** des identifiants incorrects, **quand** je valide, **alors** un message générique s'affiche (« E-mail ou mot de passe incorrect »), sans préciser lequel est faux.
 - **Étant donné** 5 échecs en moins de 15 minutes, **quand** je réessaie, **alors** la connexion est temporairement bloquée.
 - **Étant donné** un compte désactivé, **quand** je saisis les bons identifiants, **alors** la connexion est refusée.

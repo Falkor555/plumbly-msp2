@@ -26,7 +26,7 @@ L'heure de la démonstration change quelques badges : après 14 h 15, l'entretie
 
 | Temps | Rôle et compte | Action | Ce qu'on montre | US / RG |
 | --- | --- | --- | --- | --- |
-| 0:00 | Bureau | Ouvrir http://localhost:5173 | Redirection vers la connexion ; message générique sur un mauvais mot de passe | US01, US02 |
+| 0:00 | Bureau | Ouvrir http://localhost:5173, puis « Se connecter » | Vitrine publique, puis connexion ; message générique sur un mauvais mot de passe | US35, US01, US02 |
 | 0:45 | Gestionnaire `gestion@plumbly.test` | Se connecter | Guide de première connexion (6 bulles : en montrer deux, puis « Passer le guide ») | US34 |
 | 1:30 | Gestionnaire | Tableau de bord | Urgence non planifiée (fuite cage d'escalier B, demandée il y a 5 h), demande en attente depuis 72 h, activité par technicien | US26, US28, RG19, RG20 |
 | 2:30 | Gestionnaire | Planning, vue semaine | Trois tournées, congés de Sarah grisés, couleurs par technicien | US23 |
@@ -50,16 +50,20 @@ Si le temps manque, sauter dans cet ordre : la recherche de clients (5:45), le f
 
 ### Écrans ajoutés le 01/12/2026 (à répéter avant de les montrer)
 
-Ces écrans n'existaient pas lors du passage du 30/11 : ils n'ont pas encore été joués sur l'application réelle. À insérer après l'étape indiquée, ou à garder pour les questions du jury (environ 4 minutes en tout).
+Ces écrans n'existaient pas lors du passage du 30/11 : ils n'ont pas encore été joués sur l'application réelle. À insérer après l'étape indiquée, ou à garder pour les questions du jury (environ 6 minutes en tout).
 
 | Après | Rôle et compte | Action | Ce qu'on montre | US / RG |
 | --- | --- | --- | --- | --- |
 | 4:30 | Gestionnaire | Planning, vue jour, **demain** : « Urgence » sur la tournée de Mathieu ; choisir le remplacement du cumulus de Josiane Hoareau, position « Avant l'étape 2 », « Calculer le décalage », puis « Valider l'insertion » | Décalage des étapes suivantes calculé sans rien enregistrer, puis appliqué après validation ; avertissement si une étape finit après 19 h | US25, RG11 |
 | 4:30 | Gestionnaire | Même jour : « Ordre » sur la tournée de Mathieu, « Monter » sur la dernière étape, « Enregistrer l'ordre » | Seuls les rangs changent, les heures prévues restent ; une étape en cours ou terminée garde sa place | US22, RG14 à RG16 |
+| 4:30 | Gestionnaire | Planning, sélecteur « Compétence » : « Chauffe-eau », puis « Toutes les compétences » | Seul Mathieu Grondin reste affiché : on choisit le bon profil avant d'affecter | US13 |
 | 4:30 | Gestionnaire | « + Affecter » sur une tournée qui a déjà des étapes : liste « Position dans la tournée » | Insertion à un rang précis, sans changer les heures ; les positions avant une étape démarrée ne sont pas proposées | US21, RG15, RG16 |
 | 11:15 | Administrateur | Comptes : « Créer un compte » (technicien), puis recommencer avec l'e-mail `gestion@plumbly.test` | Mot de passe provisoire affiché une seule fois ; refus « Cet e-mail est déjà utilisé. » ; pas de « Désactiver » sur son propre compte | US03, RG23 |
+| 11:15 | Administrateur | Comptes : « Rechercher » `techer`, puis « Rôle » Technicien et « État » Actifs | Filtre sans accents ni casse, compteur « N sur M comptes », « Effacer les filtres » | US03 |
+| 11:15 | Administrateur | Techniciens, fiche de Sarah Técher, « Modifier les compétences » : cocher « Chauffage », enregistrer | Annonce « Compétences enregistrées. » ; la compétence apparaît sur la fiche et dans la colonne de la liste | US13 |
 | 11:15 | Administrateur | Types d'intervention : passer « Débouchage de canalisation » à 60 minutes, puis Interventions, « Nouvelle intervention » avec ce type | La nouvelle durée préremplit le formulaire ; les interventions existantes gardent la leur | US14 |
 | 13:45 | Tout rôle | « Mon compte » : changer le prénom | Le nom change aussitôt dans la barre du haut ; e-mail non modifiable | US05 |
+| 13:45 | Déconnecté | Connexion, « Mot de passe oublié ? », e-mail `gestion@plumbly.test` ; ouvrir Mailpit (http://localhost:8025), suivre le lien, choisir un mot de passe | Même message que le compte existe ou non ; lien à usage unique ; retour à la connexion avec le message, qui reçoit le focus. Relancer le seed ensuite pour retrouver le mot de passe du seed | US04 |
 
 ## 3. Ce que le jeu de données garantit
 
