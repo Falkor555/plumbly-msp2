@@ -11,6 +11,7 @@ Arnaud BIDEL). Tout est écrit en **français** : code métier, commentaires, te
 | User stories (USxx), personas | `docs/user-stories.md`, `docs/personas.md` |
 | Routes, codes d'erreur, pagination `{ data, meta }` | `docs/api.md` (contrat à tenir à jour) |
 | Modèle de données (MCD/MLD) | `docs/modele-donnees.md`, `backend/prisma/schema.prisma` |
+| Diagrammes UML (cas d'utilisation, séquences, classes) | `docs/uml.md` (Mermaid, à mettre à jour avec le code) |
 | Décisions techniques | `docs/adr/` (index dans `docs/adr/README.md`) |
 | Maquettes, logo, système de design | `docs/design/` (lire d'abord `docs/design/README.md`) |
 | Import/export CSV | `docs/import-export-csv.md` |
