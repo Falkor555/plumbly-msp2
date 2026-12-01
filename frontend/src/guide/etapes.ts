@@ -52,8 +52,8 @@ const ETAPES_BUREAU: readonly EtapeGuide[] = [
   },
   {
     cible: 'mot-de-passe',
-    titre: 'Votre mot de passe',
-    texte: 'Changez votre mot de passe ici.',
+    titre: 'Votre compte',
+    texte: 'Corrigez votre nom ou changez votre mot de passe ici.',
   },
   AIDE,
 ];

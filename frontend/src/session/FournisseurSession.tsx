@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { authApi } from '../api/auth.api';
+import { authApi, type Profil } from '../api/auth.api';
 import { surSessionExpiree } from '../api/jetonAcces';
 import { ContexteSession, type EtatSession } from './session';
 
@@ -42,9 +42,16 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
     setEtat({ statut: 'deconnecte', motif: 'motDePasseChange' });
   }, []);
 
+  const mettreAJourProfil = useCallback((profil: Profil) => {
+    // Sans effet si la session s'est fermée entre-temps : la réponse arrive trop tard.
+    setEtat((courant) =>
+      courant.statut === 'connecte' ? { statut: 'connecte', profil } : courant,
+    );
+  }, []);
+
   const valeur = useMemo(
-    () => ({ etat, connecter, deconnecter, changerMotDePasse }),
-    [etat, connecter, deconnecter, changerMotDePasse],
+    () => ({ etat, connecter, deconnecter, changerMotDePasse, mettreAJourProfil }),
+    [etat, connecter, deconnecter, changerMotDePasse, mettreAJourProfil],
   );
   return <ContexteSession.Provider value={valeur}>{children}</ContexteSession.Provider>;
 }

@@ -14,7 +14,7 @@ function installerLesHandlers(): void {
 }
 
 function appeler(
-  methode: 'GET' | 'POST',
+  methode: 'GET' | 'POST' | 'PATCH',
   chemin: string,
   options: { corps?: unknown; jeton?: string } = {},
 ): Promise<Response> {
@@ -204,5 +204,80 @@ describe('session simulée', () => {
 
     expect(reponse.status).toBe(401);
     expect(compteConnecte()).toEqual(GESTIONNAIRE_DEMONSTRATION);
+  });
+});
+
+describe('mon compte simulé (US05)', () => {
+  const NOUVEAU = 'Nouveau#MotDePasse2';
+
+  it('US05 : PATCH /users/me change le prénom et le nom, gardés après une reconnexion', async () => {
+    await seConnecter(GESTIONNAIRE_DEMONSTRATION.email);
+
+    const reponse = await appeler('PATCH', '/users/me', {
+      corps: { prenom: ' Lucie ', nom: 'Grondin' },
+      jeton: JETON,
+    });
+
+    expect(reponse.status).toBe(200);
+    expect(await reponse.json()).toMatchObject({ prenom: 'Lucie', nom: 'Grondin', actif: true });
+    await appeler('POST', '/auth/logout', { jeton: JETON });
+    const reconnexion = await seConnecter(GESTIONNAIRE_DEMONSTRATION.email);
+    expect((await reconnexion.json()).utilisateur).toMatchObject({
+      prenom: 'Lucie',
+      nom: 'Grondin',
+    });
+  });
+
+  it('US05 : PATCH /users/me refuse l’e-mail, un nom vide et un corps sans champ, comme le back', async () => {
+    await seConnecter(GESTIONNAIRE_DEMONSTRATION.email);
+
+    const email = await appeler('PATCH', '/users/me', { corps: { email: 'x@y.fr' }, jeton: JETON });
+    const vide = await appeler('PATCH', '/users/me', { corps: { nom: '  ' }, jeton: JETON });
+    const rien = await appeler('PATCH', '/users/me', { corps: {}, jeton: JETON });
+
+    expect(await email.json()).toEqual({
+      statusCode: 400,
+      message: ['Le champ email n’est pas autorisé'],
+    });
+    expect((await vide.json()).message).toEqual(['nom ne peut pas être vide']);
+    expect((await rien.json()).message).toEqual([
+      'Aucun champ à modifier : préciser nom ou prenom',
+    ]);
+  });
+
+  it('US05 : PATCH /users/me sans session répond 401', async () => {
+    const reponse = await appeler('PATCH', '/users/me', { corps: { nom: 'X' }, jeton: JETON });
+
+    expect(reponse.status).toBe(401);
+  });
+
+  it('US05 : PATCH /users/me/password répond 204 et ferme la session', async () => {
+    await seConnecter(TECHNICIEN_DEMONSTRATION.email);
+
+    const reponse = await appeler('PATCH', '/users/me/password', {
+      corps: { ancienMotDePasse: 'Ancien#MotDePasse1', nouveauMotDePasse: NOUVEAU },
+      jeton: JETON,
+    });
+
+    expect(reponse.status).toBe(204);
+    expect(compteConnecte()).toBeNull();
+  });
+
+  it('US05 : PATCH /users/me/password refuse un mot de passe hors politique, session gardée', async () => {
+    await seConnecter(TECHNICIEN_DEMONSTRATION.email);
+
+    const reponse = await appeler('PATCH', '/users/me/password', {
+      corps: { ancienMotDePasse: 'Ancien#MotDePasse1', nouveauMotDePasse: 'court' },
+      jeton: JETON,
+    });
+
+    expect(reponse.status).toBe(400);
+    expect((await reponse.json()).message).toEqual([
+      'nouveauMotDePasse doit contenir au moins 12 caractères',
+      'nouveauMotDePasse doit contenir au moins une majuscule',
+      'nouveauMotDePasse doit contenir au moins un chiffre',
+      'nouveauMotDePasse doit contenir au moins un caractère spécial',
+    ]);
+    expect(compteConnecte()).toEqual(TECHNICIEN_DEMONSTRATION);
   });
 });
