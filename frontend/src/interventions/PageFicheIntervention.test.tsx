@@ -3,7 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import type { Intervention, StatutIntervention, TypeIntervention } from '../api/types';
+import type {
+  EntreeHistorique,
+  Intervention,
+  StatutIntervention,
+  TypeIntervention,
+} from '../api/types';
 import { fabriquerIntervention, planifier } from '../simulation/donneesDemonstration';
 import { serveurApi, urlApi } from '../test/msw/serveur';
 import { PageFicheIntervention } from './PageFicheIntervention';
@@ -305,5 +310,186 @@ describe('fiche d’une intervention (US16)', () => {
     afficher('/interventions/abc');
     // Aucun handler : une requête partie ferait échouer le test (onUnhandledFrame: 'error' dans src/test/setup.ts).
     expect(await screen.findByRole('alert')).toBeInTheDocument();
+  });
+});
+
+/** Historique de l'intervention n° 4 : chaque lecture est comptée. */
+function simulerHistorique(...reponses: Array<() => Response>): { lectures: number } {
+  const compteur = { lectures: 0 };
+  serveurApi.use(
+    http.get(urlApi('/interventions/4/history'), () => {
+      const reponse = reponses[Math.min(compteur.lectures, reponses.length - 1)];
+      compteur.lectures += 1;
+      return reponse();
+    }),
+  );
+  return compteur;
+}
+
+const GESTIONNAIRE = { id: 5, nom: 'Payet', prenom: 'Sophie', role: 'GESTIONNAIRE' } as const;
+const TECHNICIEN = { id: 2, nom: 'Hoarau', prenom: 'Kévin', role: 'TECHNICIEN' } as const;
+
+/** Du plus récent au plus ancien, comme le renvoie l'API. */
+const HISTORIQUE_TERMINEE: EntreeHistorique[] = [
+  {
+    date: '2026-11-24T06:10:00.000Z',
+    action: 'SIGNATURE_ENREGISTREE',
+    auteur: TECHNICIEN,
+    contexte: { empreinte: 'a'.repeat(64) },
+  },
+  {
+    date: '2026-11-24T06:10:00.000Z',
+    action: 'STATUT_MODIFIE',
+    auteur: TECHNICIEN,
+    avant: { statut: 'EN_COURS' },
+    apres: { statut: 'TERMINEE' },
+  },
+  {
+    date: '2026-11-24T04:05:00.000Z',
+    action: 'STATUT_MODIFIE',
+    auteur: TECHNICIEN,
+    avant: { statut: 'PLANIFIEE' },
+    apres: { statut: 'EN_COURS' },
+  },
+  {
+    date: '2026-11-20T09:30:00.000Z',
+    action: 'STATUT_MODIFIE',
+    auteur: GESTIONNAIRE,
+    avant: { statut: 'A_PLANIFIER' },
+    apres: { statut: 'PLANIFIEE' },
+  },
+];
+
+function sectionHistorique(): HTMLElement {
+  return screen.getByRole('region', { name: 'Historique des statuts' });
+}
+
+describe('historique des statuts sur la fiche (US19)', () => {
+  it('US19 : liste les changements du plus récent au plus ancien, avec la date à La Réunion et l’auteur', async () => {
+    simulerApi({ ...interventionPlanifiee(), statut: 'TERMINEE' });
+    simulerHistorique(() => HttpResponse.json(HISTORIQUE_TERMINEE));
+    afficher();
+
+    await screen.findByText('Planifiée → En cours');
+    const entrees = within(sectionHistorique()).getAllByRole('listitem');
+    expect(entrees.map((entree) => entree.querySelector('p')?.textContent)).toEqual([
+      'Signature du client enregistrée',
+      'En cours → Terminée',
+      'Planifiée → En cours',
+      'À planifier → Planifiée',
+    ]);
+    // 06:10 UTC = 10:10 à La Réunion (UTC+4).
+    expect(entrees[1]).toHaveTextContent('24/11/2026 10:10 · Kévin Hoarau (technicien)');
+    expect(entrees[3]).toHaveTextContent('Sophie Payet (gestionnaire)');
+    expect(within(entrees[3]).getByText('20/11/2026 13:30')).toHaveAttribute(
+      'datetime',
+      '2026-11-20T09:30:00.000Z',
+    );
+  });
+
+  it('US19 : affiche le motif d’une annulation et l’auteur d’un compte supprimé ou inconnu', async () => {
+    simulerApi({ ...intervention(), statut: 'ANNULEE', motifAnnulation: 'Client parti' });
+    simulerHistorique(() =>
+      HttpResponse.json<EntreeHistorique[]>([
+        {
+          date: '2026-11-21T08:00:00.000Z',
+          action: 'INTERVENTION_ANNULEE',
+          auteur: { id: 9, nom: null, prenom: null, role: 'ADMIN' },
+          avant: { statut: 'PLANIFIEE' },
+          apres: { statut: 'ANNULEE' },
+          contexte: { motif: 'Client parti' },
+        },
+        {
+          date: '2026-11-20T09:30:00.000Z',
+          action: 'STATUT_MODIFIE',
+          auteur: null,
+          avant: { statut: 'A_PLANIFIER' },
+          apres: { statut: 'PLANIFIEE' },
+        },
+      ]),
+    );
+    afficher();
+
+    const annulation = (await screen.findByText('Planifiée → Annulée')).closest('li');
+    expect(annulation).toHaveTextContent('Compte supprimé (administrateur)');
+    expect(annulation).toHaveTextContent('Motif : Client parti');
+    expect(within(sectionHistorique()).getAllByRole('listitem')[1]).toHaveTextContent(
+      'Auteur inconnu',
+    );
+  });
+
+  it('US19 : indique qu’aucun changement de statut n’est encore enregistré', async () => {
+    simulerApi();
+    simulerHistorique(() => HttpResponse.json<EntreeHistorique[]>([]));
+    afficher();
+
+    expect(await screen.findByText('Aucun changement de statut enregistré.')).toBeInTheDocument();
+    expect(within(sectionHistorique()).queryByRole('list')).not.toBeInTheDocument();
+  });
+
+  it('US19 : un journal indisponible (503) n’empêche pas de modifier la fiche, et « Réessayer » relit l’historique', async () => {
+    simulerApi();
+    const historique = simulerHistorique(
+      () =>
+        HttpResponse.json(
+          { statusCode: 503, message: 'Historique momentanément indisponible.' },
+          { status: 503 },
+        ),
+      () => HttpResponse.json(HISTORIQUE_TERMINEE),
+    );
+    afficher();
+    await screen.findByRole('heading', { name: 'Historique des statuts' });
+
+    const alerte = await within(sectionHistorique()).findByRole('alert');
+    expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument();
+
+    await userEvent.click(within(alerte).getByRole('button', { name: 'Réessayer' }));
+
+    expect(await screen.findByText('À planifier → Planifiée')).toBeInTheDocument();
+    expect(within(sectionHistorique()).queryByRole('alert')).not.toBeInTheDocument();
+    expect(historique.lectures).toBe(2);
+  });
+
+  it('US19 : relit l’historique après une annulation, qui change le statut', async () => {
+    simulerApi();
+    const historique = simulerHistorique(
+      () => HttpResponse.json<EntreeHistorique[]>([]),
+      () =>
+        HttpResponse.json<EntreeHistorique[]>([
+          {
+            date: '2026-11-26T05:00:00.000Z',
+            action: 'INTERVENTION_ANNULEE',
+            auteur: GESTIONNAIRE,
+            avant: { statut: 'A_PLANIFIER' },
+            apres: { statut: 'ANNULEE' },
+            contexte: { motif: 'Client parti' },
+          },
+        ]),
+    );
+    afficher();
+    await screen.findByText('Aucun changement de statut enregistré.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler l’intervention' }));
+    const fenetre = screen.getByRole('dialog', { name: 'Annuler l’intervention' });
+    await userEvent.type(within(fenetre).getByLabelText('Motif de l’annulation'), 'Client parti');
+    await userEvent.click(within(fenetre).getByRole('button', { name: 'Confirmer l’annulation' }));
+
+    expect(await screen.findByText('À planifier → Annulée')).toBeInTheDocument();
+    expect(historique.lectures).toBe(2);
+  });
+
+  it('US19 : une modification qui ne change pas le statut ne relit pas l’historique', async () => {
+    simulerApi();
+    const historique = simulerHistorique(() => HttpResponse.json<EntreeHistorique[]>([]));
+    afficher();
+    await screen.findByText('Aucun changement de statut enregistré.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Modifier' }));
+    const formulaire = screen.getByRole('form', { name: 'Modifier l’intervention' });
+    await userEvent.click(within(formulaire).getByRole('radio', { name: 'Prioritaire' }));
+    await userEvent.click(within(formulaire).getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Modifications enregistrées.');
+    expect(historique.lectures).toBe(1);
   });
 });
