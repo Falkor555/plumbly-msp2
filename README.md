@@ -70,7 +70,7 @@ Certaines requêtes sont toutefois **écrites directement en SQL**, avec `$query
 plumbly-msp2/
 ├── frontend/            # Application React (Vite) : voir frontend/README.md
 ├── backend/             # API NestJS : voir backend/README.md
-├── docs/                # Cahier des charges, ADR, API, modèle de données, démonstration
+├── docs/                # Cahier des charges, ADR, API, modèle de données, UML, démonstration
 ├── docker-compose.yml   # Front, API, PostgreSQL et MongoDB pour le développement
 ├── .env.example         # Modèle des variables d'environnement (copier en .env)
 ├── eslint.config.mjs    # Configuration ESLint commune au front et au back
