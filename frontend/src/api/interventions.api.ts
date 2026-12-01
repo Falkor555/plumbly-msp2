@@ -1,7 +1,9 @@
-import { api } from './clientHttp';
+import { jourMetier } from '../commun/dates';
+import { api, telecharger } from './clientHttp';
 import { TAILLE_PAGE_MAX } from './parametres';
 import type {
   DateIso,
+  EntreeHistorique,
   FinDIntervention,
   Intervention,
   ListePaginee,
@@ -25,6 +27,14 @@ export interface FiltresInterventions {
   du?: DateIso;
   au?: DateIso;
   page: number;
+}
+
+/** Filtres de l'export (US29) : ceux de la liste, sans la page, que l'API refuse (400). */
+export type CriteresExportInterventions = Omit<FiltresInterventions, 'page'>;
+
+/** Même nom que celui que donne l'API, au cas où l'en-tête serait illisible. */
+export function nomDuFichierExportInterventions(instant: Date): string {
+  return `interventions-${jourMetier(instant)}.csv`;
 }
 
 export const interventionsApi = {
@@ -76,6 +86,29 @@ export const interventionsApi = {
   /** US18 : remplace le compte rendu d'une intervention terminée et non signée (RG33). */
   completerCompteRendu: (id: number, compteRendu: string): Promise<Intervention> =>
     api.patch<Intervention>(`/interventions/${id}/report`, { compteRendu }),
+
+  /**
+   * US29 : télécharge la liste filtrée en CSV, dans l'ordre de la liste, sans pagination. Les
+   * champs sont recopiés un à un : la page de la liste affichée ne doit pas partir à l'API.
+   * Renvoie le nom du fichier proposé.
+   */
+  exporter: (criteres: CriteresExportInterventions, signal?: AbortSignal): Promise<string> =>
+    telecharger('/interventions/export', {
+      parametres: {
+        recherche: criteres.recherche,
+        statut: criteres.statut,
+        urgence: criteres.urgence,
+        technicienId: criteres.technicienId,
+        du: criteres.du,
+        au: criteres.au,
+      },
+      signal,
+      nomParDefaut: nomDuFichierExportInterventions(new Date()),
+    }),
+
+  /** US19 : changements de statut lus dans le journal, du plus récent au plus ancien. */
+  historique: (id: number, signal?: AbortSignal): Promise<EntreeHistorique[]> =>
+    api.get<EntreeHistorique[]>(`/interventions/${id}/history`, { signal }),
 
   /** US33 : 404 si l'intervention n'a pas été signée. */
   lireSignature: (id: number, signal?: AbortSignal): Promise<SignatureIntervention> =>

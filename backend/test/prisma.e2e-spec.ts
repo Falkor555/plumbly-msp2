@@ -36,6 +36,15 @@ describe('schéma Prisma appliqué à PostgreSQL', () => {
     expect(lignes.map((ligne) => ligne.table_name)).toEqual(TABLES_DU_MLD);
   });
 
+  it('US27 : indexe la fin des interventions, sur laquelle filtre le temps moyen de traitement', async () => {
+    // Sans cet index, la requête 3 du reporting parcourt toute la table (docs/eco-conception.md).
+    const index = await prisma.$queryRaw<{ indexdef: string }[]>`
+      SELECT indexdef FROM pg_indexes
+      WHERE schemaname = 'public' AND indexname = 'intervention_terminee_le_idx'`;
+
+    expect(index).toEqual([{ indexdef: expect.stringContaining('(terminee_le)') }]);
+  });
+
   it('stocke une date en UTC sans décalage, alors que la base tourne en Indian/Reunion', async () => {
     const instant = new Date('2026-12-01T04:00:00.000Z'); // 8 h 00 à La Réunion
     const utilisateur = await prisma.utilisateur.create({
