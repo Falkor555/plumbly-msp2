@@ -11,6 +11,7 @@ import { creerHandlersInterventions } from './handlersInterventions';
 import { creerHandlersPlanning } from './handlersPlanning';
 import { creerHandlersTableauDeBord } from './handlersTableauDeBord';
 import { creerHandlersTechniciens } from './handlersTechniciens';
+import { creerHandlersTypesIntervention } from './handlersTypesIntervention';
 
 export interface OptionsDeSimulation {
   urlApi: (chemin: string) => string;
@@ -42,5 +43,6 @@ export function creerHandlersDeSimulation(
     ...creerHandlersClients(jeu, { ...options, sequences }),
     ...creerHandlersTechniciens(jeu, options),
     ...creerHandlersTableauDeBord(jeu, options),
+    ...creerHandlersTypesIntervention(options),
   ];
 }

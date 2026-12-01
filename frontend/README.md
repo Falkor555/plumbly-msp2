@@ -36,6 +36,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | Techniciens et indisponibilités | liste, fiche, création, modification, archivage, indisponibilités ; `GET /users` (ADMIN) | `handlersTechniciens.ts` |
 | Comptes (ADMIN) | `POST /users`, `PATCH /users/:id`, `POST /users/:id/deactivate`, `POST /users/:id/activate` | `handlersComptes.ts` |
 | Export et import CSV des clients | `GET /clients/export`, `POST /clients/import/analysis`, `POST /clients/import` | `handlersExportImport.ts`, avec `csvSimule.ts` et `analyseImportSimulee.ts` |
+| Types d'intervention | `GET /intervention-types` ; `POST /intervention-types` et `PATCH /intervention-types/:id` (ADMIN), types du seed | `handlersTypesIntervention.ts` |
 | Tableau de bord | `GET /dashboard/activity`, `GET /dashboard/alerts` ; `GET /dashboard/processing-time` répond 403 au gestionnaire, comme l'API | `handlersTableauDeBord.ts` |
 
 ### Comptes de démonstration
@@ -44,7 +45,7 @@ La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.t
 
 | E-mail | Rôle | Écrans accessibles |
 | --- | --- | --- |
-| `admin@plumbly.demo` | ADMIN (Nadia Hoarau) | Tout le bureau, plus la gestion des comptes (`/comptes`) |
+| `admin@plumbly.demo` | ADMIN (Nadia Hoarau) | Tout le bureau, plus la gestion des comptes (`/comptes`) et des types d'intervention (`/types-intervention`) |
 | `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Tableau de bord, planning, clients, techniciens |
 | `technicien@plumbly.demo` | TECHNICIEN (Jean Rivière) | Ma tournée du jour, détail et fin d'intervention, signature |
 
@@ -83,7 +84,7 @@ Hoarau;Alix;06921;;3 rue du Port;97420;Le Port
 - **Taille** : 1 Mo au plus, contrôlé par l'écran avant l'envoi ; 1 000 000 caractères et 1 000 lignes de données au plus, refusés en 400 par le faux serveur. Le 413 de l'API (corps de plus de 1,5 Mo) n'est pas simulé. L'export est limité à 5 000 lignes comme l'API.
 - **Guide de première connexion** : la version vue est gardée en mémoire ; le guide se relance donc après chaque rechargement de la page.
 - Ni journal des actions (RG25), ni verrou d'import (409 « Un import est déjà en cours »), ni transaction (RG29) : tout se passe en mémoire, dans un seul onglet.
-- Hors connexion, guide, comptes (`/users`) et délai de traitement, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
+- Hors connexion, guide, comptes (`/users`), types d'intervention et délai de traitement, les faux serveurs ne contrôlent ni le jeton ni le rôle : ce sont les routes protégées de l'application qui renvoient vers la connexion.
 
 Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm run format`).
 

@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { lireToutesLesPages } from '../api/toutesLesPages';
 import { type CompteCree, type CompteUtilisateur, utilisateursApi } from '../api/utilisateurs.api';
+import { AccesRefuse } from '../commun/AccesRefuse';
 import { AlerteChargement } from '../commun/AlerteChargement';
 import {
   BADGE,
@@ -36,22 +37,8 @@ function lireComptes(signal: AbortSignal): Promise<CompteUtilisateur[]> {
 export function PageComptes() {
   const { etat } = useSession();
   if (etat.statut !== 'connecte') return null;
-  if (etat.profil.role !== 'ADMIN') return <AccesRefuse />;
+  if (etat.profil.role !== 'ADMIN') return <AccesRefuse titre="Comptes" />;
   return <GestionDesComptes idConnecte={etat.profil.id} />;
-}
-
-function AccesRefuse() {
-  return (
-    <main className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 md:px-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Comptes</h1>
-      <p
-        role="alert"
-        className="rounded border border-erreur/30 bg-erreur-fond px-4 py-3 text-sm text-erreur-texte"
-      >
-        Accès refusé : cette page est réservée aux administrateurs.
-      </p>
-    </main>
-  );
 }
 
 type Panneau = { mode: 'creation' } | { mode: 'modification'; compte: CompteUtilisateur };
