@@ -82,13 +82,14 @@ describe('ma tournée du jour (technicien)', () => {
     expect(screen.getByText('mardi 24 novembre 2026')).toBeInTheDocument();
   });
 
-  it('propose un lien pour appeler le client, sans espaces dans le numéro', async () => {
+  it('US24 : propose un lien pour appeler le client : numéro groupé à l’écran, sans espaces dans le lien', async () => {
     serveurApi.use(http.get(urlApi('/tours/me/today'), () => HttpResponse.json(tourneeDuJour())));
 
     render(<PageMaTournee />);
 
     const liens = await screen.findAllByRole('link', { name: /Appeler le client/ });
     expect(liens[0]).toHaveAttribute('href', 'tel:0692123456');
+    expect(liens[0]).toHaveTextContent('Appeler le client · 0692 12 34 56');
   });
 
   it("ouvre l'itinéraire vers l'adresse de chaque étape, encodée, dans un nouvel onglet", async () => {
