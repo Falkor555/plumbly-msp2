@@ -9,7 +9,7 @@ Diagrammes de conception (#3, suite #92), écrits en [Mermaid](https://mermaid.j
 
 ## 1. Cas d'utilisation
 
-Trois acteurs, un par rôle (cahier des charges, section 3). L'administrateur fait tout ce que fait le gestionnaire, et gère en plus les comptes et le délai de traitement. Les cas en pointillé ne sont pas développés (US13).
+Trois acteurs, un par rôle (cahier des charges, section 3). L'administrateur fait tout ce que fait le gestionnaire, et gère en plus les comptes et le délai de traitement. Un trait en pointillé entre deux cas marque une extension : le mot de passe oublié part de la connexion, les compétences partent de la fiche technicien.
 
 ```mermaid
 flowchart LR
@@ -39,9 +39,6 @@ flowchart LR
   tech --- connexion & tournee & terrain
   connexion -.- oubli
   techniciens -.- competences
-
-  classDef nonDeveloppe stroke-dasharray: 5 5,color:#5b6472
-  class competences nonDeveloppe
 ```
 
 ## 2. Séquence : affectation d'une intervention (US21)

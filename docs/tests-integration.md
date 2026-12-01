@@ -30,7 +30,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US10 Modifier ou archiver un client | M | `clients` › « consultation et modification (US06, US10) », « archivage (US10, RG22) » | Couvert |
 | US11 Fiche technicien | M | `techniciens` › « création (US11) », « liste, consultation et modification (US11) », « archivage (US11, RG22) » | Couvert |
 | US12 Indisponibilités | M | `techniciens` › « indisponibilités (US12, RG10) » | Couvert |
-| US13 Compétences | C | — | Hors MVP |
+| US13 Compétences | C | `techniciens` › « compétences (US13) » : liste de référence, remplacement et liste vide, filtre `competence`, refus (compétence inconnue, technicien archivé ou inexistant), 403 au technicien | Couvert |
 | US14 Créer une intervention | M | `interventions` › « POST /interventions : créer (US14) » | Couvert |
 | US15 Filtrer les interventions | M | `interventions` › « GET /interventions : lister et filtrer (US15) » | Couvert |
 | US16 Modifier ou annuler | M | `interventions` › « modifie la description et l'urgence d'une intervention planifiée… », « annule une intervention en cours… » | Couvert |
