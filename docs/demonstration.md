@@ -44,9 +44,22 @@ L'heure de la démonstration change quelques badges : après 14 h 15, l'entretie
 | 12:15 | Administrateur | Interventions : ouvrir l'intervention de la Boulangerie signée à 7:45 | « Historique des statuts » de la fiche : En cours → Terminée et signature du client, par Kévin Hoarau, heure de La Réunion, lus dans MongoDB | US19, RG07 |
 | 13:00 | Technicien `lucas.payet@plumbly.test` | Se connecter | Changement de mot de passe imposé (politique : 12 caractères, majuscule, minuscule, chiffre, caractère spécial) | US03 |
 | 13:45 | Bureau | Se déconnecter, puis bouton « Précédent » du navigateur | Aucune page protégée ne revient | US02 |
-| 14:15 | — | Conclusion | Ce qui reste : écran des comptes (US03), réordonnancement (US22, #75), assistant IA désactivé par défaut | |
+| 14:15 | — | Conclusion | Ce qui reste : mot de passe oublié (US04, #94), compétences des techniciens (US13, hors MVP) ; l'assistant IA est désactivé par défaut | |
 
 Si le temps manque, sauter dans cet ordre : la recherche de clients (5:45), le filtre et l'export des interventions (5:15), l'historique des statuts (12:15).
+
+### Écrans ajoutés le 01/12/2026 (à répéter avant de les montrer)
+
+Ces écrans n'existaient pas lors du passage du 30/11 : ils n'ont pas encore été joués sur l'application réelle. À insérer après l'étape indiquée, ou à garder pour les questions du jury (environ 4 minutes en tout).
+
+| Après | Rôle et compte | Action | Ce qu'on montre | US / RG |
+| --- | --- | --- | --- | --- |
+| 4:30 | Gestionnaire | Planning, vue jour, **demain** : « Urgence » sur la tournée de Mathieu ; choisir le remplacement du cumulus de Josiane Hoareau, position « Avant l'étape 2 », « Calculer le décalage », puis « Valider l'insertion » | Décalage des étapes suivantes calculé sans rien enregistrer, puis appliqué après validation ; avertissement si une étape finit après 19 h | US25, RG11 |
+| 4:30 | Gestionnaire | Même jour : « Ordre » sur la tournée de Mathieu, « Monter » sur la dernière étape, « Enregistrer l'ordre » | Seuls les rangs changent, les heures prévues restent ; une étape en cours ou terminée garde sa place | US22, RG14 à RG16 |
+| 4:30 | Gestionnaire | « + Affecter » sur une tournée qui a déjà des étapes : liste « Position dans la tournée » | Insertion à un rang précis, sans changer les heures ; les positions avant une étape démarrée ne sont pas proposées | US21, RG15, RG16 |
+| 11:15 | Administrateur | Comptes : « Créer un compte » (technicien), puis recommencer avec l'e-mail `gestion@plumbly.test` | Mot de passe provisoire affiché une seule fois ; refus « Cet e-mail est déjà utilisé. » ; pas de « Désactiver » sur son propre compte | US03, RG23 |
+| 11:15 | Administrateur | Types d'intervention : passer « Débouchage de canalisation » à 60 minutes, puis Interventions, « Nouvelle intervention » avec ce type | La nouvelle durée préremplit le formulaire ; les interventions existantes gardent la leur | US14 |
+| 13:45 | Tout rôle | « Mon compte » : changer le prénom | Le nom change aussitôt dans la barre du haut ; e-mail non modifiable | US05 |
 
 ## 3. Ce que le jeu de données garantit
 
