@@ -13,6 +13,9 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],
+      // Par défaut, Vitest occupe presque tous les cœurs : les tests de parcours dépassent alors leurs
+      // délais (1 s par attente, 5 s par test) sans défaut du code (#66). Trois processus suffisent.
+      maxWorkers: 3,
       setupFiles: ['./src/test/setup.ts'],
       env: {
         // fetch de Node refuse les URL relatives (pas de page d'origine comme dans le navigateur) :
