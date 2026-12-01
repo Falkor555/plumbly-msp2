@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { hacherMotDePasse, verifierMotDePasse } from '../authentification/mots-de-passe.js';
 import type { Horloge } from '../commun/horloge.js';
+import type { JournalDesActions } from '../journal/journal-des-actions.js';
 import type { UtilisateursRepository } from './utilisateurs.repository.js';
 import { UtilisateursService } from './utilisateurs.service.js';
 import type { UtilisateurApi } from './utilisateurs.types.js';
@@ -35,9 +36,15 @@ function creerService(remplacements: Record<string, unknown> = {}) {
     ...remplacements,
   };
   const horloge = { maintenant: () => MAINTENANT } as Horloge;
+  const journal = { enregistrer: vi.fn().mockResolvedValue(undefined) };
   return {
-    service: new UtilisateursService(depot as unknown as UtilisateursRepository, horloge),
+    service: new UtilisateursService(
+      depot as unknown as UtilisateursRepository,
+      horloge,
+      journal as unknown as JournalDesActions,
+    ),
     depot,
+    journal,
   };
 }
 
@@ -99,7 +106,7 @@ describe('administration des comptes (US03)', () => {
     const creerUtilisateur = vi.fn().mockResolvedValue({ ...SOPHIE, id: 12 });
     const { service } = creerService({ creerUtilisateur });
 
-    const { motDePasseProvisoire } = await service.creer(NOUVEL);
+    const { motDePasseProvisoire } = await service.creer(NOUVEL, ADMIN);
 
     const [donnees, empreinte] = creerUtilisateur.mock.calls[0] as [unknown, string];
     expect(donnees).toEqual(NOUVEL);
@@ -109,7 +116,7 @@ describe('administration des comptes (US03)', () => {
 
   it('répond 409 si l’e-mail est déjà utilisé', async () => {
     const { service } = creerService({ creerUtilisateur: vi.fn().mockResolvedValue(null) });
-    await expect(service.creer(NOUVEL)).rejects.toThrow(ConflictException);
+    await expect(service.creer(NOUVEL, ADMIN)).rejects.toThrow(ConflictException);
   });
 
   it('répond 404 pour un compte inexistant', async () => {
@@ -157,5 +164,71 @@ describe('administration des comptes (US03)', () => {
     const desactive = await service.desactiver(7, ADMIN);
     expect(desactive.actif).toBe(false);
     expect(desactiver).toHaveBeenCalledWith(7, MAINTENANT);
+  });
+});
+
+describe('journal de la gestion des comptes (RG07, #88)', () => {
+  const ADMIN = { id: 1, role: 'ADMIN' as const };
+  const KEVIN: UtilisateurApi = { ...SOPHIE, id: 7, role: 'TECHNICIEN' };
+
+  it('US03 : journalise la création d’un compte, sans e-mail ni mot de passe provisoire', async () => {
+    const { service, journal } = creerService({
+      creerUtilisateur: vi.fn().mockResolvedValue(KEVIN),
+    });
+
+    const { motDePasseProvisoire } = await service.creer(
+      { email: KEVIN.email, nom: 'Hoarau', prenom: 'Kévin', role: 'TECHNICIEN' },
+      ADMIN,
+    );
+
+    expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+      type: 'COMPTE_CREE',
+      auteur: ADMIN,
+      utilisateurId: 7,
+      role: 'TECHNICIEN',
+    });
+    expect(JSON.stringify(journal.enregistrer.mock.calls)).not.toContain(motDePasseProvisoire);
+  });
+
+  it('US03 : ne journalise rien quand l’e-mail est déjà utilisé (409)', async () => {
+    const { service, journal } = creerService({
+      creerUtilisateur: vi.fn().mockResolvedValue(null),
+    });
+
+    await expect(
+      service.creer({ email: KEVIN.email, nom: 'H', prenom: 'K', role: 'TECHNICIEN' }, ADMIN),
+    ).rejects.toThrow(ConflictException);
+
+    expect(journal.enregistrer).not.toHaveBeenCalled();
+  });
+
+  it('US03 : journalise la désactivation d’un compte actif, après l’écriture en base', async () => {
+    const { service, depot, journal } = creerService({
+      trouverUtilisateur: vi.fn().mockResolvedValue(KEVIN),
+      desactiver: vi.fn().mockResolvedValue({ ...KEVIN, actif: false }),
+    });
+
+    await service.desactiver(7, ADMIN);
+
+    expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith({
+      type: 'COMPTE_DESACTIVE',
+      auteur: ADMIN,
+      utilisateurId: 7,
+    });
+    expect(journal.enregistrer.mock.invocationCallOrder[0]).toBeGreaterThan(
+      (depot as unknown as { desactiver: ReturnType<typeof vi.fn> }).desactiver.mock
+        .invocationCallOrder[0],
+    );
+  });
+
+  it('US03 : ne journalise pas un compte déjà désactivé, qui ne change pas', async () => {
+    const { service, journal } = creerService({
+      trouverUtilisateur: vi.fn().mockResolvedValue({ ...KEVIN, actif: false }),
+      desactiver: vi.fn().mockResolvedValue({ ...KEVIN, actif: false }),
+    });
+
+    await service.desactiver(7, ADMIN);
+
+    expect(journal.enregistrer).not.toHaveBeenCalled();
   });
 });

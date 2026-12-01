@@ -2,6 +2,8 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Horloge } from '../commun/horloge.js';
 import type { Role } from '../generated/prisma/client.ts';
+import { JournalDesActions } from '../journal/journal-des-actions.js';
+import { masquerEmail } from '../journal/masquer-email.js';
 import {
   AuthentificationRepository,
   type CompteAvecMotDePasse,
@@ -35,6 +37,7 @@ export class AuthentificationService {
     private readonly depot: AuthentificationRepository,
     private readonly jwt: JwtService,
     private readonly horloge: Horloge,
+    private readonly journal: JournalDesActions,
   ) {}
 
   /** US01. Même réponse, et même durée, pour un e-mail inconnu, un mot de passe faux ou un compte désactivé. */
@@ -45,16 +48,30 @@ export class AuthentificationService {
     const compte = await this.depot.trouverCompteParEmail(email);
     if (compte === null) {
       await simulerVerification(motDePasse);
+      await this.journal.enregistrer({
+        type: 'CONNEXION_ECHOUEE',
+        emailMasque: masquerEmail(email),
+      });
       throw new UnauthorizedException(IDENTIFIANTS_INCORRECTS);
     }
     // Le compte désactivé n'est refusé qu'après le calcul argon2 : la durée ne le trahit pas.
     const motDePasseValide = await verifierMotDePasse(motDePasse, compte.motDePasseHash);
     if (!motDePasseValide || !compte.actif) {
+      await this.journal.enregistrer({
+        type: 'CONNEXION_ECHOUEE',
+        emailMasque: masquerEmail(email),
+        utilisateurId: compte.id,
+      });
       throw new UnauthorizedException(IDENTIFIANTS_INCORRECTS);
     }
     const maintenant = this.horloge.maintenant();
     await this.depot.enregistrerConnexion(compte.id, maintenant);
     const jetonRafraichissement = await this.ouvrirSession(compte.id, maintenant);
+    // Après les écritures PostgreSQL : une session qui n'a pas pu s'ouvrir n'est pas journalisée.
+    await this.journal.enregistrer({
+      type: 'CONNEXION_REUSSIE',
+      auteur: { id: compte.id, role: compte.role },
+    });
     return {
       reponse: {
         accessToken: await this.signer(compte.id, compte.role),

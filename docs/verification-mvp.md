@@ -35,7 +35,7 @@ Recette faite le 30/11/2026 sur `develop` (a7d7e32), avec l'application lancée 
 | US24 | Ma tournée du jour sur téléphone (390 px), liens Appeler et Itinéraire, message sans tournée | Conforme |
 | US26 | Tableau de bord de l'administrateur sur une période | Conforme ; délai de traitement incohérent sur le seed : corrigé |
 
-Le journal MongoDB contient bien `STATUT_MODIFIE`, `INTERVENTION_ANNULEE` et `SIGNATURE_ENREGISTREE` après ces parcours. `COMPTE_CREE` et les connexions ne sont pas encore journalisés : c'est déjà noté dans `docs/api.md` (section « À faire »).
+Le journal MongoDB contient bien `STATUT_MODIFIE`, `INTERVENTION_ANNULEE` et `SIGNATURE_ENREGISTREE` après ces parcours. Les connexions et la gestion des comptes (`CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE`, `COMPTE_CREE`, `COMPTE_DESACTIVE`) ne l'étaient pas encore : corrigé depuis (#88).
 
 ## 3. Responsive et accessibilité
 

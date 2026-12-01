@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { type Collection, type Document, MongoClient } from 'mongodb';
 import { inject } from 'vitest';
+import { hacherMotDePasse } from '../src/authentification/mots-de-passe.js';
 import type { UtilisateurConnecte } from '../src/commun/autorisation/utilisateur-connecte.js';
 import { StatutIntervention, Urgence } from '../src/generated/prisma/client.ts';
 import {
@@ -501,6 +502,106 @@ describe('journal des actions dans MongoDB (e2e)', () => {
       const documents = await documentsUneFoisEcrits(1);
       expect(documents.map(({ action, auteur }) => ({ action, auteur }))).toEqual([
         { action: 'ACCES_REFUSE', auteur: { id: donnees.gestionnaire.id, role: 'GESTIONNAIRE' } },
+      ]);
+    });
+  });
+
+  describe('connexions et gestion des comptes (TS-02, #88)', () => {
+    const MOT_DE_PASSE = 'Plombier#2026!';
+
+    /** Les comptes de creerDonnees n'ont pas de vrai mot de passe : on en pose un. */
+    async function avecMotDePasse(compte: UtilisateurConnecte): Promise<void> {
+      await application.prisma.utilisateur.update({
+        where: { id: compte.id },
+        data: { motDePasseHash: await hacherMotDePasse(MOT_DE_PASSE) },
+      });
+    }
+
+    function connexion(email: string, motDePasse: string) {
+      return requetesEn(application.app).post('/auth/login').send({ email, motDePasse });
+    }
+
+    it('TS-02 : une connexion réussie écrit CONNEXION_REUSSIE avec son auteur, sans e-mail', async () => {
+      await avecMotDePasse(donnees.gestionnaire);
+
+      await connexion('gestion@test.re', MOT_DE_PASSE).expect(200);
+
+      expect(await journal.find({}, { projection: { _id: 0 } }).toArray()).toEqual([
+        {
+          date: MAINTENANT,
+          action: 'CONNEXION_REUSSIE',
+          auteur: { id: donnees.gestionnaire.id, role: 'GESTIONNAIRE' },
+          entite: { type: 'utilisateur', id: donnees.gestionnaire.id },
+        },
+      ]);
+    });
+
+    it('TS-02 : un mot de passe faux écrit CONNEXION_ECHOUEE avec l’e-mail masqué et le compte visé', async () => {
+      await avecMotDePasse(donnees.gestionnaire);
+
+      await connexion('gestion@test.re', 'Mauvais#MotDePasse1').expect(401);
+
+      expect(await journal.find({}, { projection: { _id: 0 } }).toArray()).toEqual([
+        {
+          date: MAINTENANT,
+          action: 'CONNEXION_ECHOUEE',
+          entite: { type: 'utilisateur', id: donnees.gestionnaire.id },
+          contexte: { emailMasque: 'g***@test.re' },
+        },
+      ]);
+    });
+
+    it('TS-02 : un e-mail inconnu écrit CONNEXION_ECHOUEE sans compte ni e-mail en clair', async () => {
+      await connexion('karim.benali@exemple.fr', MOT_DE_PASSE).expect(401);
+
+      const documents = await journal.find({}, { projection: { _id: 0 } }).toArray();
+      expect(documents).toEqual([
+        {
+          date: MAINTENANT,
+          action: 'CONNEXION_ECHOUEE',
+          entite: { type: 'utilisateur', id: null },
+          contexte: { emailMasque: 'k***@exemple.fr' },
+        },
+      ]);
+      expect(JSON.stringify(documents)).not.toContain('karim');
+    });
+
+    it('TS-02 : la création d’un compte écrit COMPTE_CREE, sans e-mail ni mot de passe provisoire', async () => {
+      const reponse = await requetesEn(application.app, donnees.admin)
+        .post('/users')
+        .send({ email: 'julie.roche@test.re', nom: 'Roche', prenom: 'Julie', role: 'TECHNICIEN' })
+        .expect(201);
+
+      const documents = await journal.find({}, { projection: { _id: 0 } }).toArray();
+      expect(documents).toEqual([
+        {
+          date: MAINTENANT,
+          action: 'COMPTE_CREE',
+          auteur: { id: donnees.admin.id, role: 'ADMIN' },
+          entite: { type: 'utilisateur', id: reponse.body.utilisateur.id },
+          apres: { role: 'TECHNICIEN', actif: true },
+        },
+      ]);
+      const texte = JSON.stringify(documents);
+      expect(texte).not.toContain(reponse.body.motDePasseProvisoire);
+      expect(texte).not.toContain('julie');
+    });
+
+    it('TS-02 : la désactivation d’un compte écrit COMPTE_DESACTIVE, une seule fois', async () => {
+      const url = `/users/${donnees.gestionnaire.id}/deactivate`;
+
+      await requetesEn(application.app, donnees.admin).post(url).expect(200);
+      await requetesEn(application.app, donnees.admin).post(url).expect(200);
+
+      expect(await journal.find({}, { projection: { _id: 0 } }).toArray()).toEqual([
+        {
+          date: MAINTENANT,
+          action: 'COMPTE_DESACTIVE',
+          auteur: { id: donnees.admin.id, role: 'ADMIN' },
+          entite: { type: 'utilisateur', id: donnees.gestionnaire.id },
+          avant: { actif: true },
+          apres: { actif: false },
+        },
       ]);
     });
   });

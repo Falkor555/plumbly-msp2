@@ -1512,7 +1512,7 @@ Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si abs
 - [x] **Swagger** : documentation interactive sur `/api/docs`, désactivée en production. Les corps de requête sont décrits à la main (`@ApiBody`) : la validation est écrite en fonctions (`*.validation.ts`), sans classes DTO dont Swagger pourrait tirer le schéma.
 - [ ] **Corps de requête dans Swagger** : les routes des clients (6) et des techniciens (3), et une route des interventions, n’ont pas de `@ApiBody` ; Swagger n’y propose donc pas de zone de saisie. L’API fonctionne, seule la documentation est incomplète.
 - [x] **Authentification** (card #13) : connexion, rafraîchissement avec rotation, déconnexion, profil, changement de mot de passe et gestion des comptes ; en-têtes de sécurité posés par Helmet.
-- [ ] **Journal des connexions et des comptes** : `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE`, `COMPTE_CREE` et `COMPTE_DESACTIVE` à enregistrer dans le journal des actions (card #27).
+- [x] **Journal des connexions et des comptes** (#88) : `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE` (e-mail masqué), `COMPTE_CREE` et `COMPTE_DESACTIVE` sont enregistrés après l'écriture PostgreSQL ; une désactivation d'un compte déjà désactivé n'écrit rien.
 - [ ] **Mot de passe oublié** (US04, Should) : `POST /auth/forgot-password` et `POST /auth/reset-password` ne sont pas développées ; elles dépendent de Mailpit.
 - [ ] **Mot de passe provisoire** : `mdpAChanger` n'est imposé que par le front ; l'API pourrait refuser les autres routes tant qu'il vaut `true`.
 - [ ] **Limiteur de débit** : l'import et l'export ne sont pas limités en nombre d'appels ; à traiter avec `@nestjs/throttler` en même temps que la connexion (#13).
