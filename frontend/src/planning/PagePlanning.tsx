@@ -6,6 +6,7 @@ import { useChargement } from '../commun/useChargement';
 import { BarrePlanning } from './BarrePlanning';
 import { FenetreAffectation } from './FenetreAffectation';
 import { FenetreDetailIntervention } from './FenetreDetailIntervention';
+import { FenetreInsertionUrgence } from './FenetreInsertionUrgence';
 import { FenetreOrdreTournee } from './FenetreOrdreTournee';
 import type { CaseAAffecter, TourneeAOrdonner } from './modele';
 import { deplacer, periodeAffichee, type Vue } from './navigation';
@@ -29,6 +30,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
   const [technicienId, setTechnicienId] = useState<number | null>(null);
   const [caseAAffecter, setCaseAAffecter] = useState<CaseAAffecter | null>(null);
   const [tourneeAOrdonner, setTourneeAOrdonner] = useState<TourneeAOrdonner | null>(null);
+  const [tourneeUrgence, setTourneeUrgence] = useState<TourneeAOrdonner | null>(null);
   const [interventionDetaillee, setInterventionDetaillee] = useState<Intervention | null>(null);
   const fermerDetail = useCallback(() => setInterventionDetaillee(null), []);
   const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -71,6 +73,14 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
   const fermerOrdre = useCallback(
     (planningModifie: boolean) => {
       setTourneeAOrdonner(null);
+      if (planningModifie) recharger();
+    },
+    [recharger],
+  );
+
+  const fermerUrgence = useCallback(
+    (planningModifie: boolean) => {
+      setTourneeUrgence(null);
       if (planningModifie) recharger();
     },
     [recharger],
@@ -141,6 +151,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
             techniciens={techniciensAffiches}
             onAffecter={setCaseAAffecter}
             onOrdonner={setTourneeAOrdonner}
+            onInsererUrgence={setTourneeUrgence}
             onOuvrirIntervention={setInterventionDetaillee}
           />
         ))}
@@ -158,6 +169,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
         <FenetreAffectation caseAAffecter={caseAAffecter} onFermer={fermerAffectation} />
       )}
       {tourneeAOrdonner && <FenetreOrdreTournee {...tourneeAOrdonner} onFermer={fermerOrdre} />}
+      {tourneeUrgence && <FenetreInsertionUrgence {...tourneeUrgence} onFermer={fermerUrgence} />}
     </main>
   );
 }

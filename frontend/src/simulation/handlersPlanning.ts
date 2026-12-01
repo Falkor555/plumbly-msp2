@@ -132,6 +132,91 @@ export function creerHandlersPlanning(
       return HttpResponse.json(versTournee(tournee.id));
     }),
 
+    // US25 : comme l'API, l'urgence va au rang demandé et les étapes suivantes qui la chevauchent
+    // sont décalées en cascade ; avec ?simulation=true, rien n'est modifié. Simplifié : les
+    // indisponibilités (RG10) ne sont pas contrôlées.
+    http.post(urlApi('/tours/:id/urgent-insertions'), async ({ params, request }) => {
+      const trouvee = trouverTournee(Number(params.id));
+      if (!trouvee) return erreur(404, 'Tournée introuvable.');
+      const simulation = new URL(request.url).searchParams.get('simulation') === 'true';
+      const corps = (await request.json()) as Required<Affectation>;
+      const indexAPlanifier = jeu.interventionsAPlanifier.findIndex(
+        ({ id }) => id === corps.interventionId,
+      );
+      if (indexAPlanifier === -1) return erreur(400, "Cette intervention n'est pas à planifier.");
+      const { tournee } = trouvee;
+      const rang = corps.ordreTournee;
+      const dernierRang = tournee.interventions.length + 1;
+      if (rang < 1 || rang > dernierRang) {
+        return erreur(400, `ordreTournee doit être compris entre 1 et ${dernierRang}.`);
+      }
+      const figee = tournee.interventions
+        .slice(rang - 1)
+        .find(({ statut }) => statut !== 'PLANIFIEE');
+      if (figee) {
+        return erreur(
+          400,
+          `Impossible d’insérer avant l’intervention n° ${figee.id} (${figee.statut}) : sa place ne peut plus changer.`,
+        );
+      }
+      const urgence = planifier(
+        jeu.interventionsAPlanifier[indexAPlanifier],
+        tournee.dateTournee,
+        heureMetier(corps.debutPrevu),
+        rang,
+      );
+      const finDeLUrgence = new Date(urgence.finPrevue as string);
+      const avant = tournee.interventions.slice(0, rang - 1);
+      const conflit = avant.find((etape) =>
+        chevauche(etape, new Date(urgence.debutPrevu as string), finDeLUrgence),
+      );
+      if (conflit) {
+        return erreur(
+          409,
+          `Le technicien a déjà l’intervention n° ${conflit.id} sur ce créneau (${creneau(conflit)}).`,
+        );
+      }
+
+      // Copies : en simulation, les étapes du jeu ne doivent pas bouger.
+      const suivantes = tournee.interventions.slice(rang - 1).map((etape) => ({ ...etape }));
+      const decalees: { interventionId: number; ancienDebut: string; nouveauDebut: string }[] = [];
+      let finPrecedente = finDeLUrgence;
+      for (const etape of suivantes) {
+        const duree = etape.dureeEstimeeMin * 60_000;
+        const debut = new Date(etape.debutPrevu as string);
+        if (debut >= finPrecedente) {
+          finPrecedente = new Date(debut.getTime() + duree);
+          continue;
+        }
+        decalees.push({
+          interventionId: etape.id,
+          ancienDebut: etape.debutPrevu as string,
+          nouveauDebut: finPrecedente.toISOString(),
+        });
+        etape.debutPrevu = finPrecedente.toISOString();
+        finPrecedente = new Date(finPrecedente.getTime() + duree);
+        etape.finPrevue = finPrecedente.toISOString();
+      }
+      const apresFermeture = suivantes
+        .filter(({ id }) => decalees.some(({ interventionId }) => interventionId === id))
+        .filter(({ finPrevue }) => heureMetier(finPrevue as string) > '19:00')
+        .map(({ id }) => id);
+      const interventions = [...avant, urgence, ...suivantes].map((etape, index) => ({
+        ...etape,
+        ordreTournee: index + 1,
+      }));
+      if (!simulation) {
+        jeu.interventionsAPlanifier.splice(indexAPlanifier, 1);
+        tournee.interventions = interventions;
+      }
+      return HttpResponse.json({
+        simulation,
+        tournee: { ...versTournee(tournee.id), interventions },
+        decalees,
+        apresFermeture,
+      });
+    }),
+
     // RG04 : comme l'API, seule une intervention planifiée se retire ; les suivantes remontent.
     http.delete(urlApi('/tours/:id/interventions/:interventionId'), ({ params }) => {
       const trouvee = trouverTournee(Number(params.id));
