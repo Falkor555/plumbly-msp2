@@ -1,10 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Intervention } from '../api/types';
 import {
   creerJeuDeDemonstration,
   type JeuDeDemonstration,
+  planifier,
 } from '../simulation/donneesDemonstration';
 import { creerHandlersPlanning } from '../simulation/handlersPlanning';
 import { serveurApi, urlApi } from '../test/msw/serveur';
@@ -12,6 +14,7 @@ import { PagePlanning } from './PagePlanning';
 
 const LUNDI = '2026-11-23';
 const MERCREDI = '2026-11-25';
+const MARDI = '2026-11-24';
 
 let requetesPlanning: URLSearchParams[];
 
@@ -343,5 +346,47 @@ describe("détail d'une intervention du planning", () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(blocChauffeEau).toHaveFocus();
+  });
+  it('US22 : propose « Ordre » en vue jour seulement pour une tournée d’au moins deux étapes', async () => {
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+
+    await utilisateur.click(screen.getByRole('button', { name: 'jour' }));
+
+    expect(
+      await screen.findByRole('button', { name: /^Ordre de la tournée de Jean Rivière/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Ordre de la tournée de Marie Técher/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US22 : enregistre le nouvel ordre depuis la vue jour et relit le planning', async () => {
+    const jeu: JeuDeDemonstration = creerJeuDeDemonstration(LUNDI);
+    const debouchage = jeu.interventionsAPlanifier.shift() as Intervention;
+    jeu.techniciens[1].tournees[0].interventions.push(planifier(debouchage, MARDI, '14:00', 2));
+    serveurApi.use(...creerHandlersPlanning(jeu, { urlApi, aujourdhui: () => MARDI }));
+    const utilisateur = userEvent.setup();
+    render(<PagePlanning aujourdhui={MARDI} />);
+    await screen.findByRole('rowheader', { name: /Marie Técher/ });
+    await utilisateur.click(screen.getByRole('button', { name: 'jour' }));
+
+    await utilisateur.click(
+      await screen.findByRole('button', { name: /^Ordre de la tournée de Marie Técher/ }),
+    );
+    const fenetre = screen.getByRole('dialog', { name: 'Ordre de la tournée' });
+    await utilisateur.click(
+      within(fenetre).getByRole('button', { name: 'Monter Rosemay Nativel' }),
+    );
+    await utilisateur.click(within(fenetre).getByRole('button', { name: 'Enregistrer l’ordre' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => {
+      const tournee = screen.getByRole('list', { name: 'Tournée de Marie Técher' });
+      const etapes = within(tournee).getAllByRole('listitem');
+      expect(etapes[0]).toHaveTextContent('Étape 1 : 14:00');
+      expect(etapes[1]).toHaveTextContent('Étape 2 : 09:00');
+    });
   });
 });

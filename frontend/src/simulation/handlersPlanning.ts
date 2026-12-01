@@ -161,6 +161,37 @@ export function creerHandlersPlanning(
       return HttpResponse.json(versTournee(tournee.id));
     }),
 
+    // US22 : mêmes refus que l'API (regles-planification.ts, nouveauxRangs).
+    http.put(urlApi('/tours/:id/order'), async ({ params, request }) => {
+      const trouvee = trouverTournee(Number(params.id));
+      if (!trouvee) return erreur(404, 'Tournée introuvable.');
+      const { tournee } = trouvee;
+      const { interventionIds } = (await request.json()) as { interventionIds: number[] };
+      const nouvelOrdre = interventionIds.flatMap(
+        (id) => tournee.interventions.find((intervention) => intervention.id === id) ?? [],
+      );
+      const memeContenu =
+        interventionIds.length === tournee.interventions.length &&
+        nouvelOrdre.length === interventionIds.length &&
+        new Set(interventionIds).size === interventionIds.length;
+      if (!memeContenu) {
+        return erreur(
+          400,
+          'Le nouvel ordre doit contenir exactement les interventions de la tournée, une seule fois chacune.',
+        );
+      }
+      const deplacee = nouvelOrdre.find(
+        (intervention, index) =>
+          intervention.statut !== 'PLANIFIEE' && intervention.ordreTournee !== index + 1,
+      );
+      if (deplacee) {
+        return erreur(400, `L’intervention n° ${deplacee.id} ne peut plus changer de place.`);
+      }
+      nouvelOrdre.forEach((intervention, index) => (intervention.ordreTournee = index + 1));
+      tournee.interventions = nouvelOrdre;
+      return HttpResponse.json(versTournee(tournee.id));
+    }),
+
     http.get(urlApi('/interventions'), () => {
       const liste: ListePaginee<Intervention> = {
         data: jeu.interventionsAPlanifier,

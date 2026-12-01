@@ -44,16 +44,18 @@ function technicien({
 
 function afficher(marie = technicien()) {
   const onAffecter = vi.fn();
+  const onOrdonner = vi.fn();
   const onOuvrirIntervention = vi.fn();
   render(
     <PlanningJour
       jour={MARDI}
       techniciens={[marie]}
       onAffecter={onAffecter}
+      onOrdonner={onOrdonner}
       onOuvrirIntervention={onOuvrirIntervention}
     />,
   );
-  return { onAffecter, onOuvrirIntervention, utilisateur: userEvent.setup() };
+  return { onAffecter, onOrdonner, onOuvrirIntervention, utilisateur: userEvent.setup() };
 }
 
 /** Bloc positionné sur la frise qui contient l'indisponibilité affichée. */
