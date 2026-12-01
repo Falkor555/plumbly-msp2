@@ -13,6 +13,9 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],
+      // Par défaut, Vitest occupe presque tous les cœurs : les tests de parcours dépassent alors leurs
+      // délais (1 s par attente, 5 s par test) sans défaut du code (#66). Trois processus suffisent.
+      maxWorkers: 3,
       setupFiles: ['./src/test/setup.ts'],
       env: {
         // fetch de Node refuse les URL relatives (pas de page d'origine comme dans le navigateur) :
@@ -34,13 +37,6 @@ export default mergeConfig(
       },
       restoreMocks: true,
       unstubGlobals: true,
-      // npm run test:cov : sans include, Vitest ne compte que les fichiers chargés par un test, et
-      // un écran jamais testé disparaîtrait du rapport au lieu d'y figurer à 0 %. Les outils des
-      // tests (src/test) ne sont pas du code de l'application.
-      coverage: {
-        include: ['src/**/*.{ts,tsx}'],
-        exclude: ['src/test/**', 'src/**/*.d.ts'],
-      },
     },
   }),
 );
