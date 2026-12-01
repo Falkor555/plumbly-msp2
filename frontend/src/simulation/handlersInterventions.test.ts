@@ -80,3 +80,30 @@ describe('historique simulé (US19)', () => {
     });
   });
 });
+
+describe('export simulé (US29)', () => {
+  it('US29 : propose un CSV daté du jour à La Réunion, BOM compris, avec les colonnes du contrat', async () => {
+    const reponse = await appeler('GET', '/interventions/export?statut=PLANIFIEE');
+
+    expect(reponse.status).toBe(200);
+    expect(reponse.headers.get('Content-Disposition')).toBe(
+      'attachment; filename="interventions-2026-11-23.csv"',
+    );
+    const octets = new Uint8Array(await reponse.arrayBuffer());
+    expect([...octets.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const lignes = new TextDecoder().decode(octets).split('\r\n').slice(0, -1);
+    expect(lignes[0]).toBe(
+      'id;cree_le;client;code_postal;ville;type_intervention;description;urgence;statut;duree_estimee_min;debut_prevu;technicien;ordre_tournee;terminee_le;signee',
+    );
+    const interventions =
+      jeu.interventionsAPlanifier.length +
+      jeu.techniciens.flatMap(({ tournees }) => tournees.flatMap((t) => t.interventions)).length;
+    expect(lignes).toHaveLength(1 + interventions);
+    const [technicien] = jeu.techniciens.filter(({ tournees }) =>
+      tournees.some((t) => t.interventions.some(({ id }) => id === 1)),
+    );
+    const colonnes = lignes.find((ligne) => ligne.startsWith('1;'))?.split(';');
+    expect(colonnes?.[11]).toBe(`${technicien.prenom} ${technicien.nom}`);
+    expect(colonnes?.[14]).toBe('non');
+  });
+});

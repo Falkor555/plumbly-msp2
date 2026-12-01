@@ -7,12 +7,15 @@ import type {
   PersonneResume,
   StatutIntervention,
 } from '../api/types';
+import { jourMetier } from '../commun/dates';
+import { BOM, type CelluleCsv, ecrireCsv } from './csvSimule';
 import type { JeuDeDemonstration } from './donneesDemonstration';
 
 /*
  * Simulation en mémoire des routes de terrain (docs/api.md, 6.3) : démarrer, terminer avec ou
  * sans signature, compléter le compte rendu, lire la signature ; et, pour le bureau, l'historique
- * des statuts (US19). Seules les règles qui changent ce que voit l'écran sont reprises, avec les messages de l'API ; les vraies règles sont dans le back.
+ * des statuts (US19) et l'export CSV de la liste (US29). Seules les règles qui changent ce
+ * que voit l'écran sont reprises, avec les messages de l'API ; les vraies règles sont dans le back.
  */
 
 const STATUTS_EN_TOUTES_LETTRES: Record<StatutIntervention, string> = {
@@ -25,6 +28,49 @@ const STATUTS_EN_TOUTES_LETTRES: Record<StatutIntervention, string> = {
 
 // L'empreinte n'est pas calculée ici : seul le serveur en a besoin.
 const EMPREINTE_FICTIVE = '3f8a'.repeat(16);
+
+/** Colonnes de GET /interventions/export (docs/api.md 6.12), sans coordonnées du client. */
+const COLONNES_EXPORT_INTERVENTIONS = [
+  'id',
+  'cree_le',
+  'client',
+  'code_postal',
+  'ville',
+  'type_intervention',
+  'description',
+  'urgence',
+  'statut',
+  'duree_estimee_min',
+  'debut_prevu',
+  'technicien',
+  'ordre_tournee',
+  'terminee_le',
+  'signee',
+];
+
+/** Le technicien vient de la tournée qui contient l'intervention : le jeu ne le recopie pas. */
+function versLigneExport(
+  intervention: Intervention,
+  technicien: PersonneResume | null,
+): CelluleCsv[] {
+  return [
+    intervention.id,
+    intervention.creeLe,
+    intervention.client.nomAffiche,
+    intervention.adresse.codePostal,
+    intervention.adresse.ville,
+    intervention.type.libelle,
+    intervention.description,
+    intervention.urgence,
+    intervention.statut,
+    intervention.dureeEstimeeMin,
+    intervention.debutPrevu,
+    technicien ? `${technicien.prenom} ${technicien.nom}` : null,
+    intervention.ordreTournee,
+    intervention.termineeLe,
+    intervention.signature ? 'oui' : 'non',
+  ];
+}
 
 type Auteur = NonNullable<EntreeHistorique['auteur']>;
 
@@ -107,7 +153,30 @@ export function creerHandlersInterventions(
     );
   }
 
+  function lignesDeLExport(): CelluleCsv[][] {
+    const enTournee = jeu.techniciens.flatMap((technicien) =>
+      technicien.tournees.flatMap((tournee) =>
+        tournee.interventions.map((intervention) => versLigneExport(intervention, technicien)),
+      ),
+    );
+    const aPlanifier = jeu.interventionsAPlanifier.map((intervention) =>
+      versLigneExport(intervention, null),
+    );
+    return [...aPlanifier, ...enTournee];
+  }
+
   return [
+    // Avant GET /interventions/:id, qui lirait « export » comme un identifiant. Les filtres ne
+    // sont pas repris : la liste simulée (handlersPlanning.ts) ne filtre pas non plus.
+    http.get(urlApi('/interventions/export'), () => {
+      return HttpResponse.text(BOM + ecrireCsv(COLONNES_EXPORT_INTERVENTIONS, lignesDeLExport()), {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="interventions-${jourMetier(maintenant())}.csv"`,
+        },
+      });
+    }),
+
     http.get(urlApi('/interventions/:id/history'), ({ params }) => {
       const trouvee = trouverDansUneTournee(Number(params.id));
       if (!trouvee) return erreur(404, 'Intervention introuvable.');

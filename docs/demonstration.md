@@ -33,7 +33,7 @@ L'heure de la démonstration change quelques badges : après 14 h 15, l'entretie
 | 3:00 | Gestionnaire | « + Affecter » chez Sarah, **mercredi** (congés), fuite du syndic à 08:00 | Refus « Le technicien est indisponible du … (Congés) » | US20, RG10 |
 | 3:45 | Gestionnaire | « + Affecter » chez Mathieu, **demain**, même intervention à 09:00 | Refus : créneau déjà occupé par le chauffe-eau de 8 h à 11 h | RG09 |
 | 4:30 | Gestionnaire | « + Affecter » chez Sarah, **demain**, 08:00 | Tournée créée, intervention planifiée ; l'alerte d'urgence disparaît du tableau de bord | US20, US21, US25 |
-| 5:15 | Gestionnaire | Interventions : filtre « Technicien » = Kévin Hoarau | Filtres combinés, gardés au rechargement | US15 |
+| 5:15 | Gestionnaire | Interventions : filtre « Technicien » = Kévin Hoarau, puis « Exporter en CSV » | Filtres combinés, gardés au rechargement ; fichier `interventions-AAAA-MM-JJ.csv` des seules lignes filtrées, lisible dans Excel | US15, US29 |
 | 5:45 | Gestionnaire | Clients : taper `techer`, puis `barachois` ; ouvrir la Boulangerie du Barachois | Recherche sans accent ni casse ; fiche avec adresses et historique (intervention en cours de Kévin, débouchage terminé par Mathieu) | US08, US09 |
 | 7:00 | Technicien `kevin.hoarau@plumbly.test`, fenêtre téléphone | Se connecter | « Ma tournée du jour » : 3 étapes dans l'ordre, liens Appeler et Itinéraire, accès | US24 |
 | 7:45 | Technicien | Étape 2 (Boulangerie, en cours) : « Terminer l'intervention » ; compte rendu, nom du signataire, signature au doigt ; « Faire signer et terminer » | Clôture signée ; badge Terminée | US17, US33, RG03, RG30 |
@@ -46,7 +46,7 @@ L'heure de la démonstration change quelques badges : après 14 h 15, l'entretie
 | 13:45 | Bureau | Se déconnecter, puis bouton « Précédent » du navigateur | Aucune page protégée ne revient | US02 |
 | 14:15 | — | Conclusion | Ce qui reste : écran des comptes (US03), réordonnancement (US22, #75), assistant IA désactivé par défaut | |
 
-Si le temps manque, sauter dans cet ordre : la recherche de clients (5:45), le filtre des interventions (5:15), l'historique des statuts (12:15).
+Si le temps manque, sauter dans cet ordre : la recherche de clients (5:45), le filtre et l'export des interventions (5:15), l'historique des statuts (12:15).
 
 ## 3. Ce que le jeu de données garantit
 
