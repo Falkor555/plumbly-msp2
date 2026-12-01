@@ -34,6 +34,13 @@ export default mergeConfig(
       },
       restoreMocks: true,
       unstubGlobals: true,
+      // npm run test:cov : sans include, Vitest ne compte que les fichiers chargés par un test, et
+      // un écran jamais testé disparaîtrait du rapport au lieu d'y figurer à 0 %. Les outils des
+      // tests (src/test) ne sont pas du code de l'application.
+      coverage: {
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/test/**', 'src/**/*.d.ts'],
+      },
     },
   }),
 );
