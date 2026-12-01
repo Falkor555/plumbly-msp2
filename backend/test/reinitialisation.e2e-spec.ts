@@ -1,6 +1,7 @@
 import { type Collection, MongoClient } from 'mongodb';
 import type { Response } from 'supertest';
 import { inject } from 'vitest';
+import { AuthentificationRepository } from '../src/authentification/authentification.repository.js';
 import { hacherJeton } from '../src/authentification/jetons.js';
 import { hacherMotDePasse } from '../src/authentification/mots-de-passe.js';
 import { ReinitialisationRepository } from '../src/authentification/reinitialisation.repository.js';
@@ -349,5 +350,99 @@ describe('POST /auth/reset-password (US04)', () => {
         entite: { type: 'utilisateur', id: idSophie },
       },
     ]);
+  });
+});
+
+describe('liens en attente et sessions après un changement du compte (US04)', () => {
+  const ADMIN = { id: 9_000, role: 'ADMIN' as const };
+  const enAdmin = () => requetesEn(application.app, ADMIN);
+  const enSophie = () => requetesEn(application.app, { id: idSophie, role: 'GESTIONNAIRE' });
+
+  async function lienEnAttente(): Promise<string> {
+    await demander(SOPHIE).expect(204);
+    return jetonDeLEmail(1);
+  }
+
+  it('US04 : un changement de mot de passe depuis « Mon compte » annule le lien en attente', async () => {
+    const jeton = await lienEnAttente();
+
+    await enSophie()
+      .patch('/users/me/password')
+      .send({ ancienMotDePasse: ANCIEN_MOT_DE_PASSE, nouveauMotDePasse: 'Choisi#Moi-Meme4' })
+      .expect(204);
+
+    expect((await reinitialiser(jeton).expect(400)).body).toEqual(LIEN_INVALIDE);
+    await connecter('Choisi#Moi-Meme4').expect(200);
+  });
+
+  it('US04 : un changement d’e-mail par l’administrateur annule le lien envoyé à l’ancienne adresse', async () => {
+    const jeton = await lienEnAttente();
+
+    await enAdmin().patch(`/users/${idSophie}`).send({ email: 'sophie.m@test.re' }).expect(200);
+
+    expect((await reinitialiser(jeton).expect(400)).body).toEqual(LIEN_INVALIDE);
+    await connecter(ANCIEN_MOT_DE_PASSE, 'sophie.m@test.re').expect(200);
+  });
+
+  it('US04 : une modification sans changement d’e-mail laisse le lien utilisable', async () => {
+    const jeton = await lienEnAttente();
+
+    await enAdmin().patch(`/users/${idSophie}`).send({ prenom: 'Sophia' }).expect(200);
+
+    await reinitialiser(jeton).expect(204);
+  });
+
+  it('US04 : un lien envoyé avant une désactivation ne sert plus après la réactivation', async () => {
+    const jeton = await lienEnAttente();
+
+    await enAdmin().post(`/users/${idSophie}/deactivate`).expect(200);
+    await enAdmin().post(`/users/${idSophie}/activate`).expect(200);
+
+    expect((await reinitialiser(jeton).expect(400)).body).toEqual(LIEN_INVALIDE);
+    await connecter(ANCIEN_MOT_DE_PASSE).expect(200);
+  });
+
+  it('US04 : une connexion vérifiée avec l’ancien mot de passe n’ouvre pas de session après la réinitialisation', async () => {
+    const depot = application.app.get(AuthentificationRepository);
+    // Empreinte lue au début de la connexion, avant la réinitialisation qui la remplace.
+    const { motDePasseHash: empreinteLue } = await prisma.utilisateur.findUniqueOrThrow({
+      where: { id: idSophie },
+    });
+    await reinitialiser(await lienEnAttente()).expect(204);
+    const avant = await etatDeLaBase();
+
+    const ouverte = await depot.ouvrirSession({
+      idUtilisateur: idSophie,
+      empreinteLue,
+      hashJeton: hacherJeton('session-tardive'),
+      expireLe: DANS_TRENTE_MINUTES,
+      le: MAINTENANT,
+    });
+
+    expect(ouverte).toBe(false);
+    expect(await etatDeLaBase()).toEqual(avant);
+  });
+
+  it('US04 : la même ouverture de session réussit si le mot de passe n’a pas changé', async () => {
+    const depot = application.app.get(AuthentificationRepository);
+    const { motDePasseHash: empreinteLue } = await prisma.utilisateur.findUniqueOrThrow({
+      where: { id: idSophie },
+    });
+
+    const ouverte = await depot.ouvrirSession({
+      idUtilisateur: idSophie,
+      empreinteLue,
+      hashJeton: hacherJeton('session-normale'),
+      expireLe: DANS_TRENTE_MINUTES,
+      le: MAINTENANT,
+    });
+
+    expect(ouverte).toBe(true);
+    expect(await prisma.jetonRafraichissement.count({ where: { idUtilisateur: idSophie } })).toBe(
+      1,
+    );
+    expect(
+      (await prisma.utilisateur.findUniqueOrThrow({ where: { id: idSophie } })).derniereConnexion,
+    ).toEqual(MAINTENANT);
   });
 });

@@ -53,8 +53,7 @@ function jetonStocke(modification: Partial<JetonStocke> = {}): JetonStocke {
 function creerService(remplacements: Record<string, unknown> = {}) {
   const depot = {
     trouverCompteParEmail: vi.fn().mockResolvedValue(null),
-    enregistrerConnexion: vi.fn().mockResolvedValue(undefined),
-    creerJetonRafraichissement: vi.fn().mockResolvedValue(undefined),
+    ouvrirSession: vi.fn().mockResolvedValue(true),
     trouverJetonRafraichissement: vi.fn().mockResolvedValue(null),
     remplacerJetonRafraichissement: vi.fn().mockResolvedValue(true),
     revoquerJetonRafraichissement: vi.fn().mockResolvedValue(undefined),
@@ -85,11 +84,26 @@ describe('connexion (US01)', () => {
     });
     expect(session.reponse.expiresIn).toBe(900);
     expect(session.reponse.utilisateur).not.toHaveProperty('motDePasseHash');
-    expect(depot.enregistrerConnexion).toHaveBeenCalledWith(3, MAINTENANT);
-    expect(depot.creerJetonRafraichissement).toHaveBeenCalledWith(
-      3,
-      hacherJeton(session.jetonRafraichissement),
-      new Date(MAINTENANT.getTime() + DUREE_JETON_RAFRAICHISSEMENT_MS),
+    expect(depot.ouvrirSession).toHaveBeenCalledExactlyOnceWith({
+      idUtilisateur: 3,
+      empreinteLue: compte().motDePasseHash,
+      hashJeton: hacherJeton(session.jetonRafraichissement),
+      expireLe: new Date(MAINTENANT.getTime() + DUREE_JETON_RAFRAICHISSEMENT_MS),
+      le: MAINTENANT,
+    });
+  });
+
+  it('US04 : refuse avec le message générique, et journalise l’échec, si le mot de passe a changé pendant la vérification', async () => {
+    const { service, journal } = creerService({
+      trouverCompteParEmail: vi.fn().mockResolvedValue(compte()),
+      ouvrirSession: vi.fn().mockResolvedValue(false),
+    });
+
+    await expect(
+      service.connecter({ email: compte().email, motDePasse: MOT_DE_PASSE }),
+    ).rejects.toThrow(new UnauthorizedException('E-mail ou mot de passe incorrect.'));
+    expect(journal.enregistrer).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ type: 'CONNEXION_ECHOUEE', utilisateurId: 3 }),
     );
   });
 
@@ -103,7 +117,7 @@ describe('connexion (US01)', () => {
     await expect(service.connecter({ email: 'x@exemple.fr', motDePasse })).rejects.toThrow(
       new UnauthorizedException('E-mail ou mot de passe incorrect.'),
     );
-    expect(depot.creerJetonRafraichissement).not.toHaveBeenCalled();
+    expect(depot.ouvrirSession).not.toHaveBeenCalled();
   });
 
   it('refuse un compte désactivé avec le même message', async () => {
@@ -129,7 +143,7 @@ describe('journal des connexions (RG07, #88)', () => {
       auteur: { id: 3, role: 'GESTIONNAIRE' },
     });
     expect(journal.enregistrer.mock.invocationCallOrder[0]).toBeGreaterThan(
-      depot.creerJetonRafraichissement.mock.invocationCallOrder[0],
+      depot.ouvrirSession.mock.invocationCallOrder[0],
     );
   });
 
