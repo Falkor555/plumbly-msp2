@@ -75,6 +75,26 @@ export interface SignatureIntervention extends ResumeSignature {
   image: string;
 }
 
+/** Action d'une entrée de l'historique d'une intervention (journal des actions, RG07). */
+export type ActionHistorique = 'STATUT_MODIFIE' | 'INTERVENTION_ANNULEE' | 'SIGNATURE_ENREGISTREE';
+
+/** Entrée de GET /interventions/:id/history (US19, docs/api.md 6.3). */
+export interface EntreeHistorique {
+  date: DateHeureIso;
+  action: ActionHistorique;
+  /** null pour une entrée sans auteur ; nom et prenom à null si le compte n'existe plus. */
+  auteur: {
+    id: number;
+    nom: string | null;
+    prenom: string | null;
+    role: 'ADMIN' | 'GESTIONNAIRE' | 'TECHNICIEN';
+  } | null;
+  avant?: { statut?: StatutIntervention };
+  apres?: { statut?: StatutIntervention };
+  /** Motif d'une annulation, empreinte d'une signature. */
+  contexte?: { motif?: string; empreinte?: string };
+}
+
 /**
  * Corps de POST /interventions/:id/complete. Avec une signature, le compte rendu est obligatoire
  * (RG31) ; sans, il est facultatif.

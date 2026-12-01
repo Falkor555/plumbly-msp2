@@ -1,21 +1,50 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
-import { PageClients } from './clients/PageClients';
-import { PageFicheClient } from './clients/PageFicheClient';
+import { EcranChargement } from './commun/EcranChargement';
 import { PageConnexion } from './connexion/PageConnexion';
 import { FournisseurGuide } from './guide/FournisseurGuide';
-import { PageFicheIntervention } from './interventions/PageFicheIntervention';
-import { PageInterventions } from './interventions/PageInterventions';
-import { PageNouvelleIntervention } from './interventions/PageNouvelleIntervention';
-import { PageMaTournee } from './ma-tournee/PageMaTournee';
 import { MiseEnPage } from './mise-en-page/MiseEnPage';
 import { PageMotDePasse } from './mot-de-passe/PageMotDePasse';
-import { PagePlanning } from './planning/PagePlanning';
 import { FournisseurSession } from './session/FournisseurSession';
 import { RedirectionAccueil } from './session/RedirectionAccueil';
 import { RouteProtegee } from './session/RouteProtegee';
-import { PageTableauDeBord } from './tableau-de-bord/PageTableauDeBord';
-import { PageFicheTechnicien } from './techniciens/PageFicheTechnicien';
-import { PageTechniciens } from './techniciens/PageTechniciens';
+
+// Écrans chargés à la demande : la page de connexion ne télécharge pas le code du planning,
+// et un technicien ne télécharge pas les écrans du bureau (et inversement).
+const PageClients = lazy(() =>
+  import('./clients/PageClients').then((m) => ({ default: m.PageClients })),
+);
+const PageFicheClient = lazy(() =>
+  import('./clients/PageFicheClient').then((m) => ({ default: m.PageFicheClient })),
+);
+const PageFicheIntervention = lazy(() =>
+  import('./interventions/PageFicheIntervention').then((m) => ({
+    default: m.PageFicheIntervention,
+  })),
+);
+const PageInterventions = lazy(() =>
+  import('./interventions/PageInterventions').then((m) => ({ default: m.PageInterventions })),
+);
+const PageNouvelleIntervention = lazy(() =>
+  import('./interventions/PageNouvelleIntervention').then((m) => ({
+    default: m.PageNouvelleIntervention,
+  })),
+);
+const PageMaTournee = lazy(() =>
+  import('./ma-tournee/PageMaTournee').then((m) => ({ default: m.PageMaTournee })),
+);
+const PagePlanning = lazy(() =>
+  import('./planning/PagePlanning').then((m) => ({ default: m.PagePlanning })),
+);
+const PageTableauDeBord = lazy(() =>
+  import('./tableau-de-bord/PageTableauDeBord').then((m) => ({ default: m.PageTableauDeBord })),
+);
+const PageFicheTechnicien = lazy(() =>
+  import('./techniciens/PageFicheTechnicien').then((m) => ({ default: m.PageFicheTechnicien })),
+);
+const PageTechniciens = lazy(() =>
+  import('./techniciens/PageTechniciens').then((m) => ({ default: m.PageTechniciens })),
+);
 
 const ROLES_BUREAU = ['ADMIN', 'GESTIONNAIRE'] as const;
 const ROLES_TERRAIN = ['TECHNICIEN'] as const;
@@ -29,29 +58,31 @@ export default function App() {
     <BrowserRouter>
       <FournisseurSession>
         <FournisseurGuide>
-          <Routes>
-            <Route path="/connexion" element={<PageConnexion />} />
-            <Route path="/mot-de-passe" element={<PageMotDePasse />} />
-            <Route element={<RouteProtegee roles={ROLES_BUREAU} />}>
-              <Route element={<MiseEnPage />}>
-                <Route path="/tableau-de-bord" element={<PageTableauDeBord />} />
-                <Route path="/planning" element={<PagePlanning />} />
-                <Route path="/interventions" element={<PageInterventions />} />
-                <Route path="/interventions/nouvelle" element={<PageNouvelleIntervention />} />
-                <Route path="/interventions/:id" element={<PageFicheIntervention />} />
-                <Route path="/clients" element={<PageClients />} />
-                <Route path="/clients/:id" element={<PageFicheClient />} />
-                <Route path="/techniciens" element={<PageTechniciens />} />
-                <Route path="/techniciens/:id" element={<PageFicheTechnicien />} />
+          <Suspense fallback={<EcranChargement />}>
+            <Routes>
+              <Route path="/connexion" element={<PageConnexion />} />
+              <Route path="/mot-de-passe" element={<PageMotDePasse />} />
+              <Route element={<RouteProtegee roles={ROLES_BUREAU} />}>
+                <Route element={<MiseEnPage />}>
+                  <Route path="/tableau-de-bord" element={<PageTableauDeBord />} />
+                  <Route path="/planning" element={<PagePlanning />} />
+                  <Route path="/interventions" element={<PageInterventions />} />
+                  <Route path="/interventions/nouvelle" element={<PageNouvelleIntervention />} />
+                  <Route path="/interventions/:id" element={<PageFicheIntervention />} />
+                  <Route path="/clients" element={<PageClients />} />
+                  <Route path="/clients/:id" element={<PageFicheClient />} />
+                  <Route path="/techniciens" element={<PageTechniciens />} />
+                  <Route path="/techniciens/:id" element={<PageFicheTechnicien />} />
+                </Route>
               </Route>
-            </Route>
-            <Route element={<RouteProtegee roles={ROLES_TERRAIN} />}>
-              <Route element={<MiseEnPage />}>
-                <Route path="/ma-tournee" element={<PageMaTournee />} />
+              <Route element={<RouteProtegee roles={ROLES_TERRAIN} />}>
+                <Route element={<MiseEnPage />}>
+                  <Route path="/ma-tournee" element={<PageMaTournee />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="*" element={<RedirectionAccueil />} />
-          </Routes>
+              <Route path="*" element={<RedirectionAccueil />} />
+            </Routes>
+          </Suspense>
         </FournisseurGuide>
       </FournisseurSession>
     </BrowserRouter>
