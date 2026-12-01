@@ -6,6 +6,13 @@ export interface IdentifiantsConnexion {
   motDePasse: string;
 }
 
+/** POST /auth/reset-password, une fois validé (US04). */
+export interface NouveauMotDePasse {
+  /** Jeton du lien reçu par e-mail, jamais stocké ni journalisé en clair. */
+  jeton: string;
+  nouveauMotDePasse: string;
+}
+
 /** Compte renvoyé à la connexion : de quoi rediriger selon le rôle (contrat d'API, 6.1). */
 export interface UtilisateurConnecteApi {
   id: number;

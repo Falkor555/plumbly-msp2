@@ -68,7 +68,7 @@ Pour une erreur de validation, `message` contient la liste des champs en erreur 
 | `404` | Ressource introuvable | Intervention inexistante |
 | `409` | Conflit avec l'état existant | Créneau déjà occupé, e-mail déjà utilisé, deuxième tournée le même jour |
 | `413` | Corps de requête de plus de 100 Ko, ou de plus de 1,5 Mo sur `/clients/import` et `/clients/import/analysis` | Signature trop lourde, fichier CSV de plus de 1 Mo envoyé à l'import ; le serveur répond `{ "statusCode": 413, "message": "request entity too large" }`, sans liste de champs |
-| `429` | Trop de requêtes | 5 échecs de connexion pour le même e-mail en 15 minutes ; plus de 10 analyses par l'assistant de saisie en une minute |
+| `429` | Trop de requêtes | 5 échecs de connexion pour le même e-mail en 15 minutes ; plus de 3 demandes de réinitialisation du mot de passe ; plus de 10 analyses par l'assistant de saisie en une minute |
 | `500` | Erreur interne | Message générique, sans détail technique |
 
 Un message d'erreur ne révèle jamais d'information sensible : pas de trace technique, pas de requête SQL, et un message unique « E-mail ou mot de passe incorrect » à la connexion.
@@ -278,25 +278,32 @@ Réponse `204` **dans tous les cas**, que l'e-mail existe ou non, pour ne pas r�
 
 | Erreur | Cas |
 | --- | --- |
-| `400` | E-mail mal formé |
-| `429` | Plus de 3 demandes en 15 minutes |
+| `400` | E-mail absent ou mal formé, champ inconnu |
+| `429` | Plus de 3 demandes pour le même e-mail depuis la même adresse IP, ou plus de 20 demandes depuis la même adresse IP, en 15 minutes : « Trop de demandes de réinitialisation : réessayer dans 15 minutes. » Une demande compte que l'e-mail existe ou non ; un `400` ne compte pas |
 
-Effets : si le compte existe et est actif, création d'un jeton de réinitialisation valable 30 minutes (stocké haché) et envoi d'un e-mail contenant le lien.
+Effets, si le compte existe et est actif :
+
+- les liens encore inutilisés du compte sont invalidés (`utiliseLe`) et un nouveau jeton aléatoire de 32 octets est enregistré, haché en SHA-256, valable 30 minutes : un seul lien est valable à la fois ;
+- journal `REINITIALISATION_DEMANDEE` (identifiant du compte seul) ;
+- un e-mail en texte brut part avec le lien `{URL_FRONT}/reinitialiser-mot-de-passe#jeton=…`. Le jeton est dans le **fragment** : le navigateur ne l'envoie à aucun serveur, il ne finit ni dans les logs ni dans l'en-tête `Referer`. Le front l'efface de l'adresse dès l'ouverture.
+
+Pour un e-mail inconnu ou un compte désactivé : aucune écriture, aucun e-mail, aucune entrée au journal. Dans tous les cas, la réponse part dès que le compte a été cherché, sans attendre l'enregistrement ni l'envoi : ni le code ni la durée ne révèlent un compte. Un échec d'envoi laisse une trace dans les logs, sans l'adresse complète ni le lien ; l'utilisateur refait une demande.
 
 #### `POST /auth/reset-password` — choisir un nouveau mot de passe (US04)
 
 | Champ envoyé | Type | Validation |
 | --- | --- | --- |
-| `jeton` | texte | Obligatoire |
+| `jeton` | texte | Obligatoire ; lu par le front dans le fragment du lien, envoyé dans le corps, jamais dans une URL |
 | `nouveauMotDePasse` | texte | Obligatoire, politique de mot de passe |
 
 Réponse `204`.
 
 | Erreur | Cas |
 | --- | --- |
-| `400` | Jeton invalide, expiré ou déjà utilisé (même message) ; mot de passe non conforme à la politique |
+| `400` | Jeton inconnu, expiré, déjà utilisé, remplacé par un lien plus récent, ou compte désactivé, toujours le même message : « Lien de réinitialisation invalide ou expiré : faites une nouvelle demande. » |
+| `400` | Champ manquant ou inconnu ; mot de passe non conforme à la politique (une erreur par règle ; le lien reste utilisable) |
 
-Effets : mot de passe mis à jour (haché avec argon2) ; jeton marqué comme utilisé ; **toutes les sessions de l'utilisateur révoquées** ; `mdpAChanger` passe à `false`.
+Effets, dans une seule transaction : mot de passe mis à jour (haché avec argon2id) ; jeton marqué comme utilisé, par une mise à jour conditionnelle (présenté deux fois en même temps, il ne sert qu'une fois) ; **toutes les sessions de l'utilisateur révoquées** ; `mdpAChanger` passe à `false`. Après la transaction : journal `MOT_DE_PASSE_REINITIALISE`.
 
 ### 6.2 Utilisateurs — Loïc
 
@@ -1535,14 +1542,13 @@ Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si abs
 - [x] **Détail des routes** : sections 6.1 à 6.8 rédigées.
 - [x] **Compteurs du tableau de bord** (#57) : `aPlanifier` et `annulees` sont retirés des lignes par technicien (ils y valaient toujours 0) et comptés à part pour toute l'équipe, dans `horsTournee` (section 6.8).
 - [x] **Délai de traitement (US27)** (#57) : les deux indicateurs sont gardés ; `delaiMoyenHeures` (de la demande à la fin) répond à l'US27, la durée sur place reste pour comparer à la durée estimée.
-- [ ] **E-mail de réinitialisation** (US04) : ajouter Mailpit au `docker-compose.yml` pour capturer les e-mails en développement (card #7).
+- [x] **E-mail de réinitialisation** (US04, #94) : Mailpit capture les e-mails en développement (`docker-compose.yml`, ADR 0016).
 - [ ] **Durée d'une intervention** : limites de 15 à 720 minutes à confirmer.
 - [x] **Démarrage d'une intervention** : uniquement le jour de sa tournée, à l'heure de La Réunion ; règle RG24 du cahier des charges (#17).
 - [x] **Swagger** : documentation interactive sur `/api/docs`, désactivée en production. Les corps de requête sont décrits à la main (`@ApiBody`) : la validation est écrite en fonctions (`*.validation.ts`), sans classes DTO dont Swagger pourrait tirer le schéma.
 - [x] **Corps de requête dans Swagger** (#91) : les routes des clients (6) et des techniciens (3) ont leur `@ApiBody`. `POST /interventions/:id/start` n’a pas de corps : elle le lit seulement pour refuser tout champ (TS-05). Le test TS-05 de `securite.e2e-spec.ts` échoue si une route qui lit un corps n’est pas décrite dans Swagger.
 - [x] **Authentification** (card #13) : connexion, rafraîchissement avec rotation, déconnexion, profil, changement de mot de passe et gestion des comptes ; en-têtes de sécurité posés par Helmet.
 - [x] **Journal des connexions et des comptes** (#88) : `CONNEXION_REUSSIE`, `CONNEXION_ECHOUEE` (e-mail masqué), `COMPTE_CREE` et `COMPTE_DESACTIVE` sont enregistrés après l'écriture PostgreSQL ; une désactivation d'un compte déjà désactivé n'écrit rien.
-- [ ] **Mot de passe oublié** (US04, Should) : `POST /auth/forgot-password` et `POST /auth/reset-password` ne sont pas développées ; elles dépendent de Mailpit.
 - [ ] **Mot de passe provisoire** : `mdpAChanger` n'est imposé que par le front ; l'API pourrait refuser les autres routes tant qu'il vaut `true`.
 - [ ] **Limiteur de débit** : l'import et l'export ne sont pas limités en nombre d'appels ; à traiter avec `@nestjs/throttler` en même temps que la connexion (#13).
 - [ ] **Import des types d'intervention** (Could) : non traité par US31.
