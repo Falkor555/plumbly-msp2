@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { tourneesApi } from '../api/tournees.api';
 import type { DateIso, Intervention } from '../api/types';
+import { BADGE } from '../commun/classes';
 import { libelleJourLong } from '../commun/dates';
 import { Fenetre } from '../commun/Fenetre';
 import { messageErreur } from '../commun/messageErreur';
 import type { TourneeDuPlanning } from './modele';
 import { deplacer, peutChangerDePlace, peutDeplacer } from './ordreTournee';
-import { creneau, LIBELLES_STATUT, nomComplet } from './presentation';
+import {
+  CLASSES_STATUT,
+  creneau,
+  LIBELLES_STATUT,
+  nombreDInterventions,
+  nomComplet,
+} from './presentation';
 
 type Sens = -1 | 1;
 
@@ -24,6 +31,8 @@ interface Props {
  * US22 : change l'ordre de passage d'une tournée. Seules les interventions « planifiées »
  * changent de place (RG15, RG16). L'ordre complet part en une fois à l'API, qui l'applique dans
  * une transaction (RG14). Seuls les rangs changent : les heures prévues restent les mêmes.
+ * Rien n'est poussé vers le téléphone : le technicien voit l'ordre au prochain chargement de
+ * « Ma tournée ».
  */
 export function FenetreOrdreTournee({ technicien, jour, tournee, onFermer }: Props) {
   const idTitre = useId();
@@ -92,7 +101,7 @@ export function FenetreOrdreTournee({ technicien, jour, tournee, onFermer }: Pro
           Ordre de la tournée
         </h2>
         <p className="text-sm text-gris-texte">
-          {nomComplet(technicien)} · {libelleJourLong(jour)}
+          {nomComplet(technicien)} · {libelleJourLong(jour)} · {nombreDInterventions(ordre.length)}
         </p>
       </header>
 
@@ -103,39 +112,58 @@ export function FenetreOrdreTournee({ technicien, jour, tournee, onFermer }: Pro
         </p>
 
         <ol ref={liste} aria-label="Ordre de passage" className="space-y-2">
-          {ordre.map((intervention, position) => (
-            <li
-              key={intervention.id}
-              className="flex items-center gap-3 rounded border border-bordure px-3 py-2 text-sm"
-            >
-              <span className="w-6 shrink-0 text-center font-semibold tabular-nums">
-                {position + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{intervention.client.nomAffiche}</p>
-                <p className="text-xs text-gris-texte tabular-nums">
-                  {intervention.type.libelle} · {creneau(intervention)}
-                  {!peutChangerDePlace(intervention) &&
-                    ` · ${LIBELLES_STATUT[intervention.statut]}, garde sa place`}
-                </p>
-              </div>
-              {([-1, 1] as const).map((sens) => (
-                <button
-                  key={sens}
-                  type="button"
-                  data-intervention={intervention.id}
-                  data-sens={sens}
-                  onClick={() => deplacerIntervention(position, sens)}
-                  disabled={envoiEnCours || !peutDeplacer(ordre, position, sens)}
-                  aria-label={`${LIBELLES_SENS[sens]} ${intervention.client.nomAffiche}`}
-                  className="h-9 rounded border border-gray-300 bg-white px-3 text-xs font-semibold hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {LIBELLES_SENS[sens]}
-                </button>
-              ))}
-            </li>
-          ))}
+          {ordre.map((intervention, position) => {
+            const verrouillee = !peutChangerDePlace(intervention);
+            const idVerrou = `${idDescription}-verrou-${intervention.id}`;
+            return (
+              <li
+                key={intervention.id}
+                className="flex items-center gap-3 rounded border border-bordure px-3 py-2 text-sm"
+              >
+                <span className="w-6 shrink-0 text-center font-semibold tabular-nums">
+                  {position + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{intervention.client.nomAffiche}</span>
+                    <span className={`${BADGE} ${CLASSES_STATUT[intervention.statut]}`}>
+                      {LIBELLES_STATUT[intervention.statut]}
+                    </span>
+                  </p>
+                  <p className="text-xs text-gris-texte tabular-nums">
+                    {intervention.type.libelle} ·{' '}
+                    <span className="whitespace-nowrap">{creneau(intervention)}</span>
+                  </p>
+                  {verrouillee && (
+                    <p id={idVerrou} className="mt-1 text-xs text-gris-texte">
+                      Cette intervention est {LIBELLES_STATUT[intervention.statut].toLowerCase()} :
+                      sa position ne peut pas être modifiée.
+                    </p>
+                  )}
+                </div>
+                {([-1, 1] as const).map((sens) => (
+                  <button
+                    key={sens}
+                    type="button"
+                    data-intervention={intervention.id}
+                    data-sens={sens}
+                    onClick={() => deplacerIntervention(position, sens)}
+                    disabled={envoiEnCours || !peutDeplacer(ordre, position, sens)}
+                    aria-label={`${LIBELLES_SENS[sens]} ${intervention.client.nomAffiche}`}
+                    aria-describedby={verrouillee ? idVerrou : undefined}
+                    className="h-9 rounded border border-gray-300 bg-white px-3 text-xs font-semibold hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {LIBELLES_SENS[sens]}
+                  </button>
+                ))}
+              </li>
+            );
+          })}
         </ol>
+
+        <p className="text-sm text-gris-texte">
+          Le technicien verra le nouvel ordre à la prochaine ouverture de sa tournée.
+        </p>
 
         <p aria-live="polite" className="sr-only">
           {annonce}

@@ -100,8 +100,27 @@ describe('ordre d’une tournée (US22)', () => {
     expect(
       within(fenetre).getByRole('button', { name: 'Descendre Marie-Claude Hoarau' }),
     ).toBeDisabled();
-    expect(ordreAffiche(fenetre)[1]).toContain('En cours, garde sa place');
+    expect(ordreAffiche(fenetre)[1]).toContain('En cours');
+    expect(ordreAffiche(fenetre)[0]).toContain('Planifiée');
+    expect(
+      within(fenetre).getByRole('button', { name: 'Monter Boulangerie Chez Mémé Grondin' }),
+    ).toHaveAccessibleDescription(
+      'Cette intervention est en cours : sa position ne peut pas être modifiée.',
+    );
     expect(within(fenetre).getByRole('button', { name: 'Enregistrer l’ordre' })).toBeDisabled();
+  });
+
+  it('US22 : présente le technicien, le jour et le nombre d’interventions, sans identifiant', () => {
+    const { fenetre } = ouvrir(tourneeDeMarie());
+
+    expect(fenetre).toHaveTextContent('Marie Técher · mardi 24 novembre 2026 · 2 interventions');
+    expect(fenetre).toHaveTextContent(
+      'Le technicien verra le nouvel ordre à la prochaine ouverture de sa tournée.',
+    );
+    expect(fenetre).toHaveTextContent(
+      'Seuls les rangs changent : les heures prévues restent les mêmes.',
+    );
+    expect(fenetre).not.toHaveTextContent(/n° ?\d|IT-\d/);
   });
 
   it('affiche le refus de l’API et garde la fenêtre ouverte avec l’ordre choisi', async () => {
