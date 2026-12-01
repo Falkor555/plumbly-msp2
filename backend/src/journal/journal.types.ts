@@ -74,6 +74,21 @@ export interface CompteDesactive {
 }
 
 /**
+ * US04 : lien de réinitialisation enregistré pour un compte actif. Sans auteur : personne n'est
+ * authentifié. Jamais écrite pour un e-mail inconnu, et jamais avec le jeton.
+ */
+export interface ReinitialisationDemandee {
+  type: 'REINITIALISATION_DEMANDEE';
+  utilisateurId: number;
+}
+
+/** US04 : mot de passe changé avec un lien valide. Sans auteur, pour la même raison. */
+export interface MotDePasseReinitialise {
+  type: 'MOT_DE_PASSE_REINITIALISE';
+  utilisateurId: number;
+}
+
+/**
  * Requête refusée en 403 (TS-03), par RolesGuard ou par un contrôle de propriété. route est le
  * modèle de la route (/api/v1/interventions/:id/start), jamais l'URL reçue : une recherche ou
  * un identifiant dans l'URL feraient entrer une donnée personnelle dans le journal.
@@ -130,6 +145,8 @@ export type ActionJournalisee =
   | ConnexionEchouee
   | CompteCree
   | CompteDesactive
+  | ReinitialisationDemandee
+  | MotDePasseReinitialise
   | AccesRefuse
   | ExportCsv
   | ClientsImportes

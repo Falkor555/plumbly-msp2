@@ -21,7 +21,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US01 Se connecter | M | `authentification` › « POST /auth/login (US01) » : session, cookie sécurisé, e-mail sans casse, TI01 | Couvert |
 | US02 Se déconnecter | M | `authentification` › « POST /auth/logout (US02) révoque la session et vide le cookie » | Couvert |
 | US03 Gérer les comptes | M | `utilisateurs` › « création (US03, RG23) », « liste et droits (US03) », « modification et désactivation (US03) » ; `authentification` › « la désactivation par l'administrateur coupe les sessions du compte (US03) » | Couvert |
-| US04 Réinitialiser son mot de passe | S | Routes `/auth/forgot-password` et `/auth/reset-password` non développées (Mailpit) | Non développé |
+| US04 Réinitialiser son mot de passe | S | `reinitialisation` › « POST /auth/forgot-password (US04) », « POST /auth/reset-password (US04) » : parcours complet, lien à usage unique, expiré ou remplacé, 429, accès simultanés | Couvert |
 | US05 Modifier son profil | C | `utilisateurs` › « son propre profil (US05) » ; `authentification` › « un changement de mot de passe coupe les sessions ouvertes » | Couvert |
 | US06 Créer un client | M | `clients` › « création (US06) » | Couvert |
 | US07 Gérer les adresses | M | `clients` › « adresses (US07) » | Couvert |
@@ -120,6 +120,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | TS-03 Accès refusés journalisés | `journal` › « TS-03 : les accès refusés (403) sont journalisés » | Couvert |
 | TS-05 Champ inconnu refusé sur chaque route | `securite` › « TS-05 : un champ inconnu est refusé sur chaque route » | Couvert |
 | TS-06 Aucune fuite d'erreur interne | `securite` › « TS-06 : une erreur interne ne fuit pas vers le client » | Couvert |
+| TS-07 Les comptes existants ne sont pas révélés | `reinitialisation` › « TS-07 : même réponse pour un e-mail… » ; tests unitaires `reinitialisation.service.spec.ts` (réponse sans attendre l'envoi, traces sans adresse ni lien) | Couvert |
 | Authentification | `authentification` : jeton haché, jeton falsifié refusé, rotation et détection de vol, limitation des échecs de connexion (429 après 5 échecs, connexions réussies jamais comptées, autre e-mail non bloqué), en-têtes Helmet | Couvert |
 
 ## 5. Restant à faire
@@ -129,4 +130,4 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US22 (Must) : écran | Bouton « Ordre » du planning, testé côté front (Vitest, MSW) | Fait (#75) |
 | US03 (Must) : écran | Écran `/comptes` livré, testé côté front (Vitest, MSW) | Fait (#82, PR #99) |
 | US25 | Route et écran livrés | Fait (#93) |
-| US04 | Mot de passe oublié non développé | Dépend de Mailpit |
+| US04 (Should) | Routes et écrans livrés | Fait (#94) |

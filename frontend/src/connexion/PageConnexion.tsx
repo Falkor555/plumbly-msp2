@@ -1,6 +1,7 @@
 import { type FormEvent, useId, useState } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { ErreurApi } from '../api/erreurs';
+import { LIEN } from '../commun/classes';
 import { EcranChargement } from '../commun/EcranChargement';
 import { messageErreur } from '../commun/messageErreur';
 import { accueilDe } from '../session/accueil';
@@ -70,6 +71,12 @@ export function PageConnexion() {
           </p>
         )}
 
+        {etat.motif === 'motDePasseReinitialise' && (
+          <p role="status" className="rounded bg-sarcelle-claire px-3 py-2 text-sm">
+            Mot de passe réinitialisé. Connectez-vous avec votre nouveau mot de passe.
+          </p>
+        )}
+
         {etat.motif === 'expiree' && (
           <p role="status" className="rounded bg-sarcelle-claire px-3 py-2 text-sm">
             Votre session a expiré. Reconnectez-vous pour continuer.
@@ -104,6 +111,11 @@ export function PageConnexion() {
               onChange={(evenement) => setMotDePasse(evenement.target.value)}
               className={CHAMP}
             />
+            <p className="mt-2 text-sm">
+              <Link to="/mot-de-passe-oublie" className={LIEN}>
+                Mot de passe oublié ?
+              </Link>
+            </p>
           </div>
 
           {erreur !== null && (

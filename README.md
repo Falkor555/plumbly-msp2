@@ -16,7 +16,7 @@ Plumbly centralise ces informations dans un outil unique :
 
 Le MVP couvre les user stories « Must » de `docs/user-stories.md` (bilan dans `docs/verification-mvp.md`) :
 
-- **Connexion et rôles** : administrateur, gestionnaire, technicien ; mot de passe provisoire à changer à la première connexion, guide de première connexion par rôle.
+- **Connexion et rôles** : administrateur, gestionnaire, technicien ; mot de passe provisoire à changer à la première connexion, mot de passe oublié par e-mail (US04), guide de première connexion par rôle.
 - **Comptes** (administrateur) : création avec un mot de passe provisoire affiché une seule fois et copiable, modification, désactivation et réactivation.
 - **Clients** : liste filtrée sans tenir compte des accents, fiche avec adresses et historique des interventions, export et import CSV.
 - **Techniciens** : fiches, couleur au planning, indisponibilités.
@@ -37,6 +37,7 @@ Pas encore d'écran : gestion des comptes (US03, création par l'API ou Swagger)
 | Base de données | [PostgreSQL](https://www.postgresql.org/) |
 | Accès aux données | [Prisma](https://www.prisma.io/) (ORM) + requêtes SQL écrites à la main |
 | Journal des actions | [MongoDB](https://www.mongodb.com/) (base NoSQL) |
+| E-mails | [nodemailer](https://nodemailer.com/) ; [Mailpit](https://mailpit.axllent.org/) en développement (ADR 0016) |
 | Conteneurisation | [Docker](https://www.docker.com/) / Docker Compose |
 
 ### Accès aux données
@@ -72,7 +73,7 @@ plumbly-msp2/
 ├── frontend/            # Application React (Vite) : voir frontend/README.md
 ├── backend/             # API NestJS : voir backend/README.md
 ├── docs/                # Cahier des charges, ADR, API, modèle de données, UML, démonstration
-├── docker-compose.yml   # Front, API, PostgreSQL et MongoDB pour le développement
+├── docker-compose.yml   # Front, API, PostgreSQL, MongoDB et Mailpit pour le développement
 ├── .env.example         # Modèle des variables d'environnement (copier en .env)
 ├── eslint.config.mjs    # Configuration ESLint commune au front et au back
 ├── .prettierrc.json     # Configuration Prettier commune
@@ -124,6 +125,7 @@ Remplacer chaque `a-changer` :
 | `POSTGRES_PASSWORD`, `MONGO_PASSWORD` | Un mot de passe **en lettres et chiffres seulement** (il est inséré dans une URL de connexion : `@`, `:`, `/` ou `#` la casseraient) |
 | `JWT_SECRET` | Une clé aléatoire, générée par `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`. **Sans elle, l'API refuse de démarrer** |
 | `SEED_MOT_DE_PASSE` | Le mot de passe de tous les comptes de démonstration (12 caractères au moins, avec majuscule, minuscule, chiffre et caractère spécial, comme l'exige la politique de l'application) |
+| `SMTP_HOST`, `SMTP_PORT`, `MAIL_EXPEDITEUR`, `URL_FRONT`, `MAILPIT_PORT` | Garder les valeurs du modèle (aucun secret) ; changer `URL_FRONT` avec `FRONT_PORT`, sinon les liens des e-mails ouvrent le mauvais port. Un `.env` plus ancien peut les omettre : `docker-compose.yml` prend les mêmes |
 | `IA_ACTIVEE`, `ANTHROPIC_API_KEY` | Laisser vides : l'assistant de saisie reste désactivé et aucune donnée ne sort du poste |
 
 `.env` n'est jamais versionné. Pour lancer l'API ou les commandes Prisma hors Docker, copier aussi les lignes commentées de la fin de `.env.example` dans `backend/.env`, avec les mêmes mots de passe.
@@ -141,6 +143,7 @@ docker compose up -d --build -V      # après l'ajout d'une dépendance (recrée
 | API | http://localhost:3000/api/v1 | API NestJS ; documentation Swagger sur http://localhost:3000/api/docs (hors production) |
 | PostgreSQL | `localhost:5432` | Données métier (pgAdmin ou DBeaver) |
 | MongoDB | `localhost:27017` | Journal des actions (MongoDB Compass) |
+| Mailpit | http://localhost:8025 | E-mails envoyés par l'API en développement : tout est capturé, rien ne part au-dehors |
 
 Les ports se changent dans `.env` si l'un d'eux est déjà pris (par exemple `POSTGRES_PORT=5433` quand un PostgreSQL est installé sur le poste). Les services tournent au fuseau `Indian/Reunion`. Le code de `frontend/` et `backend/` est monté dans les conteneurs : une modification est rechargée à chaud. Les migrations sont appliquées au démarrage de l'API.
 
@@ -166,6 +169,15 @@ Le seed **vide toutes les tables** puis crée des données fictives datées à p
 | `lucas.payet@plumbly.test` | TECHNICIEN sans fiche | Mot de passe provisoire à changer ; fiche à créer par l'administrateur |
 
 Mot de passe : la valeur de `SEED_MOT_DE_PASSE`. Après 5 échecs de connexion pour le même e-mail en un quart d'heure, l'API répond « Trop de tentatives » (les connexions réussies ne comptent pas) : `docker compose restart backend` remet les compteurs à zéro. Le scénario de démonstration est dans [docs/demonstration.md](docs/demonstration.md).
+
+### Essayer le mot de passe oublié (US04)
+
+1. Sur http://localhost:5173/connexion, cliquer sur « Mot de passe oublié ? », saisir `gestion@plumbly.test` puis « Envoyer le lien ». Le message affiché est le même pour un e-mail inconnu.
+2. Ouvrir Mailpit, http://localhost:8025, et suivre le lien de l'e-mail reçu : le jeton disparaît aussitôt de la barre d'adresse.
+3. Choisir un nouveau mot de passe : la page de connexion annonce la réinitialisation. L'ancien mot de passe est refusé et les sessions déjà ouvertes ne peuvent plus être renouvelées : recharger la page d'un autre navigateur connecté renvoie à la connexion (un jeton d'accès déjà émis vit 15 minutes au plus, ADR 0007).
+4. Rouvrir le lien dans Mailpit et recommencer : il est refusé, il ne sert qu'une fois (30 minutes au plus).
+
+Au-delà de 3 demandes pour le même e-mail en un quart d'heure, l'API répond « Trop de demandes » : `docker compose restart backend` remet les compteurs à zéro. Le seed remet le mot de passe de démonstration.
 
 ### Mode simulé, sans back-end
 
@@ -213,6 +225,7 @@ Les tests d'intégration démarrent eux-mêmes PostgreSQL 17 et MongoDB 8 jetabl
 | L'API ne joint pas PostgreSQL après un changement de mot de passe | Le volume garde l'ancien : `docker compose down -v`, puis relancer et refaire le seed |
 | Module introuvable dans le conteneur après une mise à jour | `docker compose up -d --build -V` |
 | « Trop de tentatives » à la connexion | Limite de 5 connexions par quart d'heure : `docker compose restart backend` |
+| Aucun e-mail dans Mailpit | Compte inconnu ou désactivé (la réponse est la même, exprès), ou envoi impossible : `docker compose logs backend` affiche « Lien de réinitialisation non envoyé » et le code de l'erreur |
 | `SEED_MOT_DE_PASSE manquante` | La renseigner dans `.env` puis `docker compose up -d` pour la transmettre au conteneur |
 
 ## Auteurs

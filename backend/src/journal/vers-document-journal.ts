@@ -49,6 +49,9 @@ export function versDocumentJournal(action: ActionJournalisee, date: Date): Docu
         avant: { actif: true },
         apres: { actif: false },
       };
+    case 'REINITIALISATION_DEMANDEE':
+    case 'MOT_DE_PASSE_REINITIALISE':
+      return enTete(action.type, date, undefined, utilisateur(action.utilisateurId));
     case 'ACCES_REFUSE':
       return {
         ...enTete(action.type, date, action.auteur, utilisateur(action.auteur.id)),

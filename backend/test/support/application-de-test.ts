@@ -12,6 +12,7 @@ import type {
   UtilisateurConnecte,
 } from '../../src/commun/autorisation/utilisateur-connecte.js';
 import { Horloge } from '../../src/commun/horloge.js';
+import { EnvoiDesEmails } from '../../src/emails/envoi-des-emails.js';
 import { JournalDesActions } from '../../src/journal/journal-des-actions.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 
@@ -47,7 +48,10 @@ export async function demarrerApplication(
     .overrideProvider(AuthentificationGuard)
     .useValue({ canActivate: () => true })
     .overrideProvider(Horloge)
-    .useValue({ maintenant: () => maintenant });
+    .useValue({ maintenant: () => maintenant })
+    // Aucun test n'appelle un serveur SMTP ; reinitialisation.e2e-spec.ts pose son propre faux.
+    .overrideProvider(EnvoiDesEmails)
+    .useValue({ envoyer: () => Promise.resolve() });
   if (!journalReel) {
     constructeur
       .overrideProvider(JournalDesActions)

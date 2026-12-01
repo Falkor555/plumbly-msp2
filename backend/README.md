@@ -38,6 +38,19 @@ Dans Docker, l'API reçoit `DATABASE_URL` et `MONGODB_URI` depuis `docker-compos
 
 **`MONGODB_URI` est obligatoire, même hors Docker** : sans elle, l'API refuse de démarrer. Copier la ligne `MONGODB_URI=…` de la fin de `.env.example` dans `backend/.env`. Si MongoDB est seulement éteint, l'API démarre avec un avertissement : les actions métier fonctionnent, le journal n'est pas écrit et l'historique des statuts répond `503`.
 
+## E-mails (US04, ADR 0016)
+
+Seul `src/emails/envoi-des-emails-smtp.ts` importe nodemailer. Les services injectent `EnvoiDesEmails` ; les tests la remplacent par un faux, aucun ne dépend de Mailpit.
+
+| Variable | Rôle | Dans Docker | Par défaut hors Docker |
+| --- | --- | --- | --- |
+| `SMTP_HOST` | Serveur SMTP | `mailpit` | `localhost` |
+| `SMTP_PORT` | Port SMTP (une valeur invalide arrête le démarrage) | `1025` | `1025` |
+| `MAIL_EXPEDITEUR` | Expéditeur | `Plumbly <no-reply@plumbly.local>` | idem |
+| `URL_FRONT` | Adresse du front écrite dans les liens (une valeur invalide arrête le démarrage) | `http://localhost:5173` | idem |
+
+Si le serveur SMTP ne répond pas, l'API fonctionne : l'échec est tracé dans les logs (e-mail masqué, code de l'erreur). C'est le cas de l'API lancée hors Docker, car Mailpit n'ouvre son port SMTP que sur le réseau de Docker.
+
 ## Tests d'intégration
 
-Les fichiers `test/**/*.e2e-spec.ts` partagent une base PostgreSQL et une base MongoDB démarrées une seule fois par `test/support/base-de-test.global-setup.ts`. Leurs adresses arrivent dans `process.env.DATABASE_URL` et `process.env.MONGODB_URI`, comme en production. Seul `test/journal.e2e-spec.ts` écrit dans MongoDB ; les autres fichiers simulent le journal. Les fichiers s'exécutent l'un après l'autre pour ne pas mélanger leurs données.
+Les fichiers `test/**/*.e2e-spec.ts` partagent une base PostgreSQL et une base MongoDB démarrées une seule fois par `test/support/base-de-test.global-setup.ts`. Leurs adresses arrivent dans `process.env.DATABASE_URL` et `process.env.MONGODB_URI`, comme en production. Seuls `test/journal.e2e-spec.ts` et `test/reinitialisation.e2e-spec.ts` écrivent dans MongoDB ; les autres fichiers simulent le journal. Les fichiers s'exécutent l'un après l'autre pour ne pas mélanger leurs données.

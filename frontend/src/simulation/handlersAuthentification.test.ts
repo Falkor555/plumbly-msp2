@@ -281,3 +281,70 @@ describe('mon compte simulé (US05)', () => {
     expect(compteConnecte()).toEqual(TECHNICIEN_DEMONSTRATION);
   });
 });
+
+describe('mot de passe oublié simulé (US04)', () => {
+  const NOUVEAU = 'Nouveau#MotDePasse2';
+
+  it.each([GESTIONNAIRE_DEMONSTRATION.email, 'inconnu@plumbly.demo'])(
+    'US04 : POST /auth/forgot-password répond 204 sans corps pour %s',
+    async (email) => {
+      const reponse = await appeler('POST', '/auth/forgot-password', { corps: { email } });
+
+      expect(reponse.status).toBe(204);
+      expect(await reponse.text()).toBe('');
+    },
+  );
+
+  it.each([
+    [{}, ['email est obligatoire']],
+    [{ email: 'abc' }, ['email doit être une adresse e-mail valide']],
+    [{ email: 'a@b.fr', jeton: 'x' }, ['Le champ jeton n’est pas autorisé']],
+  ])('US04 : POST /auth/forgot-password refuse %j comme le back', async (corps, message) => {
+    const reponse = await appeler('POST', '/auth/forgot-password', { corps });
+
+    expect(reponse.status).toBe(400);
+    expect((await reponse.json()).message).toEqual(message);
+  });
+
+  it('US04 : POST /auth/reset-password accepte le jeton de démonstration et ferme la session', async () => {
+    await seConnecter(GESTIONNAIRE_DEMONSTRATION.email);
+
+    const reponse = await appeler('POST', '/auth/reset-password', {
+      corps: { jeton: 'demonstration', nouveauMotDePasse: NOUVEAU },
+    });
+
+    expect(reponse.status).toBe(204);
+    expect(compteConnecte()).toBeNull();
+  });
+
+  it('US04 : POST /auth/reset-password refuse un autre jeton avec le message du back, session gardée', async () => {
+    await seConnecter(GESTIONNAIRE_DEMONSTRATION.email);
+
+    const reponse = await appeler('POST', '/auth/reset-password', {
+      corps: { jeton: 'autre', nouveauMotDePasse: NOUVEAU },
+    });
+
+    expect(reponse.status).toBe(400);
+    expect((await reponse.json()).message).toBe(
+      'Lien de réinitialisation invalide ou expiré : faites une nouvelle demande.',
+    );
+    expect(compteConnecte()).toEqual(GESTIONNAIRE_DEMONSTRATION);
+  });
+
+  it.each([
+    [{}, ['jeton est obligatoire', 'nouveauMotDePasse est obligatoire']],
+    [
+      { jeton: 'demonstration', nouveauMotDePasse: 'Court#1' },
+      ['nouveauMotDePasse doit contenir au moins 12 caractères'],
+    ],
+    [
+      { jeton: 'demonstration', nouveauMotDePasse: NOUVEAU, email: 'a@b.fr' },
+      ['Le champ email n’est pas autorisé'],
+    ],
+  ])('US04 : POST /auth/reset-password refuse %j comme le back', async (corps, message) => {
+    const reponse = await appeler('POST', '/auth/reset-password', { corps });
+
+    expect(reponse.status).toBe(400);
+    expect((await reponse.json()).message).toEqual(message);
+  });
+});

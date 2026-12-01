@@ -28,7 +28,7 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 
 | Domaine | Routes simulées | Faux serveur |
 | --- | --- | --- |
-| Connexion | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /users/me` | `handlersAuthentification.ts` |
+| Connexion | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password` (aucun e-mail envoyé), `POST /auth/reset-password` (jeton `demonstration` seulement), `GET /users/me` | `handlersAuthentification.ts` |
 | Guide de première connexion | `GET /onboarding`, `PUT /onboarding` | `handlersGuide.ts` |
 | Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions` (au rang demandé ou en dernier, mêmes refus de rang que l'API), `DELETE /tours/:id/interventions/:interventionId`, `PUT /tours/:id/order`, `POST /tours/:id/urgent-insertions` (sans contrôle des indisponibilités), `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
 | Interventions (terrain) | `GET /interventions/:id`, démarrage, fin avec ou sans signature, compte rendu, signature | `handlersInterventions.ts` |
@@ -50,6 +50,8 @@ La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.t
 | `technicien@plumbly.demo` | TECHNICIEN (Jean Rivière) | Ma tournée du jour, détail et fin d'intervention, signature |
 
 « Mon compte » est simulé (`PATCH /users/me` pour le prénom et le nom, `PATCH /users/me/password`) : le nom changé est gardé jusqu'au rechargement de la page ; l'ancien mot de passe n'est pas vérifié (aucun mot de passe de démonstration n'existe), le nouveau doit respecter la politique, puis la session est fermée comme sur le vrai serveur. La gestion des comptes est simulée (`POST /users`, `PATCH /users/:id`, désactivation, réactivation) et répond 403 au gestionnaire, comme l'API ; un compte créé apparaît dans la liste mais ne peut pas se connecter. La session simulée survit à un rechargement de la page : le faux serveur retient l'e-mail du compte connecté dans `sessionStorage` (clé `plumbly-simulation.compte`), jamais de jeton ; se déconnecter l'efface.
+
+**Mot de passe oublié** (US04) : aucun e-mail n'est envoyé en mode simulé. Pour la suite du parcours, ouvrir http://localhost:5173/reinitialiser-mot-de-passe#jeton=demonstration ; tout autre jeton est refusé avec le message de l'API. Ce jeton, public, peut resservir ; aucun mot de passe n'est enregistré et la limite de 3 demandes (429) n'est pas simulée.
 
 ### Données de démonstration
 

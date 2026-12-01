@@ -149,6 +149,27 @@ describe('versDocumentJournal', () => {
     });
   });
 
+  it.each(['REINITIALISATION_DEMANDEE', 'MOT_DE_PASSE_REINITIALISE'] as const)(
+    'US04 : %s garde le compte visé seul, sans auteur ni jeton',
+    (type) => {
+      const action = {
+        type,
+        utilisateurId: 7,
+        // Surplus qu'un appelant pourrait passer par erreur : il ne doit pas entrer dans MongoDB.
+        jeton: 'jeton-du-lien',
+        email: 'k@exemple.fr',
+      };
+
+      const document = versDocumentJournal(action, DATE);
+
+      expect(document).toEqual({
+        date: DATE,
+        action: type,
+        entite: { type: 'utilisateur', id: 7 },
+      });
+    },
+  );
+
   it('ACCES_REFUSE : l’entité est l’utilisateur refusé, méthode et modèle de route dans le contexte', () => {
     const action = {
       type: 'ACCES_REFUSE' as const,

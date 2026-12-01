@@ -65,6 +65,14 @@ const ROUTES_PUBLIQUES_AUTORISEES: ReadonlyMap<string, string> = new Map([
     'POST /auth/refresh',
     'Renouvellement d’un jeton expiré : la preuve est le cookie de rafraîchissement, vérifié par le service.',
   ],
+  [
+    'POST /auth/forgot-password',
+    'Mot de passe oublié : l’utilisateur ne peut pas se connecter ; même réponse que le compte existe ou non, 3 demandes au plus par e-mail en 15 minutes.',
+  ],
+  [
+    'POST /auth/reset-password',
+    'Nouveau mot de passe : la preuve est le jeton reçu par e-mail, à usage unique et valable 30 minutes.',
+  ],
 ]);
 
 /** Route marquée @Public : le guard d'authentification la laisse passer sans jeton. */
@@ -152,7 +160,7 @@ afterAll(async () => {
 });
 
 describe('TS-01 : aucune route n’est ouverte par défaut', () => {
-  it('TS-01 : le parcours trouve plus de 30 routes, dont seulement les 3 publiques autorisées', () => {
+  it('TS-01 : le parcours trouve plus de 30 routes, dont seulement les 5 publiques autorisées', () => {
     expect(ROUTES.length).toBeGreaterThan(30);
     expect(ROUTES_PUBLIQUES.map(({ methode, chemin }) => `${methode} ${chemin}`).sort()).toEqual(
       [...ROUTES_PUBLIQUES_AUTORISEES.keys()].sort(),
@@ -316,6 +324,18 @@ const ROUTES_QUI_LISENT_UN_CORPS: RouteQuiLit[] = [
     url: (f) => `/intervention-types/${f.idType}`,
   },
   { methode: 'POST', route: '/auth/login', profil: 'gestionnaire', url: () => '/auth/login' },
+  {
+    methode: 'POST',
+    route: '/auth/forgot-password',
+    profil: 'gestionnaire',
+    url: () => '/auth/forgot-password',
+  },
+  {
+    methode: 'POST',
+    route: '/auth/reset-password',
+    profil: 'gestionnaire',
+    url: () => '/auth/reset-password',
+  },
   { methode: 'PATCH', route: '/users/me', profil: 'gestionnaire', url: () => '/users/me' },
   {
     methode: 'PATCH',
@@ -413,6 +433,7 @@ async function etatDeLaBase(prisma: PrismaService) {
   const parIdentifiant = { orderBy: { id: 'asc' } } as const;
   return {
     utilisateur: await prisma.utilisateur.findMany(parIdentifiant),
+    jetonReinitialisation: await prisma.jetonReinitialisation.findMany(parIdentifiant),
     client: await prisma.client.findMany(parIdentifiant),
     adresse: await prisma.adresse.findMany(parIdentifiant),
     technicien: await prisma.technicien.findMany(parIdentifiant),
@@ -520,7 +541,7 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
     }
   }
 
-  it('TS-05 : la matrice couvre toutes les routes qui lisent un corps (28) ou une requête (12)', () => {
+  it('TS-05 : la matrice couvre toutes les routes qui lisent un corps (30) ou une requête (12)', () => {
     expect(decrireLaMatrice(ROUTES_QUI_LISENT_UN_CORPS)).toEqual(
       routesQuiLisent(RouteParamtypes.BODY),
     );
@@ -528,7 +549,7 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
       routesQuiLisent(RouteParamtypes.QUERY),
     );
     expect([ROUTES_QUI_LISENT_UN_CORPS.length, ROUTES_QUI_LISENT_LA_REQUETE.length]).toEqual([
-      28, 12,
+      30, 12,
     ]);
   });
 

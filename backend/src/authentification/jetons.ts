@@ -5,12 +5,15 @@ import type { Role } from '../generated/prisma/client.ts';
  * Jetons de l'authentification (contrat d'API, section 2 ; ADR 0007).
  * - Jeton d'accès : JWT signé, court, vérifié sans la base de données.
  * - Jeton de rafraîchissement : valeur aléatoire, longue, stockée hachée pour être révocable.
+ * - Jeton de réinitialisation : même forme, 30 minutes et à usage unique (US04).
  */
 
 export const DUREE_JETON_ACCES_SECONDES = 15 * 60;
 export const DUREE_JETON_RAFRAICHISSEMENT_MS = 7 * 24 * 60 * 60 * 1000;
+export const DUREE_JETON_REINITIALISATION_MS = 30 * 60 * 1000;
 
 const TAILLE_JETON_RAFRAICHISSEMENT_OCTETS = 32;
+const TAILLE_JETON_REINITIALISATION_OCTETS = 32;
 const LONGUEUR_SECRET_MINIMUM = 32;
 
 /** Contenu du jeton d'accès : le strict nécessaire aux contrôles d'accès. */
@@ -29,6 +32,18 @@ export interface NouveauJetonRafraichissement {
 /** 256 bits aléatoires : impossible à deviner, même à des milliards d'essais par seconde. */
 export function genererJetonRafraichissement(): NouveauJetonRafraichissement {
   const jeton = randomBytes(TAILLE_JETON_RAFRAICHISSEMENT_OCTETS).toString('base64url');
+  return { jeton, hashJeton: hacherJeton(jeton) };
+}
+
+export interface NouveauJetonReinitialisation {
+  /** Envoyé une seule fois, dans le lien de l'e-mail ; jamais stocké ni journalisé. */
+  jeton: string;
+  /** Stocké en base à la place du jeton. */
+  hashJeton: string;
+}
+
+export function genererJetonReinitialisation(): NouveauJetonReinitialisation {
+  const jeton = randomBytes(TAILLE_JETON_REINITIALISATION_OCTETS).toString('base64url');
   return { jeton, hashJeton: hacherJeton(jeton) };
 }
 
