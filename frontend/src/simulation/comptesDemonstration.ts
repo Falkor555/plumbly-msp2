@@ -3,8 +3,7 @@ import type { CompteUtilisateur } from '../api/utilisateurs.api';
 import { fabriquerCompte } from './fabriques';
 
 /*
- * Comptes du mode simulé (npm run dev:simule) : un compte CONNECTABLE par rôle de l'application,
- * hors ADMIN dont les écrans ne sont pas simulés. Les e-mails figurent dans frontend/README.md.
+ * Comptes du mode simulé (npm run dev:simule) : un compte CONNECTABLE par rôle de l'application. Les e-mails figurent dans frontend/README.md.
  * Aucun mot de passe n'est défini : le faux serveur accepte n'importe quel mot de passe non vide
  * pour ces e-mails (voir handlersAuthentification.ts), il n'y a donc aucun secret à cacher ici.
  * Les autres comptes (comptesUtilisateursDeDemonstration) ne servent qu'aux fiches techniciens.
@@ -17,6 +16,16 @@ export const GESTIONNAIRE_DEMONSTRATION: Profil = {
   nom: 'Payet',
   prenom: 'Sophie',
   role: 'GESTIONNAIRE',
+  mdpAChanger: false,
+};
+
+/** Administrateur : seul rôle qui gère les comptes (US03, page /comptes). */
+export const ADMIN_DEMONSTRATION: Profil = {
+  id: 11,
+  email: 'admin@plumbly.demo',
+  nom: 'Hoarau',
+  prenom: 'Nadia',
+  role: 'ADMIN',
   mdpAChanger: false,
 };
 
@@ -37,6 +46,7 @@ export const TECHNICIEN_DEMONSTRATION: Profil = {
 export const UTILISATEUR_ID_TECHNICIEN_CONNECTE = TECHNICIEN_DEMONSTRATION.id;
 
 export const COMPTES_DEMONSTRATION: readonly Profil[] = [
+  ADMIN_DEMONSTRATION,
   GESTIONNAIRE_DEMONSTRATION,
   TECHNICIEN_DEMONSTRATION,
 ];
@@ -60,7 +70,7 @@ function versCompteUtilisateur(profil: Profil): CompteUtilisateur {
 
 /**
  * Tous les comptes que GET /users simulé renvoie (ADMIN seulement), dans l'ordre des noms : les
- * deux comptes connectables, ceux des fiches techniciens (pour le 409 « déjà une fiche »), deux
+ * trois comptes connectables, ceux des fiches techniciens (pour le 409 « déjà une fiche »), deux
  * comptes techniciens libres et un compte désactivé.
  */
 export function comptesUtilisateursDeDemonstration(): CompteUtilisateur[] {
@@ -68,6 +78,7 @@ export function comptesUtilisateursDeDemonstration(): CompteUtilisateur[] {
     fabriquerCompte({ id, nom, prenom, email, actif, creeLe: COMPTES_CREES_LE });
   return [
     technicien(UTILISATEUR_ID_REMI_DIJOUX, 'Dijoux', 'Rémi', 'remi.dijoux@plumbly.demo'),
+    versCompteUtilisateur(ADMIN_DEMONSTRATION),
     technicien(
       UTILISATEUR_ID_FABRICE_LEBON,
       'Lebon',

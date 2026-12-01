@@ -43,10 +43,11 @@ La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.t
 
 | E-mail | Rôle | Écrans accessibles |
 | --- | --- | --- |
+| `admin@plumbly.demo` | ADMIN (Nadia Hoarau) | Tout le bureau, plus la gestion des comptes (`/comptes`) |
 | `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Tableau de bord, planning, clients, techniciens |
 | `technicien@plumbly.demo` | TECHNICIEN (Jean Rivière) | Ma tournée du jour, détail et fin d'intervention, signature |
 
-« Mon compte » est simulé (`PATCH /users/me` pour le prénom et le nom, `PATCH /users/me/password`) : le nom changé est gardé jusqu'au rechargement de la page ; l'ancien mot de passe n'est pas vérifié (aucun mot de passe de démonstration n'existe), le nouveau doit respecter la politique, puis la session est fermée comme sur le vrai serveur. Il n'y a pas de compte ADMIN simulé : `GET /users` est simulé mais répond 403 au gestionnaire, comme l'API. La session simulée survit à un rechargement de la page : le faux serveur retient l'e-mail du compte connecté dans `sessionStorage` (clé `plumbly-simulation.compte`), jamais de jeton ; se déconnecter l'efface.
+« Mon compte » est simulé (`PATCH /users/me` pour le prénom et le nom, `PATCH /users/me/password`) : le nom changé est gardé jusqu'au rechargement de la page ; l'ancien mot de passe n'est pas vérifié (aucun mot de passe de démonstration n'existe), le nouveau doit respecter la politique, puis la session est fermée comme sur le vrai serveur. La gestion des comptes est simulée (`POST /users`, `PATCH /users/:id`, désactivation, réactivation) et répond 403 au gestionnaire, comme l'API ; un compte créé apparaît dans la liste mais ne peut pas se connecter. La session simulée survit à un rechargement de la page : le faux serveur retient l'e-mail du compte connecté dans `sessionStorage` (clé `plumbly-simulation.compte`), jamais de jeton ; se déconnecter l'efface.
 
 ### Données de démonstration
 

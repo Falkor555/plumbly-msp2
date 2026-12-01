@@ -30,6 +30,9 @@ const PageNouvelleIntervention = lazy(() =>
     default: m.PageNouvelleIntervention,
   })),
 );
+const PageComptes = lazy(() =>
+  import('./comptes/PageComptes').then((m) => ({ default: m.PageComptes })),
+);
 const PageMonCompte = lazy(() =>
   import('./mon-compte/PageMonCompte').then((m) => ({ default: m.PageMonCompte })),
 );
@@ -87,6 +90,8 @@ export default function App() {
               <Route element={<RouteProtegee roles={TOUS_LES_ROLES} />}>
                 <Route element={<MiseEnPage />}>
                   <Route path="/mon-compte" element={<PageMonCompte />} />
+                  {/* Ouverte à tous : la page dit elle-même qu'elle est réservée aux administrateurs. */}
+                  <Route path="/comptes" element={<PageComptes />} />
                 </Route>
               </Route>
               <Route path="*" element={<RedirectionAccueil />} />

@@ -50,6 +50,11 @@ export function MiseEnPage() {
               <NavLink to="/techniciens" className={LIEN}>
                 Techniciens
               </NavLink>
+              {profil.role === 'ADMIN' && (
+                <NavLink to="/comptes" className={LIEN}>
+                  Comptes
+                </NavLink>
+              )}
             </nav>
           )}
           {/* Téléphone : « contents » place ces boutons à la suite du nom, deux lignes au lieu de trois. */}

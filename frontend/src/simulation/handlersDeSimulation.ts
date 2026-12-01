@@ -4,6 +4,7 @@ import { COMPTES_DEMONSTRATION } from './comptesDemonstration';
 import type { JeuDeDemonstration } from './donneesDemonstration';
 import { creerHandlersAuthentification } from './handlersAuthentification';
 import { creerHandlersClients, creerSequencesDesClients } from './handlersClients';
+import { creerHandlersComptes } from './handlersComptes';
 import { creerHandlersExportImport } from './handlersExportImport';
 import { creerHandlersGuide } from './handlersGuide';
 import { creerHandlersInterventions } from './handlersInterventions';
@@ -32,6 +33,8 @@ export function creerHandlersDeSimulation(
     // En premier : la connexion et le profil conditionnent l'accès à tous les autres écrans.
     ...creerHandlersAuthentification(COMPTES_DEMONSTRATION, options),
     ...creerHandlersGuide(options),
+    // Après l'authentification : PATCH /users/me y est déclaré avant PATCH /users/:id.
+    ...creerHandlersComptes(jeu, options),
     ...creerHandlersPlanning(jeu, options),
     ...creerHandlersInterventions(jeu, options),
     // Avant les clients, sinon GET /clients/:id prendrait GET /clients/export (voir le fichier).
