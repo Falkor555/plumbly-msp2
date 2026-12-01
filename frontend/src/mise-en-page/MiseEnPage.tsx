@@ -32,6 +32,9 @@ export function MiseEnPage() {
               data-guide="navigation"
               className="flex flex-wrap gap-1"
             >
+              <NavLink to="/tableau-de-bord" className={LIEN}>
+                Tableau de bord
+              </NavLink>
               <NavLink to="/planning" className={LIEN}>
                 Planning
               </NavLink>

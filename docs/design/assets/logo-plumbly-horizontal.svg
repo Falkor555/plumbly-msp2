@@ -1,0 +1,9 @@
+<!-- Extrait tel quel de references-stitch/desktop/page-vitrine.html (export Stitch). Ne pas redessiner : voir docs/design/README.md. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" fill="none" role="img" aria-label="Plumbly">
+<g transform="translate(10, 0) scale(0.8)">
+<path d="M 26 18 V 84" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<circle cx="44" cy="54" fill="#F97316" r="6"></circle>
+</g>
+<text fill="#0F766E" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.03em" x="96" y="55">Plumbly</text>
+</svg>

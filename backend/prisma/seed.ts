@@ -92,6 +92,32 @@ function prochainsJoursOuvres(nombre: number): Jour[] {
   return jours;
 }
 
+/** Les n derniers jours ouvrés à La Réunion avant aujourd'hui, du plus récent au plus ancien. */
+function derniersJoursOuvres(nombre: number): Jour[] {
+  const maintenantReunion = new Date(
+    Date.now() + DECALAGE_REUNION_HEURES * MILLISECONDES_PAR_HEURE,
+  );
+  const jours: Jour[] = [];
+  const curseur = new Date(
+    Date.UTC(
+      maintenantReunion.getUTCFullYear(),
+      maintenantReunion.getUTCMonth(),
+      maintenantReunion.getUTCDate() - 1,
+    ),
+  );
+  while (jours.length < nombre) {
+    if (curseur.getUTCDay() !== DIMANCHE) {
+      jours.push({
+        annee: curseur.getUTCFullYear(),
+        mois: curseur.getUTCMonth() + 1,
+        jour: curseur.getUTCDate(),
+      });
+    }
+    curseur.setUTCDate(curseur.getUTCDate() - 1);
+  }
+  return jours;
+}
+
 /** Valeur d'une colonne DATE (date_tournee). */
 function dateSeule({ annee, mois, jour }: Jour): Date {
   return new Date(Date.UTC(annee, mois - 1, jour));
@@ -104,6 +130,11 @@ function heureReunion({ annee, mois, jour }: Jour, heure: number, minute = 0): D
 
 function ilYA(heures: number): Date {
   return new Date(Date.now() - heures * MILLISECONDES_PAR_HEURE);
+}
+
+/** Instant situé tant d'heures avant un autre : la date de la demande d'une intervention passée. */
+function heuresAvant(instant: Date, heures: number): Date {
+  return new Date(instant.getTime() - heures * MILLISECONDES_PAR_HEURE);
 }
 
 function lireVariable(nom: string): string {
@@ -175,6 +206,18 @@ async function creerComptes(tx: Transaction, motDePasseHash: string): Promise<Co
       }),
     );
   }
+  // Un compte technicien sans fiche, au mot de passe provisoire : il sert à montrer la création
+  // de la fiche (US11) puis le changement de mot de passe imposé à la première connexion (US03).
+  await tx.utilisateur.create({
+    data: {
+      motDePasseHash,
+      mdpAChanger: true,
+      email: 'lucas.payet@plumbly.test',
+      nom: 'Payet',
+      prenom: 'Lucas',
+      role: 'TECHNICIEN',
+    },
+  });
   // Un ancien technicien, archivé et désactivé : il ne doit plus apparaître dans le planning.
   await tx.technicien.create({
     data: {
@@ -353,6 +396,11 @@ async function creerInterventions(
   const [aujourdhui, demain] = jours;
   const tournees = await creerTournees(tx, comptes, jours);
   const commun = { idCreateur: comptes.idGestionnaire, urgence: Urgence.NORMALE };
+  // Une intervention planifiée a été demandée avant sa tournée : sans cette date, elle serait
+  // « créée » à l'heure du seed, après son début, et fausserait le délai de traitement (US27).
+  const demandeDeLaVeille = new Date(
+    heureReunion(aujourdhui, 7).getTime() - 24 * MILLISECONDES_PAR_HEURE,
+  );
 
   await tx.intervention.createMany({
     data: [
@@ -370,6 +418,8 @@ async function creerInterventions(
         debutPrevu: heureReunion(aujourdhui, 8),
         demarreeLe: heureReunion(aujourdhui, 8, 5),
         termineeLe: heureReunion(aujourdhui, 8, 50),
+        // Demande reçue la veille : délai de 24,8 h jusqu'à la fin (US27, tableau de bord).
+        creeLe: new Date(heureReunion(aujourdhui, 8).getTime() - 24 * MILLISECONDES_PAR_HEURE),
         compteRendu: 'Joint du siphon remplacé, plus de fuite constatée.',
       },
       {
@@ -383,6 +433,7 @@ async function creerInterventions(
         ordreTournee: 2,
         debutPrevu: heureReunion(aujourdhui, 10),
         demarreeLe: heureReunion(aujourdhui, 10, 10),
+        creeLe: demandeDeLaVeille,
       },
       {
         ...commun,
@@ -394,6 +445,7 @@ async function creerInterventions(
         idTournee: tournees.duJour,
         ordreTournee: 3,
         debutPrevu: heureReunion(aujourdhui, 14),
+        creeLe: demandeDeLaVeille,
       },
       // Tournée de demain.
       {
@@ -406,6 +458,7 @@ async function creerInterventions(
         idTournee: tournees.deDemain,
         ordreTournee: 1,
         debutPrevu: heureReunion(demain, 8),
+        creeLe: demandeDeLaVeille,
       },
       {
         ...commun,
@@ -417,6 +470,7 @@ async function creerInterventions(
         idTournee: tournees.deDemain,
         ordreTournee: 2,
         debutPrevu: heureReunion(demain, 13, 30),
+        creeLe: demandeDeLaVeille,
       },
       // À planifier : l'urgente, créée il y a 5 h, doit être signalée au tableau de bord (RG19).
       {
@@ -442,6 +496,8 @@ async function creerInterventions(
         idTypeIntervention: chauffeEau.id,
         description: 'Devis accepté : remplacement du cumulus de 150 L.',
         dureeEstimeeMin: 180,
+        // En attente depuis plus de 48 h : signalée au tableau de bord (US28).
+        creeLe: ilYA(72),
       },
       {
         ...commun,
@@ -450,8 +506,114 @@ async function creerInterventions(
         description: 'WC bouché.',
         statut: StatutIntervention.ANNULEE,
         dureeEstimeeMin: 45,
+        // Demandée avant d'être annulée.
+        creeLe: ilYA(30),
         annuleeLe: ilYA(20),
         motifAnnulation: 'Le client a résolu le problème lui-même.',
+      },
+    ],
+  });
+}
+
+/**
+ * Historique des deux derniers jours ouvrés : deux tournées terminées de Mathieu. Elles alimentent
+ * le délai de traitement du tableau de bord (US27) et l'historique des fiches clients. Kévin garde
+ * sa seule tournée du jour et Sarah reste sans tournée (compteurs à zéro de US26).
+ */
+async function creerHistorique(
+  tx: Transaction,
+  comptes: Comptes,
+  types: TypeIntervention[],
+  clients: ClientAvecAdresses[],
+): Promise<void> {
+  const [fuite, debouchage, , , robinetterie, sanitaire] = types;
+  const [josiane, didier, boulangerie, syndic] = clients;
+  const [, mathieu] = comptes.techniciens;
+  const [veille, avantVeille] = derniersJoursOuvres(2);
+  const commun = {
+    idCreateur: comptes.idGestionnaire,
+    urgence: Urgence.NORMALE,
+    statut: StatutIntervention.TERMINEE,
+  };
+  const tourneeDeLaVeille = await tx.tournee.create({
+    data: {
+      dateTournee: dateSeule(veille),
+      idTechnicien: mathieu.id,
+      idCreateur: commun.idCreateur,
+    },
+  });
+  const tourneeDeLAvantVeille = await tx.tournee.create({
+    data: {
+      dateTournee: dateSeule(avantVeille),
+      idTechnicien: mathieu.id,
+      idCreateur: commun.idCreateur,
+    },
+  });
+  // Délais entre la demande et la fin : 48 h, 26 h, 6 h et 120 h ; durées sur place : 75, 35, 50
+  // et 260 min. Les tests TI09 et du reporting en recalculent les moyennes.
+  const finFuite = heureReunion(veille, 9, 15);
+  const finRobinet = heureReunion(veille, 10, 40);
+  const finDebouchage = heureReunion(avantVeille, 9);
+  const finSanitaire = heureReunion(avantVeille, 13, 50);
+  await tx.intervention.createMany({
+    data: [
+      {
+        ...commun,
+        idAdresse: syndic.adresses[0].id,
+        idTypeIntervention: fuite.id,
+        description: 'Infiltration au plafond du parking, sous la colonne d’eau froide.',
+        dureeEstimeeMin: 60,
+        idTournee: tourneeDeLaVeille.id,
+        ordreTournee: 1,
+        debutPrevu: heureReunion(veille, 8),
+        demarreeLe: heureReunion(veille, 8),
+        termineeLe: finFuite,
+        creeLe: heuresAvant(finFuite, 48),
+        compteRendu:
+          'Raccord de la colonne d’eau froide resserré et joint changé. Plafond à surveiller.',
+      },
+      {
+        ...commun,
+        idAdresse: josiane.adresses[0].id,
+        idTypeIntervention: robinetterie.id,
+        description: 'Robinet de la salle de bain qui goutte.',
+        dureeEstimeeMin: 45,
+        idTournee: tourneeDeLaVeille.id,
+        ordreTournee: 2,
+        debutPrevu: heureReunion(veille, 10),
+        demarreeLe: heureReunion(veille, 10, 5),
+        termineeLe: finRobinet,
+        creeLe: heuresAvant(finRobinet, 26),
+        compteRendu: 'Cartouche du mitigeur remplacée.',
+      },
+      {
+        ...commun,
+        idAdresse: boulangerie.adresses[0].id,
+        idTypeIntervention: debouchage.id,
+        description: 'Évier de la plonge qui ne s’évacue plus, service du midi menacé.',
+        urgence: Urgence.URGENTE,
+        dureeEstimeeMin: 45,
+        idTournee: tourneeDeLAvantVeille.id,
+        ordreTournee: 1,
+        debutPrevu: heureReunion(avantVeille, 8),
+        demarreeLe: heureReunion(avantVeille, 8, 10),
+        termineeLe: finDebouchage,
+        creeLe: heuresAvant(finDebouchage, 6),
+        compteRendu: 'Canalisation débouchée au furet, bac à graisse à faire vider.',
+      },
+      {
+        ...commun,
+        idAdresse: didier.adresses[0].id,
+        idTypeIntervention: sanitaire.id,
+        description: 'Pose d’un WC suspendu et d’un lave-mains.',
+        dureeEstimeeMin: 240,
+        idTournee: tourneeDeLAvantVeille.id,
+        ordreTournee: 2,
+        debutPrevu: heureReunion(avantVeille, 9, 30),
+        demarreeLe: heureReunion(avantVeille, 9, 30),
+        termineeLe: finSanitaire,
+        creeLe: heuresAvant(finSanitaire, 120),
+        compteRendu: 'Bâti-support posé, WC et lave-mains raccordés, essais d’étanchéité faits.',
       },
     ],
   });
@@ -465,6 +627,7 @@ async function remplirLaBase(tx: Transaction, motDePasseHash: string): Promise<v
   const clients = await creerClients(tx);
   await creerIndisponibilite(tx, comptes.techniciens[2], jours);
   await creerInterventions(tx, comptes, types, clients, jours);
+  await creerHistorique(tx, comptes, types, clients);
 }
 
 async function main(): Promise<void> {
@@ -481,7 +644,7 @@ async function main(): Promise<void> {
     // Une seule transaction : si une insertion échoue, la base garde ses données précédentes.
     await prisma.$transaction((tx) => remplirLaBase(tx, motDePasseHash), { timeout: 30_000 });
     console.log(
-      'Données de test créées. Comptes : admin@, gestion@ et les techniciens @plumbly.test.',
+      'Données de test créées. Comptes : admin@, gestion@, les techniciens et lucas.payet@ (sans fiche) @plumbly.test.',
     );
   } finally {
     await prisma.$disconnect();

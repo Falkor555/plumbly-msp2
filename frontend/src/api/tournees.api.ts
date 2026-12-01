@@ -20,6 +20,10 @@ export const tourneesApi = {
   affecterIntervention: (tourneeId: number, affectation: Affectation): Promise<Tournee> =>
     api.post<Tournee>(`/tours/${tourneeId}/interventions`, affectation),
 
+  /** US21, RG04 : l'intervention revient « à planifier » ; 400 si elle n'est plus planifiée. */
+  retirerIntervention: (tourneeId: number, interventionId: number): Promise<Tournee> =>
+    api.delete<Tournee>(`/tours/${tourneeId}/interventions/${interventionId}`),
+
   /**
    * US22 : ordre complet de la tournée, appliqué en une seule transaction (RG14).
    * Seuls les rangs changent, pas les heures prévues. 400 si une intervention qui n'est pas

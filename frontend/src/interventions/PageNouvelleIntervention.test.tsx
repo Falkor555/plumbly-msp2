@@ -3,7 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import type { Adresse, Client, ListePaginee, TypeIntervention } from '../api/types';
+import type {
+  Adresse,
+  Client,
+  ListePaginee,
+  ReponseAnalyseDemande,
+  SuggestionIntervention,
+  TypeIntervention,
+} from '../api/types';
 import { fabriquerIntervention } from '../simulation/donneesDemonstration';
 import { fabriquerAdresse, fabriquerClient } from '../simulation/fabriques';
 import { serveurApi, urlApi } from '../test/msw/serveur';
@@ -243,5 +250,123 @@ describe('création d’une intervention (US14)', () => {
 
     const alerte = await screen.findByRole('alert');
     expect(within(alerte).getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+  });
+});
+
+const SUGGESTION: SuggestionIntervention = {
+  typeInterventionId: 5,
+  urgence: 'URGENTE',
+  dureeEstimeeMin: 120,
+  description: 'Fuite continue sous l’évier de la cuisine.',
+};
+
+/** POST /assistant/analyse-demande : la réponse est fixée par le test, les corps reçus notés. */
+function simulerAssistant(reponse: ReponseAnalyseDemande | (() => Response)): unknown[] {
+  const analyses: unknown[] = [];
+  serveurApi.use(
+    http.post(urlApi('/assistant/analyse-demande'), async ({ request }) => {
+      analyses.push(await request.json());
+      return typeof reponse === 'function' ? reponse() : HttpResponse.json(reponse);
+    }),
+  );
+  return analyses;
+}
+
+async function preremplir(texte: string) {
+  await userEvent.type(await screen.findByLabelText('Texte de la demande (facultatif)'), texte);
+  await userEvent.click(screen.getByRole('button', { name: 'Pré-remplir' }));
+}
+
+describe('pré-remplissage par l’assistant de saisie (US30)', () => {
+  it('US30 : remplit les champs avec la suggestion, puis crée l’intervention sur le clic', async () => {
+    const appels = simulerApi();
+    const analyses = simulerAssistant({ suggestion: SUGGESTION, motif: null });
+    afficher();
+
+    await choisirClient('dupont', 'Jean Dupont');
+    await preremplir('Fuite sous l’évier, ça coule en continu');
+
+    expect(await screen.findByRole('status', { name: 'Pré-remplissage' })).toHaveTextContent(
+      'Champs pré-remplis à partir de la demande',
+    );
+    expect(analyses).toEqual([{ texte: 'Fuite sous l’évier, ça coule en continu', clientId: 8 }]);
+    expect(screen.getByLabelText('Type d’intervention')).toHaveValue('5');
+    expect(screen.getByLabelText('Durée estimée (minutes)')).toHaveValue(120);
+    expect(screen.getByRole('radio', { name: 'Urgente' })).toBeChecked();
+    expect(screen.getByLabelText('Description de la demande')).toHaveValue(SUGGESTION.description);
+    // Rien n'est créé tant que la gestionnaire n'a pas cliqué.
+    expect(appels.creations).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Créer l’intervention' }));
+
+    await screen.findByLabelText('Liste');
+    expect(appels.creations).toEqual([{ adresseId: 15, ...SUGGESTION }]);
+  });
+
+  it('US30 : sans client choisi, n’envoie pas de clientId', async () => {
+    simulerApi();
+    const analyses = simulerAssistant({ suggestion: SUGGESTION, motif: null });
+    afficher();
+
+    await preremplir('Fuite sous l’évier de la cuisine');
+
+    await screen.findByText(/Champs pré-remplis/);
+    expect(analyses).toEqual([{ texte: 'Fuite sous l’évier de la cuisine' }]);
+  });
+
+  it.each([
+    ['IA_DESACTIVEE', 'Le pré-remplissage n’est pas activé'],
+    ['INSUFFISANT', 'La demande est trop vague pour un pré-remplissage'],
+    ['INDISPONIBLE', 'Pré-remplissage indisponible pour le moment'],
+  ] as const)(
+    'US30 : motif %s, affiche un message et laisse le formulaire à remplir à la main',
+    async (motif, message) => {
+      simulerApi();
+      simulerAssistant({ suggestion: null, motif });
+      afficher();
+
+      await preremplir('Fuite sous l’évier de la cuisine');
+
+      expect(await screen.findByRole('status', { name: 'Pré-remplissage' })).toHaveTextContent(
+        message,
+      );
+      expect(screen.getByLabelText('Type d’intervention')).toHaveValue('');
+      expect(screen.getByRole('radio', { name: 'Normale' })).toBeChecked();
+      expect(screen.getByLabelText('Description de la demande')).toHaveValue('');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    },
+  );
+
+  it('US30 : après trop d’analyses (429), demande de patienter, sans toucher aux champs', async () => {
+    simulerApi();
+    simulerAssistant(() =>
+      HttpResponse.json(
+        { statusCode: 429, message: 'Trop d’analyses demandées : réessayer dans une minute.' },
+        { status: 429 },
+      ),
+    );
+    afficher();
+
+    await userEvent.type(await screen.findByLabelText('Description de la demande'), 'Ma saisie');
+    await preremplir('Fuite sous l’évier de la cuisine');
+
+    expect(await screen.findByRole('status', { name: 'Pré-remplissage' })).toHaveTextContent(
+      'Trop de tentatives. Patientez quelques minutes avant de réessayer.',
+    );
+    expect(screen.getByLabelText('Description de la demande')).toHaveValue('Ma saisie');
+    expect(screen.getByRole('button', { name: 'Pré-remplir' })).toBeEnabled();
+  });
+
+  it('US30 : demande le texte avant d’appeler l’API', async () => {
+    simulerApi();
+    const analyses = simulerAssistant({ suggestion: SUGGESTION, motif: null });
+    afficher();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Pré-remplir' }));
+
+    expect(screen.getByRole('status', { name: 'Pré-remplissage' })).toHaveTextContent(
+      'Collez d’abord le texte de la demande du client.',
+    );
+    expect(analyses).toHaveLength(0);
   });
 });

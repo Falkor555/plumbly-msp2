@@ -2,10 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Intervention, ListePaginee } from '../api/types';
 import { fabriquerIntervention } from '../simulation/donneesDemonstration';
 import { serveurApi, urlApi } from '../test/msw/serveur';
+import { servirLesTechniciens, techniciensDeTest } from '../test/techniciensDeTest';
 import { PageInterventions } from './PageInterventions';
 
 function liste(
@@ -63,6 +64,44 @@ function afficher(
 }
 
 describe('liste des interventions (US15)', () => {
+  // Le filtre « Technicien » lit les fiches au chargement de la page.
+  let lecturesTechniciens: URLSearchParams[];
+  beforeEach(() => {
+    lecturesTechniciens = servirLesTechniciens(techniciensDeTest());
+  });
+
+  it('US15 : filtre sur un technicien choisi dans la liste, et le garde dans l’adresse', async () => {
+    const appels = simulerListe(liste([FUITE]));
+    afficher();
+    await screen.findByRole('table');
+    const choix = screen.getByLabelText('Technicien');
+    await within(choix).findByRole('option', { name: 'Karim Benali' });
+
+    await userEvent.selectOptions(choix, 'Karim Benali');
+    await userEvent.selectOptions(screen.getByLabelText('Statut'), 'PLANIFIEE');
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }));
+
+    await screen.findByRole('table');
+    const dernier = appels.at(-1);
+    expect(dernier?.get('technicienId')).toBe('2');
+    expect(dernier?.get('statut')).toBe('PLANIFIEE');
+    expect(screen.getByLabelText('Adresse')).toHaveTextContent('statut=PLANIFIEE&technicienId=2');
+    // Les archivés sont proposés : leurs anciennes interventions restent consultables.
+    expect(lecturesTechniciens[0].get('archives')).toBe('true');
+  });
+
+  it('US15 : reprend le technicien présent dans l’adresse, comme après un rechargement', async () => {
+    const appels = simulerListe(liste([FUITE]));
+    afficher('/interventions?technicienId=2');
+
+    await screen.findByRole('table');
+    expect(appels[0].get('technicienId')).toBe('2');
+    await within(screen.getByLabelText('Technicien')).findByRole('option', {
+      name: 'Karim Benali',
+    });
+    expect(screen.getByLabelText('Technicien')).toHaveValue('2');
+  });
+
   it('US15 : affiche les interventions avec leur état, leur client et leur type, 20 par page', async () => {
     const appels = simulerListe(liste([FUITE]));
     afficher();

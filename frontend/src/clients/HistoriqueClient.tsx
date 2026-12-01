@@ -171,7 +171,13 @@ function TableauHistorique({
   occupe: boolean;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-bordure bg-white">
+    <div
+      role="region"
+      aria-label="Interventions du client"
+      tabIndex={0}
+      className="overflow-x-auto rounded-lg border border-bordure bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
+    >
+      {/* Défilable au clavier : le tableau peut être plus large que l’écran (RGAA 12.8). */}
       <table className="w-full min-w-180 border-collapse text-left" aria-busy={occupe}>
         <caption className="sr-only">
           Interventions du client, de la plus récemment créée à la plus ancienne

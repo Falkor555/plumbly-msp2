@@ -81,6 +81,12 @@ describe('validation d’une indisponibilité (US12)', () => {
       jourDebut: MESSAGES_INDISPONIBILITE.jourDebut,
     });
   });
+
+  it('US12 : une date de fin hors du calendrier est signalée sur la date de fin, sans lever', () => {
+    expect(validerIndisponibilite(saisie({ jourFin: '2026-13-01' }))).toEqual({
+      jourFin: MESSAGES_INDISPONIBILITE.jourFin,
+    });
+  });
 });
 
 describe('corps envoyé à l’API (US12)', () => {

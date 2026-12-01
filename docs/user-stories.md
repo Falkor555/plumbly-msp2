@@ -1,13 +1,13 @@
 # User stories — Plumbly
 
-Ce document détaille les 33 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
+Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
 
 ## Priorisation MoSCoW
 
 | Priorité | Signification | Nombre |
 | --- | --- | --- |
 | **M** — Must | Indispensable au MVP, livré en semaine 2 | 19 |
-| **S** — Should | Important, livré si le temps le permet | 11 |
+| **S** — Should | Important, livré si le temps le permet | 12 |
 | **C** — Could | Confort, prévu pour une version suivante | 3 |
 | **W** — Won't | Hors périmètre de cette version (voir cahier des charges, 3.3) | — |
 
@@ -35,6 +35,7 @@ Ce document détaille les 33 user stories de Plumbly, regroupées en 7 epics. Ch
 | US17 | Interventions | Changer le statut sur le terrain | Technicien | M | #17, #18 |
 | US18 | Interventions | Rédiger un compte rendu | Technicien | S | #17, #18 |
 | US19 | Interventions | Consulter l'historique des statuts | Gestionnaire | S | #27 |
+| US30 | Interventions | Pré-remplir une intervention depuis la demande | Gestionnaire | S | #63 |
 | US20 | Tournées | Créer une tournée | Gestionnaire | M | #19, #20 |
 | US21 | Tournées | Affecter une intervention | Gestionnaire | M | #19, #20 |
 | US22 | Tournées | Réordonner une tournée | Gestionnaire | M | #19, #20 |
@@ -220,6 +221,20 @@ Ce document détaille les 33 user stories de Plumbly, regroupées en 7 epics. Ch
 
 - **Étant donné** la fiche d'une intervention, **quand** j'ouvre l'historique, **alors** chaque changement apparaît avec la date, l'auteur, l'ancien et le nouveau statut (RG07).
 - **Étant donné** un changement de statut, **quand** il est enregistré, **alors** une entrée est ajoutée au journal des actions dans MongoDB.
+
+### US30 — Pré-remplir une intervention depuis la demande · Should
+
+**En tant que** gestionnaire, **je veux** pré-remplir le formulaire d'une intervention à partir du texte libre de la demande du client (e-mail, notes d'appel) **afin de** la saisir plus vite.
+
+Le modèle de langage propose, la gestionnaire décide (ADR 0012) : la suggestion remplit le formulaire de l'US14, rien n'est créé sans son clic sur « Créer l'intervention ».
+
+- **Étant donné** le texte d'une demande, **quand** j'appuie sur « Pré-remplir », **alors** le type, l'urgence, la durée estimée et la description sont remplis, et un message me demande de les relire.
+- **Étant donné** des champs pré-remplis, **quand** je les modifie puis crée l'intervention, **alors** elle est créée avec mes valeurs, au statut « à planifier » (RG01).
+- **Étant donné** un client choisi, **quand** je demande un pré-remplissage, **alors** son nom, son téléphone, son e-mail et ses adresses sont retirés du texte avant l'envoi au modèle, et son identifiant n'est pas transmis (RG38).
+- **Étant donné** une suggestion avec un type inexistant, une urgence inconnue, une durée hors de 15 à 480 minutes ou une description trop longue, **quand** l'analyse se termine, **alors** aucun champ n'est rempli (RG39).
+- **Étant donné** l'assistant désactivé, un texte trop vague ou le modèle indisponible, **quand** j'appuie sur « Pré-remplir », **alors** un message l'explique et je remplis le formulaire à la main.
+- **Étant donné** un technicien, **quand** il demande une analyse, **alors** c'est refusé.
+- **Étant donné** une analyse, **quand** elle se termine, **alors** le journal des actions garde l'utilisateur, la date et le résultat, jamais le texte de la demande.
 
 ### US33 — Faire signer le client à la clôture · Should
 

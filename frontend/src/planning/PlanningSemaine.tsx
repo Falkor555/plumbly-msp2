@@ -52,7 +52,7 @@ export function PlanningSemaine({
                   type="button"
                   onClick={() => onOuvrirJour(jour)}
                   aria-label={`Voir le ${libelleJourLong(jour)}`}
-                  className={`rounded px-1.5 py-0.5 text-xs font-semibold capitalize ${
+                  className={`inline-flex min-h-6 items-center rounded px-1.5 py-0.5 text-xs font-semibold capitalize ${
                     jour === aujourdhui
                       ? 'bg-sarcelle text-white hover:bg-sarcelle-profonde'
                       : 'text-anthracite hover:bg-sarcelle-claire'

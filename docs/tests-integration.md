@@ -43,9 +43,9 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | US23 Planning jour / semaine | M | `tournees` › « GET /tours : planning (US23) » | Couvert |
 | US24 Tournée du jour | M | `tournees` › « GET /tours/me/today : ma tournée du jour (US24) » | Couvert |
 | US25 Insérer une urgence | S | Route `POST /tours/:id/urgent-insertions` non développée | Non développé |
-| US26 Interventions par statut et technicien | **M** | Requête SQL testée : `reporting` › « nombre d'interventions par technicien et par statut ». Route `/dashboard/activity` absente (card #57) | **Non développé** |
-| US27 Délai de traitement | S | Requête SQL testée : `reporting` › « temps moyen de traitement ». Route absente (card #57) | Non développé |
-| US28 Interventions en retard | S | Route `/dashboard/alerts` absente (card #57) | Non développé |
+| US26 Interventions par statut et technicien | M | `tableau-de-bord` › « TI09 : GET /dashboard/activity répond 200 avec des totaux cohérents avec le seed », « TI09 US26 : sans période… » ; requête SQL : `reporting` › « nombre d'interventions par technicien et par statut » | Couvert |
+| US27 Délai de traitement | S | `tableau-de-bord` › « TI09 : GET /dashboard/processing-time mesure le délai et la durée de l'intervention terminée » ; requête SQL : `reporting` › « temps moyen de traitement » | Couvert |
+| US28 Interventions en retard | S | `tableau-de-bord` › « TI09 : alertes du tableau de bord (US28, RG19, RG20) » | Couvert |
 | US29 Export CSV des interventions | S | `export-csv` › « GET /interventions/export (US29) » | Couvert |
 | US31 Import CSV des clients | S | `import-clients` › « POST /clients/import/analysis », « POST /clients/import » | Couvert |
 | US32 Export CSV des clients | S | `export-csv` › « GET /clients/export (US32) » ; `import-clients` › « aller-retour export → import (US32) » | Couvert |
@@ -64,7 +64,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | TI06 | « À planifier » directement à « terminée » : 400 | `interventions` › « TI06 : refuse en 400 de terminer directement une intervention à planifier, sans rien changer » | Couvert |
 | TI07 | Technicien qui termine l'intervention d'un collègue : 403 | `interventions` › « TI07 : répond 403 au technicien qui termine l'intervention d'un collègue… » | Couvert |
 | TI08 | Annulation sans motif : 400 | `interventions` › « TI08 et RG05 : refuse en 400 une annulation sans motif, sans rien changer » | Couvert |
-| TI09 | Tableau de bord sur une période | Route absente (card #57) | Non développé |
+| TI09 | Tableau de bord sur une période | `tableau-de-bord` › « TI09 : tableau de bord sur les données du seed » (totaux égaux au nombre d'interventions, seed daté de façon cohérente) | Couvert |
 | TI10 | Recherche avec `' OR 1=1 --` | `clients` › « ne laisse pas une injection SQL modifier la requête (TI10) » ; `interventions` et `tournees` › « TI10… » | Couvert |
 | TI11 | Intervention d'un collègue : 403 ou 404 | `interventions` › « TI11 : un technicien ne lit pas la tournée d'un collègue… » | Couvert |
 | TI12 | Tournée à une date passée : 400 | `tournees` › « TI12 : refuse en 400 une tournée à une date passée » | Couvert |
@@ -100,7 +100,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | RG16 | « Terminée » : non réordonnable | `tournees` › « RG16 : refuse en 400 de déplacer une intervention terminée » | Couvert |
 | RG17 | Niveau d'urgence : normale, prioritaire, urgente | Tests unitaires de validation des interventions | Unitaire |
 | RG18 | Urgentes en tête des listes | `interventions` › « RG18 : urgentes, puis prioritaires, puis normales… » | Couvert |
-| RG19 | Urgence non planifiée depuis 4 h signalée | Route `/dashboard/alerts` absente (card #57) | Non développé |
+| RG19 | Urgence non planifiée depuis 4 h signalée | `tableau-de-bord` › « TI09 RG19 : signale les urgences à planifier depuis plus de 4 h… » | Couvert |
 | RG20 | Retard 15 minutes après le début prévu | `tournees` › « GET /tours/me/today » (`enRetard` vrai) | Couvert |
 | RG21 | Au moins une adresse | `clients` › « refuse un client sans adresse… (RG21) », « refuse d'archiver la dernière adresse du client (RG21) » | Couvert |
 | RG22 | Archivage plutôt que suppression | `clients` › « archivage (US10, RG22) » ; `techniciens` › « archivage (US11, RG22) » | Couvert |
@@ -126,6 +126,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 
 | Élément | Raison | Suite |
 | --- | --- | --- |
-| US26 (Must), US27, US28, TI09, RG19 | Routes `/dashboard` non développées | Card #57 |
+| US22 (Must) : écran | Route testée, mais aucun écran ne réordonne une tournée | Issue #75 |
+| US03 (Must) : écran | Routes `/users` testées, mais aucun écran de gestion des comptes | Issue à créer (vérification #23) |
 | US25 | Route d'insertion d'une urgence non développée | À planifier |
 | US04 | Mot de passe oublié non développé | Dépend de Mailpit |

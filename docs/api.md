@@ -5,7 +5,7 @@ Ce document définit le contrat de l'API REST de Plumbly : les routes, les donn�
 | Ressources | Responsable |
 | --- | --- |
 | Authentification, utilisateurs, interventions, types d'intervention | Loïc BOTSY |
-| Clients, adresses, techniciens, indisponibilités, tournées, tableau de bord, guide de première connexion | Arnaud BIDEL |
+| Clients, adresses, techniciens, indisponibilités, tournées, tableau de bord, guide de première connexion, assistant de saisie | Arnaud BIDEL |
 
 ## 1. Conventions générales
 
@@ -68,7 +68,7 @@ Pour une erreur de validation, `message` contient la liste des champs en erreur 
 | `404` | Ressource introuvable | Intervention inexistante |
 | `409` | Conflit avec l'état existant | Créneau déjà occupé, e-mail déjà utilisé, deuxième tournée le même jour |
 | `413` | Corps de requête de plus de 100 Ko, ou de plus de 1,5 Mo sur `/clients/import` et `/clients/import/analysis` | Signature trop lourde, fichier CSV de plus de 1 Mo envoyé à l'import ; le serveur répond `{ "statusCode": 413, "message": "request entity too large" }`, sans liste de champs |
-| `429` | Trop de requêtes | Plus de 5 tentatives de connexion en 15 minutes |
+| `429` | Trop de requêtes | Plus de 5 tentatives de connexion en 15 minutes ; plus de 10 analyses par l'assistant de saisie en une minute |
 | `500` | Erreur interne | Message générique, sans détail technique |
 
 Un message d'erreur ne révèle jamais d'information sensible : pas de trace technique, pas de requête SQL, et un message unique « E-mail ou mot de passe incorrect » à la connexion.
@@ -191,7 +191,7 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 | Méthode | Route | Droits | Rôle de la route | US |
 | --- | --- | --- | --- | --- |
 | GET | `/dashboard/activity` | ADMIN, GEST | Interventions par statut et par technicien sur une période (SQL manuel) | US26 |
-| GET | `/dashboard/processing-time` | ADMIN | Délai moyen de traitement par type (SQL manuel) | US27 |
+| GET | `/dashboard/processing-time` | ADMIN | Délai moyen de traitement et durée sur place, par type (SQL manuel) | US27 |
 | GET | `/dashboard/alerts` | ADMIN, GEST | Interventions en retard, urgences non planifiées | US28 |
 
 ### 5.9 Guide de première connexion — Arnaud
@@ -200,6 +200,12 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 | --- | --- | --- | --- | --- |
 | GET | `/onboarding` | Connecté | Consulter la dernière version du guide vue | US34 |
 | PUT | `/onboarding` | Connecté | Enregistrer la version du guide terminée ou passée | US34 |
+
+### 5.10 Assistant de saisie — Arnaud
+
+| Méthode | Route | Droits | Rôle de la route | US |
+| --- | --- | --- | --- | --- |
+| POST | `/assistant/analyse-demande` | ADMIN, GEST | Proposer le type, l'urgence, la durée et la description d'une demande, sans rien créer | US30 |
 
 ## 6. Détail des routes
 
@@ -1161,9 +1167,11 @@ Droits : ADMIN, GEST.
 
 | Paramètre | Validation |
 | --- | --- |
-| `du`, `au` | Dates `AAAA-MM-JJ` (jours à La Réunion), `au` postérieur ou égal à `du` ; par défaut, le mois en cours |
+| `du`, `au` | Dates `AAAA-MM-JJ` (jours à La Réunion), les deux ou aucune, `au` postérieur ou égal à `du`, 366 jours au plus ; par défaut, le mois en cours |
 
-La période porte sur la **date de la tournée**. Tous les techniciens non archivés apparaissent, y compris ceux sans tournée sur la période (compteurs à zéro).
+La période porte sur la **date de la tournée**. Tous les techniciens non archivés apparaissent, y compris ceux sans tournée sur la période (compteurs à zéro), triés par nom puis prénom.
+
+Une intervention à planifier n'a pas encore de tournée, et l'annulation la retire de la sienne (#17) : ces deux statuts n'ont donc pas de technicien et sont comptés à part, pour toute l'équipe, dans `horsTournee` (#57). `aPlanifier` compte les demandes **reçues** sur la période (`cree_le`) et toujours à planifier ; `annulees`, les interventions **annulées** sur la période (`annulee_le`).
 
 Réponse `200` :
 
@@ -1172,14 +1180,15 @@ Réponse `200` :
   "du": "2026-11-01",
   "au": "2026-11-30",
   "techniciens": [
-    { "idTechnicien": 2, "nom": "Benali", "prenom": "Karim", "total": 48, "aPlanifier": 0, "planifiees": 6, "enCours": 1, "terminees": 39, "annulees": 2 }
-  ]
+    { "idTechnicien": 2, "nom": "Benali", "prenom": "Karim", "total": 46, "planifiees": 6, "enCours": 1, "terminees": 39 }
+  ],
+  "horsTournee": { "aPlanifier": 4, "annulees": 2 }
 }
 ```
 
 | Erreur | Cas |
 | --- | --- |
-| `400` | Date invalide ; `au` antérieur à `du` |
+| `400` | Date invalide ; une seule des deux bornes ; `au` antérieur à `du` ; période de plus de 366 jours ; paramètre inconnu |
 
 #### `GET /dashboard/processing-time` — temps moyen de traitement (US27)
 
@@ -1187,9 +1196,12 @@ Droits : ADMIN.
 
 | Paramètre | Validation |
 | --- | --- |
-| `du`, `au` | Dates `AAAA-MM-JJ` (jours à La Réunion) ; par défaut, le mois en cours |
+| `du`, `au` | Mêmes règles que pour `GET /dashboard/activity` ; par défaut, le mois en cours |
 
-Ne compte que les interventions **terminées** sur la période (date de fin). La durée mesurée est le temps passé sur place, du démarrage à la fin, comparé à la durée estimée.
+Ne compte que les interventions **terminées** sur la période (date de fin, à La Réunion). Deux mesures (#57) :
+
+- `delaiMoyenHeures` : délai entre la demande (`cree_le`) et la fin, en heures arrondies à une décimale. C'est l'indicateur de l'US27 (réactivité).
+- `dureeMoyenneMin` : temps passé sur place, du démarrage à la fin, comparé à la durée estimée (`dureeEstimeeMoyenneMin`), en minutes.
 
 Réponse `200` :
 
@@ -1198,17 +1210,17 @@ Réponse `200` :
   "du": "2026-11-01",
   "au": "2026-11-30",
   "parType": [
-    { "typeIntervention": "Fuite", "nombreInterventions": 21, "dureeMoyenneMin": 52, "dureeEstimeeMoyenneMin": 60 }
+    { "typeIntervention": "Fuite", "nombreInterventions": 21, "delaiMoyenHeures": 26.5, "dureeMoyenneMin": 52, "dureeEstimeeMoyenneMin": 60 }
   ],
-  "ensemble": { "nombreInterventions": 39, "dureeMoyenneMin": 71, "dureeEstimeeMoyenneMin": 75 }
+  "ensemble": { "nombreInterventions": 39, "delaiMoyenHeures": 31.2, "dureeMoyenneMin": 71, "dureeEstimeeMoyenneMin": 75 }
 }
 ```
 
-La ligne `ensemble` est calculée sur toutes les interventions (`GROUP BY ROLLUP`), et non comme une moyenne des moyennes par type. `dureeMoyenneMin` vaut `null` s'il n'y a aucune intervention terminée.
+La ligne `ensemble` est calculée sur toutes les interventions (`GROUP BY ROLLUP`), et non comme une moyenne des moyennes par type. `delaiMoyenHeures`, `dureeMoyenneMin` et `dureeEstimeeMoyenneMin` valent `null` s'il n'y a aucune intervention terminée.
 
 | Erreur | Cas |
 | --- | --- |
-| `400` | Date invalide ; `au` antérieur à `du` |
+| `400` | Date invalide ; une seule des deux bornes ; `au` antérieur à `du` ; période de plus de 366 jours ; paramètre inconnu |
 
 #### `GET /dashboard/alerts` — interventions à traiter en priorité (US28)
 
@@ -1230,7 +1242,7 @@ Réponse `200` : trois listes d'objets Intervention (section 6.3), chacune limit
 }
 ```
 
-Une intervention urgente en attente depuis plus de 48 h apparaît dans les deux premières listes.
+Une intervention urgente en attente depuis plus de 48 h apparaît dans les deux premières listes. « Depuis » se compte à partir de la création de la demande (`creeLe`). Les seuils sont stricts : une intervention dont le début prévu est passé de 15 minutes pile n'est pas encore en retard, comme pour le champ `enRetard` de l'objet Intervention. À égalité, la plus petite `id` d'abord.
 
 ### 6.9 Écarts de la mise en œuvre des clients et des techniciens (#15)
 
@@ -1439,12 +1451,61 @@ Effet : une seule requête (`GREATEST`) garde la plus grande des deux versions, 
 
 Aucune entrée dans le journal des actions : voir le guide n'est pas une action métier.
 
+### 6.15 Assistant de saisie (US30, ADR 0012)
+
+Le modèle propose, la gestionnaire décide : la route ne crée ni ne modifie rien. L'intervention est toujours créée par `POST /interventions` (6.3), sur le clic de la gestionnaire, avec les valeurs qu'elle a relues.
+
+#### `POST /assistant/analyse-demande` — proposer un pré-remplissage (US30)
+
+| Champ envoyé | Type | Validation |
+| --- | --- | --- |
+| `texte` | texte | Obligatoire, de 1 à 2 000 caractères après retrait des espaces de début et de fin |
+| `clientId` | entier | Facultatif ; client existant, archivé ou non. Ses données connues sont retirées du texte (RG38) ; l'identifiant n'est jamais transmis au modèle |
+
+Réponse `200`, avec une suggestion :
+
+```json
+{
+  "suggestion": {
+    "typeInterventionId": 3,
+    "urgence": "URGENTE",
+    "dureeEstimeeMin": 60,
+    "description": "Fuite continue sous l'évier de la cuisine depuis ce matin."
+  },
+  "motif": null
+}
+```
+
+Réponse `200`, sans suggestion : `{ "suggestion": null, "motif": "INSUFFISANT" }`. Une absence de suggestion n'est pas une erreur : le front affiche un message selon le motif et le formulaire reste utilisable à la main.
+
+| `motif` | Cas |
+| --- | --- |
+| `IA_DESACTIVEE` | `IA_ACTIVEE` absente ou `false` (par défaut). Réponse immédiate : ni le client ni les types ne sont lus, et `clientId` n'est pas vérifié |
+| `INSUFFISANT` | Texte de moins de trois mots (sans appel au modèle), ou jugé trop vague par le modèle |
+| `INDISPONIBLE` | Délai de 5 s dépassé, erreur de l'API du modèle, refus (`refusal`), troncature (`max_tokens`), réponse illisible, suggestion rejetée par RG39, ou aucun type d'intervention en base |
+
+| Erreur | Cas |
+| --- | --- |
+| `400` | `texte` absent, vide, trop long ou avec un caractère interdit ; `clientId` qui n'est pas un entier positif ; champ inconnu ; corps qui n'est pas un objet |
+| `401` | Non connecté |
+| `403` | Technicien |
+| `404` | `clientId` d'un client inexistant (IA activée) |
+| `429` | Plus de 10 analyses en une minute par le même utilisateur : « Trop d'analyses demandées : réessayer dans une minute. » |
+
+Effets :
+
+- validation de la suggestion par le serveur (RG39) : type existant, urgence `NORMALE`, `PRIORITAIRE` ou `URGENTE`, durée entière de 15 à 480 minutes, description de 1 à 1 000 caractères. Un seul champ invalide fait rejeter la suggestion entière (`INDISPONIBLE`) ;
+- une entrée `SUGGESTION_IA` dans le journal des actions, rattachée à l'utilisateur, avec le résultat (`SUGGESTION`, `IA_DESACTIVEE`, `INSUFFISANT` ou `INDISPONIBLE`), jamais le texte, la suggestion ni le client. Un `400`, un `403` (entrée `ACCES_REFUSE` seulement), un `404` ou un `429` n'en écrivent pas ;
+- la limite de débit compte par utilisateur, pas par adresse IP : les postes du bureau partagent souvent la même adresse.
+
+Configuration (`backend/.env`) : `IA_ACTIVEE` (`true` ou `false`, `false` si absente ; toute autre valeur arrête le démarrage) et `ANTHROPIC_API_KEY`. `IA_ACTIVEE=true` sans `ANTHROPIC_API_KEY` arrête le démarrage de l'API. Appel au modèle Claude Haiku 5.5 par le SDK officiel `@anthropic-ai/sdk`, sans nouvelle tentative et avec un délai de 5 s.
+
 ## 7. Points ouverts
 
 - [x] **Routes d'Arnaud** : routes des sections 5.5 à 5.8 validées par le binôme.
 - [x] **Détail des routes** : sections 6.1 à 6.8 rédigées.
-- [ ] **Compteurs du tableau de bord** : la requête de `GET /dashboard/activity` ne compte que les interventions rattachées à une tournée ; `aPlanifier` et `annulees` restent donc à 0 (une intervention à planifier n'a pas de tournée, une intervention annulée en est retirée). Depuis #17, l'annulation retire aussi une intervention en cours de sa tournée : `annulees` ne peut plus être calculé par technicien à partir de PostgreSQL. Compter ces deux statuts à part, ou les retirer de la réponse.
-- [ ] **Délai de traitement (US27)** : la user story parle du délai entre la demande et la fin d'intervention, la requête mesure le temps passé sur place. Choisir l'indicateur, ou garder les deux.
+- [x] **Compteurs du tableau de bord** (#57) : `aPlanifier` et `annulees` sont retirés des lignes par technicien (ils y valaient toujours 0) et comptés à part pour toute l'équipe, dans `horsTournee` (section 6.8).
+- [x] **Délai de traitement (US27)** (#57) : les deux indicateurs sont gardés ; `delaiMoyenHeures` (de la demande à la fin) répond à l'US27, la durée sur place reste pour comparer à la durée estimée.
 - [ ] **E-mail de réinitialisation** (US04) : ajouter Mailpit au `docker-compose.yml` pour capturer les e-mails en développement (card #7).
 - [ ] **Durée d'une intervention** : limites de 15 à 720 minutes à confirmer.
 - [x] **Démarrage d'une intervention** : uniquement le jour de sa tournée, à l'heure de La Réunion ; règle RG24 du cahier des charges (#17).
@@ -1456,3 +1517,4 @@ Aucune entrée dans le journal des actions : voir le guide n'est pas une action 
 - [ ] **Mot de passe provisoire** : `mdpAChanger` n'est imposé que par le front ; l'API pourrait refuser les autres routes tant qu'il vaut `true`.
 - [ ] **Limiteur de débit** : l'import et l'export ne sont pas limités en nombre d'appels ; à traiter avec `@nestjs/throttler` en même temps que la connexion (#13).
 - [ ] **Import des types d'intervention** (Could) : non traité par US31.
+- [ ] **Assistant de saisie** (#63) : savoir si une suggestion a été gardée, modifiée ou ignorée demanderait un champ de plus dans `POST /interventions` (ADR 0012, évolution).

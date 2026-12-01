@@ -9,7 +9,7 @@ import { ReportingService } from '../src/reporting/reporting.service.js';
 
 // Période assez large pour couvrir le seed, dont les tournées sont datées d'aujourd'hui et de demain.
 const TOUTE_LA_PERIODE = { du: '2000-01-01', au: '2100-12-31' };
-const NOMBRE_INTERVENTIONS_DU_SEED = 9;
+const NOMBRE_INTERVENTIONS_DU_SEED = 13;
 
 /** Remplit la base de test avec le seed de l'application (prisma/seed.ts), tel qu'en développement. */
 function lancerLeSeed(): void {
@@ -57,18 +57,16 @@ describe('requêtes SQL de reporting', () => {
 
   describe('nombre d’interventions par technicien et par statut', () => {
     it('compte les interventions de chaque technicien actif, statut par statut', async () => {
-      const lignes = await service.compterInterventionsParTechnicienEtStatut(TOUTE_LA_PERIODE);
+      const { techniciens: lignes } = await service.consulterActivite(TOUTE_LA_PERIODE);
 
       expect(lignes).toEqual([
         expect.objectContaining({
           nom: 'Grondin',
           prenom: 'Mathieu',
-          total: 2,
-          aPlanifier: 0,
+          total: 6,
           planifiees: 2,
           enCours: 0,
-          terminees: 0,
-          annulees: 0,
+          terminees: 4,
         }),
         expect.objectContaining({
           nom: 'Hoarau',
@@ -84,19 +82,24 @@ describe('requêtes SQL de reporting', () => {
     });
 
     it('écarte le technicien archivé', async () => {
-      const lignes = await service.compterInterventionsParTechnicienEtStatut(TOUTE_LA_PERIODE);
+      const { techniciens: lignes } = await service.consulterActivite(TOUTE_LA_PERIODE);
 
       expect(lignes.map((ligne) => ligne.nom)).not.toContain('Robert');
     });
 
     it('renvoie des compteurs à zéro sur une période sans tournée', async () => {
-      const lignes = await service.compterInterventionsParTechnicienEtStatut({
-        du: '2001-01-01',
-        au: '2001-12-31',
-      });
+      const activite = await service.consulterActivite({ du: '2001-01-01', au: '2001-12-31' });
 
-      expect(lignes).toHaveLength(3);
-      expect(lignes.every((ligne) => ligne.total === 0)).toBe(true);
+      expect(activite.techniciens).toHaveLength(3);
+      expect(activite.techniciens.every((ligne) => ligne.total === 0)).toBe(true);
+      expect(activite.horsTournee).toEqual({ aPlanifier: 0, annulees: 0 });
+    });
+
+    it('compte à part les interventions à planifier et annulées, qui n’ont pas de technicien', async () => {
+      const activite = await service.consulterActivite(TOUTE_LA_PERIODE);
+
+      // Seed : trois demandes à planifier et une annulation, aucune rattachée à une tournée.
+      expect(activite.horsTournee).toEqual({ aPlanifier: 3, annulees: 1 });
     });
   });
 
@@ -191,32 +194,70 @@ describe('requêtes SQL de reporting', () => {
   });
 
   describe('temps moyen de traitement', () => {
-    it('compare la durée réelle sur place à la durée estimée, par type et en tout', async () => {
-      const temps = await service.calculerTempsMoyenDeTraitement(TOUTE_LA_PERIODE);
+    it('mesure le délai depuis la demande et la durée sur place, par type et en tout', async () => {
+      const temps = await service.consulterTempsDeTraitement(TOUTE_LA_PERIODE);
 
-      // Seed : une seule intervention terminée, démarrée à 8 h 05 et finie à 8 h 50 (60 min estimées).
+      // Seed : la fuite du jour (demandée la veille à 8 h, finie à 8 h 50 : 24,8 h et 45 min) et
+      // les quatre interventions terminées de l'historique de Mathieu (prisma/seed.ts).
       expect(temps).toEqual({
+        ...TOUTE_LA_PERIODE,
         parType: [
           {
-            typeIntervention: 'Recherche de fuite',
+            typeIntervention: 'Débouchage de canalisation',
             nombreInterventions: 1,
-            dureeMoyenneMin: 45,
+            delaiMoyenHeures: 6,
+            dureeMoyenneMin: 50,
+            dureeEstimeeMoyenneMin: 45,
+          },
+          {
+            typeIntervention: 'Installation sanitaire',
+            nombreInterventions: 1,
+            delaiMoyenHeures: 120,
+            dureeMoyenneMin: 260,
+            dureeEstimeeMoyenneMin: 240,
+          },
+          // Deux fuites : 24,8 h et 48 h de délai, 45 et 75 min sur place.
+          {
+            typeIntervention: 'Recherche de fuite',
+            nombreInterventions: 2,
+            delaiMoyenHeures: 36.4,
+            dureeMoyenneMin: 60,
             dureeEstimeeMoyenneMin: 60,
           },
+          {
+            typeIntervention: 'Réparation de robinetterie',
+            nombreInterventions: 1,
+            delaiMoyenHeures: 26,
+            dureeMoyenneMin: 35,
+            dureeEstimeeMoyenneMin: 45,
+          },
         ],
-        ensemble: { nombreInterventions: 1, dureeMoyenneMin: 45, dureeEstimeeMoyenneMin: 60 },
+        ensemble: {
+          // 224,8 h / 5 = 44,96 h, arrondi à 45 ; 465 min / 5 = 93 ; 450 min / 5 = 90.
+          nombreInterventions: 5,
+          delaiMoyenHeures: 45,
+          dureeMoyenneMin: 93,
+          dureeEstimeeMoyenneMin: 90,
+        },
       });
     });
 
     it('renvoie un ensemble vide sur une période sans intervention terminée', async () => {
-      const temps = await service.calculerTempsMoyenDeTraitement({
+      const temps = await service.consulterTempsDeTraitement({
         du: '2001-01-01',
         au: '2001-12-31',
       });
 
       expect(temps).toEqual({
+        du: '2001-01-01',
+        au: '2001-12-31',
         parType: [],
-        ensemble: { nombreInterventions: 0, dureeMoyenneMin: null, dureeEstimeeMoyenneMin: null },
+        ensemble: {
+          nombreInterventions: 0,
+          delaiMoyenHeures: null,
+          dureeMoyenneMin: null,
+          dureeEstimeeMoyenneMin: null,
+        },
       });
     });
 
@@ -245,6 +286,7 @@ describe('requêtes SQL de reporting', () => {
               debutPrevu: new Date('2030-03-09T20:30:00Z'),
               demarreeLe: new Date('2030-03-09T20:30:00Z'),
               termineeLe: new Date('2030-03-09T21:30:00Z'),
+              creeLe: new Date('2030-03-09T19:30:00Z'),
               idAdresse: adresse.id,
               idTypeIntervention: type.id,
               idCreateur: gestionnaire.id,
@@ -254,17 +296,18 @@ describe('requêtes SQL de reporting', () => {
       });
 
       try {
-        const jourReunion = await service.calculerTempsMoyenDeTraitement({
+        const jourReunion = await service.consulterTempsDeTraitement({
           du: '2030-03-10',
           au: '2030-03-10',
         });
-        const jourUtc = await service.calculerTempsMoyenDeTraitement({
+        const jourUtc = await service.consulterTempsDeTraitement({
           du: '2030-03-09',
           au: '2030-03-09',
         });
 
         expect(jourReunion.ensemble).toEqual({
           nombreInterventions: 1,
+          delaiMoyenHeures: 2,
           dureeMoyenneMin: 60,
           dureeEstimeeMoyenneMin: 45,
         });

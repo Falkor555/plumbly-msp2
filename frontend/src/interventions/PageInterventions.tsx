@@ -1,7 +1,9 @@
 import { type ChangeEvent, type FormEvent, useCallback, useId, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { type FiltresInterventions, interventionsApi } from '../api/interventions.api';
-import type { DateIso, Intervention, ListePaginee } from '../api/types';
+import { techniciensApi } from '../api/techniciens.api';
+import { lireToutesLesPages } from '../api/toutesLesPages';
+import type { DateIso, FicheTechnicien, Intervention, ListePaginee } from '../api/types';
 import { dateMetierCourte, jourMetier } from '../commun/dates';
 import { useChargement } from '../commun/useChargement';
 import { BadgesIntervention } from '../planning/BadgesIntervention';
@@ -58,6 +60,8 @@ export function PageInterventions({ aujourdhui = jourMetier(new Date()) }: Props
     [filtres],
   );
   const { etat, recharger } = useChargement<ListePaginee<Intervention>>(charger);
+  const { etat: etatTechniciens } = useChargement(lireTechniciens);
+  const techniciens = etatTechniciens.statut === 'pret' ? etatTechniciens.donnees : [];
   const appliquer = (nouveaux: FiltresInterventions) => setParametres(versParametres(nouveaux));
   // Présent seulement juste après une création : un changement de filtre le fait disparaître.
   const messageCreation = (useLocation().state as EtatApresCreation | null)?.messageCreation;
@@ -91,7 +95,12 @@ export function PageInterventions({ aujourdhui = jourMetier(new Date()) }: Props
       <FiltresPrets prets={filtresPrets(aujourdhui)} actuels={filtres} onAppliquer={appliquer} />
 
       {/* La clé recrée le formulaire quand l'adresse change (précédent, lien partagé). */}
-      <FormulaireFiltres key={adresse} initial={filtres} onAppliquer={appliquer} />
+      <FormulaireFiltres
+        key={adresse}
+        initial={filtres}
+        techniciens={techniciens}
+        onAppliquer={appliquer}
+      />
 
       {etat.statut === 'chargement' && (
         <p className="text-sm text-gris-texte">Chargement des interventions…</p>
@@ -142,12 +151,24 @@ function FiltresPrets({ prets, actuels, onAppliquer }: PropsFiltresPrets) {
   );
 }
 
+/**
+ * US15 : techniciens proposés au filtre, archivés compris pour retrouver leurs anciennes
+ * interventions. Hors de la portée du composant : la lecture n'est faite qu'une fois.
+ */
+function lireTechniciens(signal: AbortSignal): Promise<FicheTechnicien[]> {
+  return lireToutesLesPages((page, limit) =>
+    techniciensApi.lister({ archives: true, tri: 'nom', page, limit }, signal),
+  );
+}
+
 interface PropsFormulaire {
   initial: FiltresInterventions;
+  /** Vide tant que la liste n'est pas lue (ou si sa lecture échoue) : seul « Tous » est proposé. */
+  techniciens: FicheTechnicien[];
   onAppliquer: (filtres: FiltresInterventions) => void;
 }
 
-function FormulaireFiltres({ initial, onAppliquer }: PropsFormulaire) {
+function FormulaireFiltres({ initial, techniciens, onAppliquer }: PropsFormulaire) {
   const id = useId();
   const [brouillon, setBrouillon] = useState<Brouillon>(() => versBrouillon(initial));
   const [erreurs, setErreurs] = useState<string[]>([]);
@@ -169,7 +190,7 @@ function FormulaireFiltres({ initial, onAppliquer }: PropsFormulaire) {
     <form
       onSubmit={soumettre}
       aria-label="Filtres des interventions"
-      className="grid gap-3 rounded-lg border border-bordure bg-white p-4 sm:grid-cols-2 lg:grid-cols-6 lg:items-end"
+      className="grid gap-3 rounded-lg border border-bordure bg-white p-4 sm:grid-cols-2 lg:grid-cols-7 lg:items-end"
     >
       <div className="lg:col-span-2">
         <label htmlFor={`${id}-recherche`} className="text-sm font-semibold">
@@ -221,6 +242,32 @@ function FormulaireFiltres({ initial, onAppliquer }: PropsFormulaire) {
         </select>
       </div>
       <div>
+        <label htmlFor={`${id}-technicien`} className="text-sm font-semibold">
+          Technicien
+        </label>
+        <select
+          id={`${id}-technicien`}
+          value={brouillon.technicienId}
+          onChange={modifier('technicienId')}
+          className={CHAMP}
+        >
+          <option value="">Tous</option>
+          {/* Filtre venu d'un lien vers un technicien que la liste n'a pas (encore) : gardé. */}
+          {brouillon.technicienId !== '' &&
+            !techniciens.some(
+              ({ id: idTechnicien }) => String(idTechnicien) === brouillon.technicienId,
+            ) && (
+              <option value={brouillon.technicienId}>Technicien n° {brouillon.technicienId}</option>
+            )}
+          {techniciens.map((technicien) => (
+            <option key={technicien.id} value={technicien.id}>
+              {nomComplet(technicien)}
+              {technicien.archive ? ' (archivé)' : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
         <label htmlFor={`${id}-du`} className="text-sm font-semibold">
           Du
         </label>
@@ -246,14 +293,14 @@ function FormulaireFiltres({ initial, onAppliquer }: PropsFormulaire) {
       </div>
 
       {erreurs.length > 0 && (
-        <ul role="alert" className="text-sm text-erreur-texte sm:col-span-2 lg:col-span-6">
+        <ul role="alert" className="text-sm text-erreur-texte sm:col-span-2 lg:col-span-7">
           {erreurs.map((erreur) => (
             <li key={erreur}>{erreur}</li>
           ))}
         </ul>
       )}
 
-      <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
+      <div className="flex gap-2 sm:col-span-2 lg:col-span-7">
         <button type="submit" className={BOUTON_PRINCIPAL}>
           Filtrer
         </button>

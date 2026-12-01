@@ -112,6 +112,16 @@ export interface ClientsImportes {
   rejetes: number;
 }
 
+/**
+ * Analyse d'une demande par l'assistant de saisie (US30, ADR 0012) : seul le résultat est gardé,
+ * jamais le texte de la demande, la suggestion ni le client désigné (données personnelles).
+ */
+export interface SuggestionIa {
+  type: 'SUGGESTION_IA';
+  auteur: AuteurJournal;
+  resultat: 'SUGGESTION' | 'IA_DESACTIVEE' | 'INSUFFISANT' | 'INDISPONIBLE';
+}
+
 export type ActionJournalisee =
   | StatutModifie
   | InterventionAnnulee
@@ -122,7 +132,8 @@ export type ActionJournalisee =
   | CompteDesactive
   | AccesRefuse
   | ExportCsv
-  | ClientsImportes;
+  | ClientsImportes
+  | SuggestionIa;
 
 export type TypeAction = ActionJournalisee['type'];
 

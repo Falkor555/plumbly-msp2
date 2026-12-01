@@ -13,6 +13,7 @@ import { PagePlanning } from './planning/PagePlanning';
 import { FournisseurSession } from './session/FournisseurSession';
 import { RedirectionAccueil } from './session/RedirectionAccueil';
 import { RouteProtegee } from './session/RouteProtegee';
+import { PageTableauDeBord } from './tableau-de-bord/PageTableauDeBord';
 import { PageFicheTechnicien } from './techniciens/PageFicheTechnicien';
 import { PageTechniciens } from './techniciens/PageTechniciens';
 
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/mot-de-passe" element={<PageMotDePasse />} />
             <Route element={<RouteProtegee roles={ROLES_BUREAU} />}>
               <Route element={<MiseEnPage />}>
+                <Route path="/tableau-de-bord" element={<PageTableauDeBord />} />
                 <Route path="/planning" element={<PagePlanning />} />
                 <Route path="/interventions" element={<PageInterventions />} />
                 <Route path="/interventions/nouvelle" element={<PageNouvelleIntervention />} />

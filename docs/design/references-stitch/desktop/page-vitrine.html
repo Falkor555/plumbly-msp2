@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "primary": "#005c55",
+          "tertiary-fixed": "#ffdbca",
+          "tertiary-container": "#af4c00",
+          "primary-fixed": "#9cf2e8",
+          "on-tertiary-container": "#ffe6da",
+          "surface-container-highest": "#d9e3f6",
+          "on-secondary": "#ffffff",
+          "on-secondary-container": "#316c66",
+          "secondary-fixed-dim": "#96d2cb",
+          "on-tertiary": "#ffffff",
+          "on-primary": "#ffffff",
+          "on-surface": "#121c2a",
+          "secondary": "#2c6862",
+          "error": "#ba1a1a",
+          "surface-dim": "#d0dbed",
+          "tertiary": "#893a00",
+          "on-error-container": "#93000a",
+          "inverse-on-surface": "#eaf1ff",
+          "background": "#f8f9ff",
+          "surface-bright": "#f8f9ff",
+          "on-primary-fixed": "#00201d",
+          "on-tertiary-fixed": "#341100",
+          "secondary-container": "#afebe4",
+          "on-primary-fixed-variant": "#00504a",
+          "on-background": "#121c2a",
+          "outline": "#6e7977",
+          "on-tertiary-fixed-variant": "#783200",
+          "primary-fixed-dim": "#80d5cb",
+          "on-surface-variant": "#3e4947",
+          "on-secondary-fixed": "#00201d",
+          "error-container": "#ffdad6",
+          "on-secondary-fixed-variant": "#0c4f4a",
+          "surface-tint": "#006a63",
+          "inverse-surface": "#27313f",
+          "surface-container": "#e6eeff",
+          "surface-variant": "#d9e3f6",
+          "surface-container-high": "#dee9fc",
+          "surface-container-low": "#eff4ff",
+          "primary-container": "#0f766e",
+          "inverse-primary": "#80d5cb",
+          "on-error": "#ffffff",
+          "on-primary-container": "#a3faef",
+          "tertiary-fixed-dim": "#ffb690",
+          "outline-variant": "#bdc9c6",
+          "surface": "#f8f9ff",
+          "surface-container-lowest": "#ffffff",
+          "secondary-fixed": "#b2eee7"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-sm": "0.5rem",
+          "gutter-desktop": "1.5rem",
+          "margin": "1rem",
+          "margin-tablet": "1.5rem",
+          "space-xl": "2rem",
+          "space-xs": "0.25rem",
+          "margin-desktop": "2rem",
+          "gutter": "1rem",
+          "space-lg": "1.5rem",
+          "space-md": "1rem"
+        },
+        "fontFamily": {
+          "headline-md": [
+            "Plus Jakarta Sans"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "display-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "label-sm": [
+            "Inter"
+          ],
+          "headline-lg": [
+            "Plus Jakarta Sans"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "label-md": [
+            "Inter"
+          ],
+          "display-lg-mobile": [
+            "Plus Jakarta Sans"
+          ],
+          "label-lg": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Plus Jakarta Sans"
+          ]
+        },
+        "fontSize": {
+          "headline-md": [
+            "1.25rem",
+            {
+              "lineHeight": "1.75rem",
+              "fontWeight": "600"
+            }
+          ],
+          "body-sm": [
+            "0.75rem",
+            {
+              "lineHeight": "1.125rem",
+              "fontWeight": "400"
+            }
+          ],
+          "display-lg": [
+            "2.25rem",
+            {
+              "lineHeight": "2.75rem",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-sm": [
+            "0.6875rem",
+            {
+              "lineHeight": "0.875rem",
+              "letterSpacing": "0.03em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-lg": [
+            "1.5rem",
+            {
+              "lineHeight": "2rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-md": [
+            "0.875rem",
+            {
+              "lineHeight": "1.375rem",
+              "fontWeight": "400"
+            }
+          ],
+          "body-lg": [
+            "1rem",
+            {
+              "lineHeight": "1.5rem",
+              "fontWeight": "400"
+            }
+          ],
+          "label-md": [
+            "0.75rem",
+            {
+              "lineHeight": "1rem",
+              "letterSpacing": "0.02em",
+              "fontWeight": "500"
+            }
+          ],
+          "display-lg-mobile": [
+            "1.75rem",
+            {
+              "lineHeight": "2.25rem",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "700"
+            }
+          ],
+          "label-lg": [
+            "0.875rem",
+            {
+              "lineHeight": "1.25rem",
+              "letterSpacing": "0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "headline-sm": [
+            "1.125rem",
+            {
+              "lineHeight": "1.5rem",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      },
+    },
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface"><main class="w-full bg-surface"><div class="flex flex-col w-full">
+<!-- ========================================== -->
+<!-- 1. HEADER INTERNE & IDENTITÉ PLUMBLY       -->
+<!-- ========================================== -->
+<section class="w-full bg-surface border-b border-surface-container-highest">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-lg">
+<a class="flex items-center gap-space-sm group focus:outline-none" href="#hero">
+<svg aria-label="Plumbly Logo" class="h-9 w-auto" fill="none" viewbox="0 0 320 80" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(10, 0) scale(0.8)">
+<path d="M 26 18 V 84" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<circle cx="44" cy="54" fill="#F97316" r="6"></circle>
+</g>
+<text fill="#0F766E" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.03em" x="96" y="55">Plumbly</text>
+</svg>
+</a>
+<div class="hidden lg:flex items-center pl-space-md border-l border-surface-container-highest">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Plateforme de coordination terrain</span>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-space-lg">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#fonctionnalites">Fonctionnalités</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#pour-qui">Pour qui</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#fonctionnement">Fonctionnement</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#contact">Contact</a>
+</nav>
+<div class="flex items-center gap-space-sm">
+<a class="inline-flex items-center gap-space-xs bg-primary-container text-on-primary font-label-md text-label-md px-space-md py-space-sm rounded-lg hover:bg-primary transition-all shadow-sm" href="#cta-demo">
+<span>Demander une démonstration</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 2. SECTION HÉRO                           -->
+<!-- ========================================== -->
+<section class="relative w-full overflow-hidden bg-gradient-to-b from-surface via-surface-container-low to-surface py-space-xl lg:py-16" id="hero">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="flex flex-col items-center text-center max-w-4xl mx-auto mb-space-xl">
+<!-- Badge discret -->
+<div class="inline-flex items-center gap-space-xs bg-surface-container text-on-surface-variant px-space-md py-space-xs rounded-full mb-space-md border border-surface-container-highest shadow-sm"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span><span class="font-label-sm text-label-sm font-semibold tracking-wide text-on-surface">Gestion d’interventions &amp; tournées pour entreprises de services et maintenance</span><span class="text-outline-variant">•</span><span class="font-label-sm text-label-sm text-primary font-medium">Déploiement France &amp; Réunion</span></div>
+<!-- Titre H1 impactant -->
+<h1 class="font-headline-lg text-headline-lg lg:font-display-lg lg:text-display-lg text-on-surface font-extrabold tracking-tight mb-space-md max-w-3xl">
+          Organisez vos tournées, suivez vos interventions, gardez une trace claire de chaque chantier.
+        </h1>
+<!-- Sous-titre -->
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-space-lg leading-relaxed">Plumbly aide les entreprises de services et de maintenance à simplifier l'organisation quotidienne : planning d'équipe sur ordinateur pour le coordinateur, suivi fluide et compte rendu textuel sur mobile pour le technicien.</p>
+<!-- Boutons d'action -->
+<div class="flex flex-wrap items-center justify-center gap-space-md">
+<a class="inline-flex items-center gap-space-sm bg-primary-container text-on-primary font-label-lg text-label-lg px-space-lg py-3 rounded-lg hover:bg-primary transition-all shadow-md group" href="#cta-demo">
+<span>Demander une démonstration</span>
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">east</span>
+</a>
+<a class="inline-flex items-center gap-space-sm bg-surface-container-lowest text-primary font-label-lg text-label-lg px-space-lg py-3 rounded-lg border border-primary-container hover:bg-surface-container transition-all" href="#fonctionnement">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>Voir le fonctionnement</span>
+</a>
+</div>
+</div>
+<!-- VISUEL D'ILLUSTRATION DU HÉRO (Double aperçu produit sobre & vectoriel) -->
+<div class="relative w-full max-w-5xl mx-auto pt-space-md">
+<!-- Arrière-plan stylisé / halo d'accentuation discret -->
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 via-secondary-container/20 to-tertiary-container/5 rounded-2xl filter blur-2xl -z-10 pointer-events-none"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-end">
+<!-- Écran Coordinateur Ordinateur (Arrière-plan gauche) -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl border border-surface-container-highest shadow-xl overflow-hidden">
+<!-- Barre de fenêtre bureau -->
+<div class="bg-surface-container-high px-space-md py-2 border-b border-surface-container-highest flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error/40"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary-fixed-dim"></span>
+<span class="w-3 h-3 rounded-full bg-primary-fixed"></span>
+<span class="ml-2 font-label-sm text-label-sm text-on-surface-variant font-medium">Plumbly — Planning général du Jeudi 24 octobre 2024</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm bg-surface-container-lowest px-2 py-0.5 rounded text-on-surface-variant border border-surface-container-highest">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span> Vue Jour
+                </span>
+</div>
+</div>
+<!-- Contenu Desktop Mockup -->
+<div class="p-space-md bg-surface">
+<!-- En-tête métriques / statut rapide -->
+<div class="grid grid-cols-4 gap-2 mb-space-sm font-label-sm text-label-sm"><div class="p-2 bg-surface-container-lowest rounded border border-surface-container-highest"><div class="text-on-surface-variant text-[11px]">À planifier</div><div class="font-headline-sm text-headline-sm text-on-surface font-bold">3</div></div><div class="p-2 bg-surface-container-lowest rounded border border-surface-container-highest"><div class="text-on-surface-variant text-[11px]">Planifiées</div><div class="font-headline-sm text-headline-sm text-secondary font-bold">2</div></div><div class="p-2 bg-secondary-container/20 rounded border border-secondary-container"><div class="text-secondary font-semibold text-[11px]">En cours</div><div class="font-headline-sm text-headline-sm text-primary font-bold">1</div></div><div class="p-2 bg-surface-container-lowest rounded border border-surface-container-highest"><div class="text-on-surface-variant text-[11px]">Terminées</div><div class="font-headline-sm text-headline-sm text-on-surface-variant font-bold">2</div></div></div>
+<!-- Grille chronologique techniciens à échelle commune rigoureuse (08:00 à 14:00 = 6 heures = 360 min) -->
+<div class="space-y-2 font-label-sm text-label-sm">
+<!-- En-tête horaire proportionné : 08:00 à 14:00 (6 tranches d'1h) -->
+<div class="flex pl-24 pr-2 text-on-surface-variant text-[11px] font-semibold border-b border-surface-container-highest pb-1">
+<div class="w-[16.666%] text-left">08:00</div>
+<div class="w-[16.666%] text-left">09:00</div>
+<div class="w-[16.666%] text-left">10:00</div>
+<div class="w-[16.666%] text-left">11:00</div>
+<div class="w-[16.666%] text-left">12:00</div>
+<div class="w-[16.666%] text-left">13:00</div>
+<div class="w-0 text-right -ml-4">14:00</div>
+</div>
+<!-- Ligne 1 : Marc L. -> IT-905 de 08:30 à 10:00 (durée 1h30), statut Planifiée (30m à 120m -> left: 8.333%, width: 25%) -->
+<div class="flex items-center gap-2 p-1.5 bg-surface-container-lowest rounded border border-surface-container-highest">
+<div class="w-20 shrink-0 font-medium text-on-surface">Marc L.</div>
+<div class="flex-1 relative h-8 bg-surface-container-low/50 rounded overflow-hidden">
+<div class="absolute top-0.5 bottom-0.5 left-[8.333%] w-[25%] bg-surface-container text-on-surface text-[10.5px] px-2 flex items-center justify-between rounded font-medium border border-outline-variant/40 shadow-xs">
+<span class="whitespace-nowrap font-medium text-on-surface">IT-905 Remplacement robinetterie</span>
+<span class="text-[9.5px] text-on-surface-variant font-semibold shrink-0 ml-1">08:30–10:00</span>
+</div>
+</div>
+</div>
+<!-- Ligne 2 : Alexandre V. -> IT-904 de 08:30 à 10:30 (durée 2h00, En cours -> left: 8.333%, width: 33.333%) ET IT-907 de 11:30 à 13:00 (durée 1h30, Planifiée -> left: 58.333%, width: 25%) -->
+<div class="flex items-center gap-2 p-1.5 bg-surface-container-lowest rounded border border-surface-container-highest">
+<div class="w-20 shrink-0 font-medium text-on-surface">Alexandre V.</div>
+<div class="flex-1 relative h-8 bg-surface-container-low/50 rounded overflow-hidden">
+<div class="absolute top-0.5 bottom-0.5 left-[8.333%] w-[33.333%] bg-primary-container text-on-primary text-[10.5px] px-2 flex items-center justify-between rounded font-semibold shadow-xs">
+<span class="whitespace-nowrap">IT-904 Fuite d'eau colonne montante</span>
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed shrink-0 ml-1 animate-pulse"></span>
+</div>
+<div class="absolute top-0.5 bottom-0.5 left-[58.333%] w-[25%] bg-surface-container text-on-surface text-[10.5px] px-2 flex items-center justify-between rounded font-medium border border-outline-variant/40 shadow-xs">
+<span class="whitespace-nowrap font-medium text-on-surface">IT-907 Débouchage canalisation</span>
+<span class="text-[9.5px] text-on-surface-variant font-semibold shrink-0 ml-1">11:30–13:00</span>
+</div>
+</div>
+</div>
+<!-- Ligne 3 : Thomas D. -> IT-901 de 09:00 à 11:30 (durée 2h30), statut Terminée (60m à 210m -> left: 16.666%, width: 41.666%) -->
+<div class="flex items-center gap-2 p-1.5 bg-surface-container-lowest rounded border border-surface-container-highest">
+<div class="w-20 shrink-0 font-medium text-on-surface">Thomas D.</div>
+<div class="flex-1 relative h-8 bg-surface-container-low/50 rounded overflow-hidden">
+<div class="absolute top-0.5 bottom-0.5 left-[16.666%] w-[41.666%] bg-surface-container-highest text-on-surface text-[10.5px] px-2 flex items-center justify-between rounded font-medium border border-outline-variant/30">
+<span class="whitespace-nowrap font-medium text-on-surface">IT-901 Réparation chauffe-eau</span>
+<span class="text-[9.5px] text-on-surface-variant shrink-0 ml-1">Terminée (09:00–11:30)</span>
+</div>
+</div>
+</div>
+<!-- Ligne 4 : Julien B. -> IT-897 de 08:00 à 09:30 (durée 1h30), statut Terminée (0m à 90m -> left: 0%, width: 25%) -->
+<div class="flex items-center gap-2 p-1.5 bg-surface-container-lowest rounded border border-surface-container-highest">
+<div class="w-20 shrink-0 font-medium text-on-surface">Julien B.</div>
+<div class="flex-1 relative h-8 bg-surface-container-low/50 rounded overflow-hidden">
+<div class="absolute top-0.5 bottom-0.5 left-0 w-[25%] bg-surface-container-highest text-on-surface text-[10.5px] px-2 flex items-center justify-between rounded font-medium border border-outline-variant/30">
+<span class="whitespace-nowrap font-medium text-on-surface">IT-897 Contrôle réducteur de pression</span>
+<span class="text-[9.5px] text-on-surface-variant shrink-0 ml-1">Terminée</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Smartphone Plombier (Superposé à droite en avant-plan) -->
+<div class="lg:col-span-4 -mt-6 lg:-mt-0 lg:-ml-6 z-20">
+<div class="bg-surface-container-lowest rounded-2xl border-2 border-primary-container shadow-2xl p-3 max-w-xs mx-auto">
+<!-- Encoche & Top phone -->
+<div class="flex items-center justify-between text-[11px] font-label-sm text-on-surface-variant pb-2 px-1 border-b border-surface-container-highest">
+<span class="font-bold text-on-surface">09:42</span>
+<span class="font-semibold text-primary">Vue Tournée</span>
+<span class="material-symbols-outlined text-[14px]">battery_full</span>
+</div>
+<!-- Contenu Mobile Plombier -->
+<div class="pt-2 space-y-2"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Tournée du 24 oct. 2024</span><span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-semibold">Alexandre V.</span></div><div class="p-3 bg-surface-container-low rounded-lg border-l-4 border-l-primary-container border border-surface-container-highest"><div class="flex items-center justify-between mb-1"><span class="font-label-sm text-label-sm font-bold text-primary">#IT-904 • EN COURS</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">08:30 - 10:30</span></div><div class="font-headline-sm text-headline-sm text-on-surface font-semibold leading-snug">Fuite d'eau colonne montante</div><div class="text-[11px] font-medium text-secondary mt-0.5">Syndic Les Alizés</div><div class="text-[12px] font-body-sm text-on-surface-variant flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-[14px] text-outline">location_on</span><span class="truncate">Saint-Denis, 14 rue de Paris</span></div><div class="mt-2.5 p-2 bg-surface-container-lowest rounded border border-surface-container-highest text-[11px] text-on-surface-variant"><span class="font-semibold text-on-surface">Notes d'intervention :</span> Coupure vanne générale effectuée. Contrôle du joint de bride et remplacement raccord fuyard en cours.</div><div class="mt-3"><button class="w-full bg-primary-container text-on-primary py-2 px-3 rounded font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-sm"><span class="material-symbols-outlined text-[16px]">edit_note</span><span>Reprendre le compte rendu</span></button></div></div><div class="p-2.5 bg-surface rounded-lg border border-surface-container-highest opacity-85"><div class="flex items-center justify-between text-[11px] text-on-surface-variant"><span class="font-medium text-on-surface">#IT-907 • PLANIFIÉE</span><span>11:30 - 13:00</span></div><div class="font-label-md text-label-md text-on-surface font-semibold truncate mt-0.5">Débouchage canalisation • M. Payet</div></div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 3. SECTION PROBLÈME                        -->
+<!-- ========================================== -->
+<section class="w-full bg-surface-container-low py-space-xl border-y border-surface-container-highest">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="max-w-3xl mb-space-lg">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-tertiary-container font-bold">Constat sur le terrain</span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[1.875rem] text-on-surface font-bold tracking-tight mt-1 mb-space-xs">
+          Vos interventions méritent un suivi clair.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">Pour beaucoup d'entreprises de services et de maintenance, les informations opérationnelles sont dispersées entre appels téléphoniques ininterrompus, messages WhatsApp, feuilles volantes sur le tableau de bord et tableurs Excel difficiles à tenir à jour.</p>
+</div>
+<!-- 3 cartes / points de douleur -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Point 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">event_busy</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Planning difficile à partager</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Horaires et disponibilités incertains, manque de visibilité globale sur la journée des techniciens et temps perdu à rappeler les équipes pour savoir qui est où.
+          </p>
+</div>
+<!-- Point 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container/10 flex items-center justify-center text-tertiary-container mb-space-md">
+<span class="material-symbols-outlined text-[24px]">sync_problem</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Affectations et créneaux peu visibles</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Risque de double affectation, oublis de demandes urgentes et allers-retours incessants avec le client pour caler ou décaler un créneau sans certitude.
+          </p>
+</div>
+<!-- Point 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-secondary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">description</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Comptes rendus difficiles à retrouver</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Détails de travaux perdus, notes manuscrites illisibles et historique introuvable lors d'une réclamation client ou pour un passage technique ultérieur.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 4. SECTION SOLUTION                        -->
+<!-- ========================================== -->
+<section class="w-full bg-surface py-space-xl">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="text-center max-w-3xl mx-auto mb-space-xl">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">La réponse Plumbly</span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2rem] text-on-surface font-bold tracking-tight mt-1 mb-space-xs">
+          Plumbly centralise l’organisation de vos interventions.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Un outil dédié, simple et robuste, pensé pour la réalité du terrain et de l'atelier sans surcharge inutile.
+        </p>
+</div>
+<!-- 4 bénéfices illustrés -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Bénéfice 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="text-primary font-headline-sm text-headline-sm font-black mb-space-xs">01</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Planifier les interventions et les tournées</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-md">
+            Création rapide de demandes et positionnement clair dans la journée sans frottement.
+          </p>
+<div class="mt-auto pt-space-xs border-t border-surface-container-highest">
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_month</span> Vue chronologique immédiate
+            </span>
+</div>
+</div>
+<!-- Bénéfice 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="text-primary font-headline-sm text-headline-sm font-black mb-space-xs">02</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Affecter les techniciens selon les créneaux</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-md">
+            Contrôle immédiat des plages horaires libres pour chaque technicien afin d'éviter les surcharges.
+          </p>
+<div class="mt-auto pt-space-xs border-t border-surface-container-highest">
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">group</span> Équilibrage des charges
+            </span>
+</div>
+</div>
+<!-- Bénéfice 3 (4 statuts métier) -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="text-primary font-headline-sm text-headline-sm font-black mb-space-xs">03</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Suivre les 4 statuts métier</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-sm">
+            Visibilité permanente grâce aux 4 états explicites :
+          </p>
+<div class="space-y-1 mb-space-md font-label-sm text-label-sm">
+<div class="flex items-center gap-2 bg-surface-container px-2 py-1 rounded text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-outline"></span> À planifier (réserve)
+            </div>
+<div class="flex items-center gap-2 bg-surface-container-high px-2 py-1 rounded text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Planifiée (créneau fixé)
+            </div>
+<div class="flex items-center gap-2 bg-secondary-container text-on-secondary-container px-2 py-1 rounded font-semibold">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> En cours (sur place)
+            </div>
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-surface-container-highest px-2 py-1 rounded text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Terminée (clôturée)
+            </div>
+</div>
+</div>
+<!-- Bénéfice 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl border border-surface-container-highest shadow-sm flex flex-col">
+<div class="text-primary font-headline-sm text-headline-sm font-black mb-space-xs">04</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-xs">Conserver un compte rendu textuel</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-space-md">
+            Saisie directe du travail réalisé sur smartphone et archivage immédiat consultable au bureau en cas de litige.
+          </p>
+<div class="mt-auto pt-space-xs border-t border-surface-container-highest">
+<span class="font-label-sm text-label-sm text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">history_edu</span> Traçabilité technique
+            </span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- 5. SECTION FONCTIONNEMENT PAR RÔLE (DEUX COLONNES)      -->
+<!-- ======================================================== -->
+<section class="w-full bg-surface-container-low py-space-xl border-t border-surface-container-highest" id="fonctionnement">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="text-center max-w-3xl mx-auto mb-space-xl">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Organisation fluide</span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2rem] text-on-surface font-bold tracking-tight mt-1 mb-space-xs">
+          Deux interfaces complémentaires, une coordination parfaite.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Chaque acteur dispose de l'outil adapté à son contexte : grand écran au bureau, mobile épuré sur le chantier.
+        </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- Colonne 1 : Coordinateur sur ordinateur -->
+<div class="bg-surface-container-lowest rounded-xl border border-surface-container-highest p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md pb-space-sm border-b border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[28px] text-primary">desktop_windows</span>
+<h3 class="font-headline-lg text-headline-lg text-on-surface font-bold">Coordinateur sur ordinateur</h3>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container text-on-surface px-2.5 py-1 rounded font-semibold uppercase">Bureau &amp; Gestion</span>
+</div>
+<ul class="space-y-space-sm mb-space-lg">
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Planning opérationnel journalier :</strong> vue d'ensemble chronologique de toute l'équipe sur une seule grille.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Réserve des demandes à planifier :</strong> classement clair des urgences et des interventions courantes en attente.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Affectation explicite :</strong> attribution au bon technicien sans risque de chevauchement d'horaires.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Suivi d'avancement continu :</strong> repérage instantané des chantiers en cours et des retards potentiels.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Consultation des comptes rendus :</strong> lecture immédiate des notes textuelles dès validation par le technicien.</span>
+</li>
+</ul>
+</div>
+<!-- Mini-aperçu graphique stylisé bureau -->
+<div class="bg-surface p-space-md rounded-lg border border-surface-container-highest"><div class="flex items-center justify-between text-xs font-label-sm text-on-surface-variant mb-2"><span class="font-semibold text-on-surface">Vue Bureau — Demandes à planifier</span><span class="text-tertiary-container font-semibold">3 demandes</span></div><div class="space-y-1.5 font-label-sm text-label-sm"><div class="p-2 bg-surface-container-lowest rounded border border-surface-container-highest flex items-center justify-between"><div><span class="font-bold text-on-surface">#IT-908 • Fuite ballon eau chaude</span><div class="text-[11px] text-on-surface-variant">Syndic Les Alizés • Priorité urgente</div></div><span class="px-2 py-0.5 bg-tertiary-container/10 text-tertiary-container text-[10px] rounded font-semibold">À planifier</span></div><div class="p-2 bg-surface-container-lowest rounded border border-surface-container-highest flex items-center justify-between"><div><span class="font-bold text-on-surface">#IT-909 • Remplacement mitigeur cuisine</span><div class="text-[11px] text-on-surface-variant">M. Payet</div></div><span class="px-2 py-0.5 bg-surface-container text-on-surface-variant text-[10px] rounded font-medium">À planifier</span></div><div class="p-2 bg-surface-container-lowest rounded border border-surface-container-highest flex items-center justify-between"><div><span class="font-bold text-on-surface">#IT-910 • Engorgement évacuation</span><div class="text-[11px] text-on-surface-variant">Clinique Ste-Marie</div></div><span class="px-2 py-0.5 bg-surface-container text-on-surface-variant text-[10px] rounded font-medium">À planifier</span></div></div></div>
+</div>
+<!-- Colonne 2 : Plombier sur mobile -->
+<div class="bg-surface-container-lowest rounded-xl border border-surface-container-highest p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md pb-space-sm border-b border-surface-container-highest"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[28px] text-tertiary-container">smartphone</span><h3 class="font-headline-lg text-headline-lg text-on-surface font-bold">Technicien sur mobile</h3></div><span class="font-label-sm text-label-sm bg-tertiary-container/10 text-tertiary-container px-2.5 py-1 rounded font-semibold uppercase">Techniciens sur le terrain</span></div>
+<ul class="space-y-space-sm mb-space-lg">
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Tournée du jour ordonnée :</strong> accès immédiat à sa liste d'interventions classées par ordre horaire.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Fiche d'intervention claire :</strong> adresse complète, code digicode, coordonnées du contact et consigne technique.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Changement d'état en 1 clic :</strong> passage à « En cours » dès l'arrivée sur les lieux du chantier.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Saisie de compte rendu textuel :</strong> rédaction rapide des opérations effectuées et du matériel installé.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface"><strong>Clôture propre :</strong> passage à « Terminée » pour mettre à jour automatiquement le planning bureau.</span>
+</li>
+</ul>
+</div>
+<!-- Mini-aperçu graphique stylisé mobile -->
+<div class="bg-surface p-space-md rounded-lg border border-surface-container-highest"><div class="flex items-center justify-between text-xs font-label-sm text-on-surface-variant mb-2"><span class="font-semibold text-on-surface">Écran Chantier mobile — Compte rendu</span><span class="text-primary font-bold">#IT-904</span></div><div class="bg-surface-container-lowest p-2.5 rounded border border-surface-container-highest space-y-2"><div class="text-[11px] font-body-sm text-on-surface-variant"><div class="font-medium text-on-surface">Compte rendu d'intervention :</div><div class="mt-1 bg-surface p-1.5 rounded text-on-surface-variant font-mono text-[10px]">"Intervention sur colonne montante Syndic Les Alizés, 14 rue de Paris. Fuite colmatée par remplacement de la bague d'étanchéité et resserrage des raccords. Remise en eau vérifiée, aucune perte de pression."</div></div><div class="flex justify-end"><span class="inline-flex items-center gap-1 font-label-sm text-label-sm bg-primary-container text-on-primary px-2 py-1 rounded font-semibold text-[10px]"><span class="material-symbols-outlined text-[12px]">check</span> Validé &amp; Clôturé</span></div></div></div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 6. SECTION FONCTIONNALITÉS (6 CARTES)      -->
+<!-- ========================================== -->
+<section class="w-full bg-surface py-space-xl" id="fonctionnalites">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="text-center max-w-3xl mx-auto mb-space-xl">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Fonctionnalités ciblées</span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2rem] text-on-surface font-bold tracking-tight mt-1 mb-space-xs">
+          L’essentiel pour piloter vos interventions au quotidien.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Une prise en main simple : tout est conçu pour aller droit au but et sécuriser vos journées.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Carte 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">calendar_view_day</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Planning opérationnel</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">Vue chronologique complète de la flotte de techniciens pour la journée avec repérage instantané des créneaux libres.</p>
+</div>
+<!-- Carte 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">inbox</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Gestion des demandes</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Réception, qualification et réserve organisée des demandes clients non encore fixées pour ne rien égarer.
+          </p>
+</div>
+<!-- Carte 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">person_check</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Affectation des techniciens</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Choix du bon technicien selon ses compétences et ses disponibilités réelles pour équilibrer la tournée.
+          </p>
+</div>
+<!-- Carte 4 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">rule</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Suivi des statuts</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Repérage instantané de chaque étape grâce aux 4 états universels : À planifier, Planifiée, En cours, Terminée.
+          </p>
+</div>
+<!-- Carte 5 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">edit_note</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Comptes rendus textuels</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Rédaction sans friction des travaux exécutés directement depuis le smartphone avant de quitter les lieux.
+          </p>
+</div>
+<!-- Carte 6 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm hover:border-primary-container transition-colors">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[24px]">history</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">Historique et traçabilité</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+            Dossier centralisé accessible à tout moment pour retrouver l'historique complet d'un équipement ou d'un client.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 7. SECTION BÉNÉFICES                       -->
+<!-- ========================================== -->
+<section class="w-full bg-surface-container-low py-space-xl border-t border-surface-container-highest" id="pour-qui">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="max-w-3xl mb-space-lg">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Impact concret</span>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2rem] text-on-surface font-bold tracking-tight mt-1 mb-space-xs">
+          Gagnez en visibilité, sans complexifier votre organisation.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Des gains immédiats pour le chef d'entreprise, le coordinateur et les techniciens sur le terrain.</p>
+</div>
+<!-- 3 grands blocs horizontaux -->
+<div class="space-y-space-md">
+<!-- Bloc 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md max-w-2xl">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]">visibility</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-1">Une vision claire des interventions du jour</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">Fini le flou artistique : chacun sait où il doit être et ce qu'il a à faire dès le matin.</p>
+</div>
+</div>
+<div class="shrink-0 pl-16 md:pl-0">
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold bg-secondary-container/30 px-3 py-1.5 rounded-lg border border-secondary-container">
+<span class="material-symbols-outlined text-[16px]">check</span> Sérénité matinale
+            </span>
+</div>
+</div>
+<!-- Bloc 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md max-w-2xl">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]">balance</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-1">Une répartition plus lisible entre les techniciens</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Équilibrez la charge de travail entre vos équipes et anticipez les urgences sans désorganiser les tournées déjà convenues avec vos clients.
+              </p>
+</div>
+</div>
+<div class="shrink-0 pl-16 md:pl-0">
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold bg-secondary-container/30 px-3 py-1.5 rounded-lg border border-secondary-container">
+<span class="material-symbols-outlined text-[16px]">check</span> Charge maîtrisée
+            </span>
+</div>
+</div>
+<!-- Bloc 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-surface-container-highest shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-start gap-space-md max-w-2xl">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]">inventory</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-1">Une trace consultable de chaque intervention clôturée</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Sécurisez la mémoire technique de l'entreprise : chaque dépannage ou installation est archivé avec ses détails textuels pour répondre immédiatement à toute question future.
+              </p>
+</div>
+</div>
+<div class="shrink-0 pl-16 md:pl-0">
+<span class="inline-flex items-center gap-1 font-label-md text-label-md text-primary font-semibold bg-secondary-container/30 px-3 py-1.5 rounded-lg border border-secondary-container">
+<span class="material-symbols-outlined text-[16px]">check</span> Mémoire sécurisée
+            </span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 8. SECTION APPEL À L'ACTION FINAL (CTA)    -->
+<!-- ========================================== -->
+<section class="w-full bg-primary py-space-xl text-on-primary" id="cta-demo">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop">
+<div class="max-w-4xl mx-auto text-center">
+<!-- Logo miniature blanc ou icône sobre -->
+<div class="w-12 h-12 rounded-xl bg-on-primary/10 flex items-center justify-center mx-auto mb-space-md">
+<span class="material-symbols-outlined text-[28px] text-tertiary-fixed">handyman</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg lg:text-[2.25rem] font-bold tracking-tight mb-space-sm text-on-primary">
+          Organisez vos tournées avec Plumbly.
+        </h2>
+<p class="font-body-lg text-body-lg text-on-primary-container max-w-2xl mx-auto mb-space-lg leading-relaxed">
+          Découvrez comment Plumbly peut simplifier le suivi de vos interventions et apporter une rigueur nouvelle à votre entreprise.
+        </p>
+<!-- Formulaire de contact / demande de démo léger -->
+<div class="max-w-xl mx-auto bg-surface-container-lowest text-on-surface p-space-lg rounded-xl shadow-xl border border-outline-variant/30 text-left mb-space-md" id="contact">
+<form class="space-y-space-sm" onsubmit="event.preventDefault(); document.getElementById('demo-feedback').classList.remove('hidden');">
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1" for="company-name">Nom de votre entreprise</label>
+<input class="w-full px-3 py-2 bg-surface rounded border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container" id="company-name" placeholder="Ex. Sanitaire &amp; Chauffage Martin" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1" for="contact-name">Votre nom</label>
+<input class="w-full px-3 py-2 bg-surface rounded border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container" id="contact-name" placeholder="Marc Martin" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1" for="contact-phone">Téléphone direct</label>
+<input class="w-full px-3 py-2 bg-surface rounded border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container" id="contact-phone" placeholder="06 12 34 56 78" required="" type="tel"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md font-semibold text-on-surface mb-1" for="tech-count">Nombre de techniciens sur le terrain</label>
+<select class="w-full px-3 py-2 bg-surface rounded border border-outline-variant font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container" id="tech-count">
+<option value="2-4">2 à 4 techniciens</option>
+<option value="5-10">5 à 10 techniciens</option>
+<option value="11-20">11 à 20 techniciens</option>
+</select>
+</div>
+<button class="w-full mt-2 bg-tertiary-container hover:bg-tertiary text-on-primary font-label-lg text-label-lg py-3 px-space-md rounded-lg font-bold transition-colors flex items-center justify-center gap-2 shadow-md" type="submit">
+<span>Demander une démonstration</span>
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</form>
+<div class="hidden mt-space-md p-space-sm bg-secondary-container text-on-secondary-container rounded font-label-md text-label-md text-center" id="demo-feedback">Merci. Cette demande est une simulation de démonstration.</div>
+</div>
+<!-- Mentions rassurantes -->
+<p class="font-body-sm text-body-sm text-on-primary-container/90">Démonstration personnalisée • Déploiement rapide • Conçu pour les entreprises de services et de maintenance de 2 à 20 techniciens</p>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- 9. PIED DE PAGE                           -->
+<!-- ========================================== -->
+<footer class="w-full bg-surface-container-lowest text-on-surface py-space-lg border-t border-surface-container-highest">
+<div class="max-w-7xl mx-auto px-margin md:px-margin-tablet lg:px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-space-md">
+<!-- Logo et label projet -->
+<div class="flex flex-col sm:flex-row items-center gap-space-sm text-center sm:text-left">
+<svg aria-label="Plumbly Logo" class="h-7 w-auto" fill="none" viewbox="0 0 320 80" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(10, 0) scale(0.8)">
+<path d="M 26 18 V 84" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<circle cx="44" cy="54" fill="#F97316" r="6"></circle>
+</g>
+<text fill="#0F766E" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.03em" x="96" y="55">Plumbly</text>
+</svg>
+<span class="text-outline-variant hidden sm:inline">|</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">Projet de démonstration — Plumbly</span>
+</div>
+<!-- Liens utiles -->
+<div class="flex items-center gap-space-md font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#fonctionnalites">Fonctionnalités</a>
+<a class="hover:text-primary transition-colors" href="#contact">Contact</a>
+<a class="hover:text-primary transition-colors" href="#">Mentions légales</a>
+</div>
+<!-- Copyright -->
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+        © 2026 Plumbly. Tous droits réservés.
+      </div>
+</div>
+</footer>
+</div></main></body></html>

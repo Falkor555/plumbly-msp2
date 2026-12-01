@@ -12,6 +12,7 @@ Application monopage de Plumbly (ADR 0004).
 | `npm run preview` | Sert la version construite |
 | `npm run test` | Tests Vitest + React Testing Library (fichiers `src/**/*.test.{ts,tsx}`) |
 | `npm run test:watch` | Mêmes tests, relancés à chaque modification |
+| `npm run test:cov` | Mêmes tests avec le rapport de couverture (`coverage/index.html`) |
 
 Les appels vers `/api` sont relayés par Vite vers l'API (`http://localhost:3000` par défaut, `http://backend:3000` dans Docker).
 
@@ -29,11 +30,12 @@ Tous les écrans du gestionnaire et du technicien tournent sans back-end. Les fa
 | --- | --- | --- |
 | Connexion | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /users/me` | `handlersAuthentification.ts` |
 | Guide de première connexion | `GET /onboarding`, `PUT /onboarding` | `handlersGuide.ts` |
-| Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `PUT /tours/:id/order`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
+| Planning | `GET /tours`, `POST /tours`, `POST /tours/:id/interventions`, `DELETE /tours/:id/interventions/:interventionId`, `PUT /tours/:id/order`, `GET /interventions`, `GET /tours/me/today` | `handlersPlanning.ts` |
 | Interventions (terrain) | `GET /interventions/:id`, démarrage, fin avec ou sans signature, compte rendu, signature | `handlersInterventions.ts` |
 | Clients et adresses | liste, fiche, création, modification, archivage, adresses, historique | `handlersClients.ts` |
 | Techniciens et indisponibilités | liste, fiche, création, modification, archivage, indisponibilités ; `GET /users` (ADMIN) | `handlersTechniciens.ts` |
 | Export et import CSV des clients | `GET /clients/export`, `POST /clients/import/analysis`, `POST /clients/import` | `handlersExportImport.ts`, avec `csvSimule.ts` et `analyseImportSimulee.ts` |
+| Tableau de bord | `GET /dashboard/activity`, `GET /dashboard/alerts` ; `GET /dashboard/processing-time` répond 403 au gestionnaire, comme l'API | `handlersTableauDeBord.ts` |
 
 ### Comptes de démonstration
 
@@ -41,7 +43,7 @@ La connexion est simulée elle aussi (`src/simulation/handlersAuthentification.t
 
 | E-mail | Rôle | Écrans accessibles |
 | --- | --- | --- |
-| `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Planning, clients, techniciens |
+| `gestion@plumbly.demo` | GESTIONNAIRE (Sophie Payet) | Tableau de bord, planning, clients, techniciens |
 | `technicien@plumbly.demo` | TECHNICIEN (Jean Rivière) | Ma tournée du jour, détail et fin d'intervention, signature |
 
 Le changement de mot de passe (`/mot-de-passe`, `PATCH /users/me/password`) n'est pas simulé : l'écran s'affiche mais l'envoi échoue avec une erreur générique. Il n'y a pas de compte ADMIN simulé : `GET /users` est simulé mais répond 403 au gestionnaire, comme l'API. La session simulée survit à un rechargement de la page : le faux serveur retient l'e-mail du compte connecté dans `sessionStorage` (clé `plumbly-simulation.compte`), jamais de jeton ; se déconnecter l'efface.

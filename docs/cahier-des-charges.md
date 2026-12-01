@@ -85,6 +85,7 @@ Le MVP livré en deux semaines couvre l'authentification, la gestion des clients
 - Vue « ma tournée du jour » sur mobile pour le technicien
 - Signature du client sur le mobile du technicien à la clôture d'une intervention (Should, US33)
 - Import et export CSV des clients, export CSV des interventions filtrées (Should, US29, US31, US32)
+- Pré-remplissage d'une intervention à partir du texte libre de la demande, par un modèle de langage désactivable (Should, US30, ADR 0012)
 - Tableau de bord : indicateurs d'activité calculés en SQL
 - Journal des actions dans MongoDB, incluant l'historique des changements de statut
 
@@ -149,6 +150,7 @@ Les besoins sont exprimés en user stories, priorisées selon la méthode MoSCoW
 | US17 | En tant que technicien, je veux passer une intervention à « en cours » puis « terminée » afin d'informer le gestionnaire. | M | Seules les transitions autorisées sont possibles (voir 5.1) |
 | US18 | En tant que technicien, je veux ajouter un compte rendu à une intervention terminée afin de tracer ce qui a été fait. | S | Texte libre, 2 000 caractères maximum |
 | US19 | En tant que gestionnaire, je veux voir l'historique des changements de statut afin de savoir qui a fait quoi et quand. | S | Date, auteur, ancien et nouveau statut, lus dans le journal des actions |
+| US30 | En tant que gestionnaire, je veux pré-remplir une intervention à partir du texte de la demande du client afin de la saisir plus vite. | S | Type, urgence, durée et description proposés, que je relis et corrige ; l'intervention n'est créée que sur mon clic ; coordonnées du client retirées avant l'analyse (RG38) ; suggestion invalide rejetée entière (RG39) ; formulaire toujours utilisable à la main, même IA désactivée ; refusé au technicien ; analyse journalisée sans le texte |
 | US33 | En tant que technicien, je veux faire signer le client sur mon mobile à la clôture d'une intervention afin que la gestionnaire ait une confirmation de réalisation. | S | Signature enregistrée en même temps que le passage à « terminée » ; compte rendu obligatoire ; signature et compte rendu définitifs (RG30 à RG35) |
 
 ### 4.5 Tournées et planning
@@ -280,6 +282,7 @@ stateDiagram-v2
 | Consulter le tableau de bord | Oui | Oui (partiel) | Non |
 | Import et export de données | Oui | Oui | Non |
 | Suivre et revoir le guide de première connexion | Oui | Oui | Oui |
+| Pré-remplir une intervention avec l'assistant de saisie | Oui | Oui | Non |
 
 ### 5.7 Guide de première connexion
 
@@ -287,6 +290,13 @@ stateDiagram-v2
 | --- | --- |
 | RG36 | Le guide se lance automatiquement sur la page d'accueil du rôle (`/planning` ou `/ma-tournee`), une fois le mot de passe provisoire changé, si la version vue par l'utilisateur est absente ou inférieure à la version courante du guide. |
 | RG37 | « Terminer » et « Passer le guide » enregistrent la version courante. Fermer la bulle (croix, `Échap`) n'enregistre rien : le guide revient au prochain chargement de l'application. La version enregistrée ne diminue jamais. « Revoir le guide » le relance à la demande, sans condition et sans rien enregistrer d'autre. |
+
+### 5.8 Assistant de saisie
+
+| ID | Règle |
+| --- | --- |
+| RG38 | Avant l'envoi au modèle, le texte de la demande est minimisé : le nom, le téléphone, l'e-mail et les adresses connus du client choisi sont remplacés par `[CLIENT]`, `[TEL]`, `[EMAIL]` et `[ADRESSE]`, puis tout motif reconnaissable de téléphone, d'e-mail ou d'adresse. L'identifiant du client n'est jamais transmis. |
+| RG39 | Une suggestion n'est proposée que si le type existe, si l'urgence vaut `NORMALE`, `PRIORITAIRE` ou `URGENTE`, si la durée est un entier de 15 à 480 minutes et si la description fait de 1 à 1 000 caractères. Un seul champ invalide fait rejeter la suggestion entière. Elle ne crée rien : l'intervention est créée par la gestionnaire (US14). |
 
 ## 6. Besoins non fonctionnels
 
@@ -323,6 +333,7 @@ Les mesures suivent l'[OWASP Top 10 2025](https://owasp.org/www-project-top-ten/
 - **Registre des traitements** et mentions légales accessibles depuis l'application.
 - **Données de test** : uniquement des données fictives (seed), jamais de vraies données clients.
 - **Signature du client (US33)** : image de la signature et nom du signataire, avec l'horodatage et le technicien. Finalité : prouver la réalisation de l'intervention ; base légale : exécution du contrat de prestation. Le client est informé par la mention affichée au-dessus de la zone de signature. Seule l'image finale est gardée (pas la pression ni la vitesse du tracé) : ce n'est pas une donnée biométrique. Pas de géolocalisation. Conservation et anonymisation alignées sur celles du client ; l'anonymisation supprime l'image et le nom du signataire.
+- **Assistant de saisie (US30, ADR 0012)** : le texte d'une demande est envoyé au fournisseur du modèle (Anthropic), sous-traitant au sens du RGPD, après minimisation (RG38). Finalité : pré-remplir la fiche d'intervention ; le texte n'est ni enregistré dans Plumbly ni journalisé ; le journal ne garde que l'auteur, la date et le résultat de l'analyse, supprimés automatiquement après 6 mois. Désactivé par défaut (`IA_ACTIVEE`). Fournisseur à inscrire au registre des traitements et aux mentions légales ; lieu de traitement et conservation chez le fournisseur à vérifier avant une mise en production.
 
 ### 6.3 Accessibilité et ergonomie
 
