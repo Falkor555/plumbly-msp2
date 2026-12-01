@@ -1,4 +1,4 @@
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { ErreurApi } from '../api/erreurs';
 import { LIEN } from '../commun/classes';
@@ -10,6 +10,14 @@ import { useSession } from '../session/session';
 import { PanneauDeMarque } from './PanneauDeMarque';
 
 const IDENTIFIANTS_INCORRECTS = 'E-mail ou mot de passe incorrect.';
+
+/** Raison de l'arrivée sur la connexion, quand la session vient d'être fermée. */
+const MESSAGES_DE_MOTIF = {
+  motDePasseChange: 'Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.',
+  motDePasseReinitialise:
+    'Mot de passe réinitialisé. Connectez-vous avec votre nouveau mot de passe.',
+  expiree: 'Votre session a expiré. Reconnectez-vous pour continuer.',
+} as const;
 
 const CHAMP =
   'mt-1 block h-11 w-full rounded border border-gray-300 bg-white px-3 text-base text-anthracite focus-visible:border-sarcelle focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sarcelle';
@@ -37,6 +45,14 @@ export function PageConnexion() {
   const [motDePasseVisible, setMotDePasseVisible] = useState(false);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const motif = etat.statut === 'deconnecte' ? etat.motif : undefined;
+  const refMotif = useRef<HTMLParagraphElement>(null);
+
+  // Le message arrive avec la page : une région « status » déjà présente au chargement n'est pas
+  // toujours annoncée. Le focus le fait lire, et le formulaire suit dans l'ordre de tabulation.
+  useEffect(() => {
+    refMotif.current?.focus();
+  }, [motif]);
 
   if (etat.statut === 'verification') {
     return <EcranChargement />;
@@ -76,21 +92,14 @@ export function PageConnexion() {
             <p className="text-gris-texte">Accédez à votre planning ou à votre tournée.</p>
           </header>
 
-          {etat.motif === 'motDePasseChange' && (
-            <p role="status" className="rounded bg-sarcelle-claire px-3 py-2 text-sm">
-              Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.
-            </p>
-          )}
-
-          {etat.motif === 'motDePasseReinitialise' && (
-            <p role="status" className="rounded bg-sarcelle-claire px-3 py-2 text-sm">
-              Mot de passe réinitialisé. Connectez-vous avec votre nouveau mot de passe.
-            </p>
-          )}
-
-          {etat.motif === 'expiree' && (
-            <p role="status" className="rounded bg-sarcelle-claire px-3 py-2 text-sm">
-              Votre session a expiré. Reconnectez-vous pour continuer.
+          {motif !== undefined && (
+            <p
+              ref={refMotif}
+              tabIndex={-1}
+              role="status"
+              className="rounded bg-sarcelle-claire px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-sarcelle"
+            >
+              {MESSAGES_DE_MOTIF[motif]}
             </p>
           )}
 

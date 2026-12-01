@@ -157,6 +157,8 @@ describe('choix du nouveau mot de passe (US04)', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Mot de passe réinitialisé. Connectez-vous avec votre nouveau mot de passe.',
     );
+    // Le focus fait lire le message aux lecteurs d'écran dès l'arrivée sur la page.
+    await waitFor(() => expect(screen.getByRole('status')).toHaveFocus());
     expect(recues).toHaveLength(1);
     expect(JSON.parse(recues[0].corps)).toEqual({
       jeton: 'jeton-du-lien',
