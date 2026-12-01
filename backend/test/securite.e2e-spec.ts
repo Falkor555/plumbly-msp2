@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common/constants.js';
 import { RouteParamtypes } from '@nestjs/common/enums/route-paramtypes.enum.js';
 import { MetadataScanner, ModulesContainer, Reflector } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { CLE_PUBLIC } from '../src/authentification/public.decorator.js';
 import { ClientsRepository } from '../src/clients/clients.repository.js';
 import { CLE_ROLES } from '../src/commun/autorisation/roles.decorator.js';
@@ -517,6 +518,23 @@ describe('TS-05 : un champ inconnu est refusé sur chaque route', () => {
     expect([ROUTES_QUI_LISENT_UN_CORPS.length, ROUTES_QUI_LISENT_LA_REQUETE.length]).toEqual([
       27, 11,
     ]);
+  });
+
+  it('TS-05 : Swagger décrit le corps de chaque route qui en lit un, hors routes sans corps (#91)', () => {
+    // Ces routes ne lisent leur corps que pour refuser tout champ (TS-05) : elles n'en ont pas.
+    const sansCorps = ['POST /interventions/:id/start'];
+    const document = SwaggerModule.createDocument(application.app, new DocumentBuilder().build());
+    const sansDescription = ROUTES_QUI_LISENT_UN_CORPS.map(({ methode, route }) => ({
+      nom: `${methode} ${route}`,
+      operation:
+        document.paths[`/api/v1${route.replace(/:(\w+)/g, '{$1}')}`]?.[
+          methode.toLowerCase() as 'post' | 'patch' | 'put'
+        ],
+    }))
+      .filter(({ operation }) => operation?.requestBody === undefined)
+      .map(({ nom }) => nom);
+
+    expect(sansDescription).toEqual(sansCorps);
   });
 
   it.each(ROUTES_QUI_LISENT_UN_CORPS)(

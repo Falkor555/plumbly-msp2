@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBody } from '@nestjs/swagger';
 import { Roles } from '../commun/autorisation/roles.decorator.js';
 import { RolesGuard } from '../commun/autorisation/roles.guard.js';
 import { lireIdentifiant, type PageApi } from '../commun/validation.js';
@@ -24,6 +25,24 @@ import {
   lireNouvelleIndisponibilite,
   lirePeriodeIndisponibilites,
 } from './techniciens.validation.js';
+
+/*
+ * Corps décrits à la main pour Swagger (#91) : la validation est écrite en fonctions
+ * (techniciens.validation.ts), sans classe DTO dont Swagger tirerait le schéma.
+ */
+const FICHE = {
+  telephone: {
+    type: 'string',
+    description: '10 chiffres commençant par 0 ; espaces et points acceptés',
+    example: '0692 00 00 05',
+  },
+  couleurPlanning: {
+    type: 'string',
+    pattern: '^#[0-9A-Fa-f]{6}$',
+    description: 'Couleur au planning, #RRGGBB',
+    example: '#0F766E',
+  },
+};
 
 /**
  * Routes des techniciens et de leurs indisponibilités (contrat d'API, sections 5.6 et 6.6).
@@ -43,6 +62,16 @@ export class TechniciensController {
 
   /** US11 */
   @Post()
+  @ApiBody({
+    description:
+      'Fiche d’un compte TECHNICIEN actif qui n’en a pas encore. Le nom, le prénom et l’e-mail ' +
+      'viennent du compte ; sans couleur, l’API en choisit une libre de sa palette.',
+    schema: {
+      type: 'object',
+      required: ['utilisateurId', 'telephone'],
+      properties: { utilisateurId: { type: 'integer', minimum: 1, example: 8 }, ...FICHE },
+    },
+  })
   creer(@Body() corps: unknown): Promise<TechnicienApi> {
     return this.service.creer(lireNouveauTechnicien(corps));
   }
@@ -54,6 +83,12 @@ export class TechniciensController {
 
   /** US11 */
   @Patch(':id')
+  @ApiBody({
+    description:
+      'Seuls le téléphone et la couleur se modifient ici : nom, prénom et e-mail se modifient ' +
+      'dans le compte (PATCH /users/:id), et sont refusés en 400.',
+    schema: { type: 'object', properties: FICHE },
+  })
   modifier(@Param('id') id: string, @Body() corps: unknown): Promise<TechnicienApi> {
     return this.service.modifier(lireIdentifiant(id), lireModificationTechnicien(corps));
   }
@@ -79,6 +114,18 @@ export class TechniciensController {
 
   /** US12 et RG10 */
   @Post(':id/unavailabilities')
+  @ApiBody({
+    description: 'La fin suit strictement le début ; dates-heures ISO 8601 avec fuseau.',
+    schema: {
+      type: 'object',
+      required: ['debut', 'fin'],
+      properties: {
+        debut: { type: 'string', format: 'date-time', example: '2026-12-08T07:00:00+04:00' },
+        fin: { type: 'string', format: 'date-time', example: '2026-12-08T19:00:00+04:00' },
+        motif: { type: 'string', maxLength: 255, nullable: true, example: 'Formation' },
+      },
+    },
+  })
   ajouterIndisponibilite(
     @Param('id') id: string,
     @Body() corps: unknown,

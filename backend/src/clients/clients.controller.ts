@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBody,
   ApiConflictResponse,
   ApiOperation,
   ApiPayloadTooLargeResponse,
@@ -42,6 +43,58 @@ import {
   lireNouvelleAdresse,
 } from './clients.validation.js';
 
+/*
+ * Corps décrits à la main pour Swagger (#91) : la validation est écrite en fonctions
+ * (clients.validation.ts), sans classe DTO dont Swagger tirerait le schéma. Les longueurs sont
+ * celles de la validation ; un champ « nullable » s'efface en envoyant null.
+ */
+const IDENTITE_CLIENT = {
+  typeClient: { type: 'string', enum: ['PARTICULIER', 'PROFESSIONNEL'], example: 'PARTICULIER' },
+  nomClient: { type: 'string', maxLength: 100, nullable: true, example: 'Payet' },
+  prenomClient: { type: 'string', maxLength: 100, nullable: true, example: 'Hélène' },
+  raisonSociale: { type: 'string', maxLength: 150, nullable: true, example: null },
+  telephone: {
+    type: 'string',
+    description: '10 chiffres commençant par 0 ; espaces et points acceptés',
+    example: '0692 12 34 56',
+  },
+  emailClient: {
+    type: 'string',
+    format: 'email',
+    nullable: true,
+    example: 'helene.payet@exemple.re',
+  },
+};
+
+const ADRESSE = {
+  rue: { type: 'string', maxLength: 255, example: '12 rue des Lilas' },
+  complement: { type: 'string', maxLength: 255, nullable: true, example: 'Bâtiment B' },
+  codePostal: { type: 'string', pattern: '^\\d{5}$', example: '97400' },
+  ville: { type: 'string', maxLength: 100, example: 'Saint-Denis' },
+  infosAcces: {
+    type: 'string',
+    maxLength: 500,
+    nullable: true,
+    example: 'Portail vert, code 1234',
+  },
+};
+
+const FICHIER_CSV = {
+  contenu: {
+    type: 'string',
+    description: 'Texte du fichier, lu par le navigateur (1 000 000 caractères au plus)',
+    example:
+      'nom;prenom;Tél.;adresse;CP;ville\r\nGrondin;Lucette;0692556677;5 rue des Goyaviers;97410;Saint-Pierre',
+  },
+  separateur: { type: 'string', enum: [';', ','], description: 'Détecté s’il est absent' },
+  correspondance: {
+    type: 'object',
+    additionalProperties: { type: 'string', nullable: true },
+    description: '{ "<en-tête du fichier>": "<champ client>" | null } ; null ignore la colonne',
+    example: { 'Tél.': 'telephone' },
+  },
+};
+
 /**
  * Routes des clients et de leurs adresses (contrat d'API, sections 5.5 et 6.5).
  * Couche HTTP seulement : validation des entrées, droits, codes de retour.
@@ -63,6 +116,23 @@ export class ClientsController {
 
   /** US06 */
   @Post()
+  @ApiBody({
+    description:
+      'Nom (particulier) ou raison sociale (professionnel) selon typeClient ; une première ' +
+      'adresse d’intervention obligatoire.',
+    schema: {
+      type: 'object',
+      required: ['typeClient', 'telephone', 'adresse'],
+      properties: {
+        ...IDENTITE_CLIENT,
+        adresse: {
+          type: 'object',
+          required: ['rue', 'codePostal', 'ville'],
+          properties: ADRESSE,
+        },
+      },
+    },
+  })
   creer(@Body() corps: unknown): Promise<ClientApi> {
     return this.service.creer(lireNouveauClient(corps));
   }
@@ -103,6 +173,9 @@ export class ClientsController {
       'GESTIONNAIRE.',
   })
   @ApiPayloadTooLargeResponse({ description: 'Corps de requête de plus de 1,5 Mo' })
+  @ApiBody({
+    schema: { type: 'object', required: ['contenu'], properties: FICHIER_CSV },
+  })
   analyserImport(@Body() corps: unknown): Promise<ReponseAnalyse> {
     return this.importClients.analyser(lireDemandeAnalyse(corps));
   }
@@ -120,6 +193,20 @@ export class ClientsController {
   })
   @ApiPayloadTooLargeResponse({ description: 'Corps de requête de plus de 1,5 Mo' })
   @ApiConflictResponse({ description: 'Un import est déjà en cours' })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['contenu', 'strategieDoublons'],
+      properties: {
+        ...FICHIER_CSV,
+        strategieDoublons: {
+          type: 'string',
+          enum: ['IGNORER', 'METTRE_A_JOUR'],
+          example: 'IGNORER',
+        },
+      },
+    },
+  })
   importer(
     @Body() corps: unknown,
     @UtilisateurCourant() utilisateur: UtilisateurConnecte,
@@ -134,6 +221,10 @@ export class ClientsController {
 
   /** US10 */
   @Patch(':id')
+  @ApiBody({
+    description: 'Tous les champs sont facultatifs ; les adresses se modifient à part.',
+    schema: { type: 'object', properties: IDENTITE_CLIENT },
+  })
   modifier(@Param('id') id: string, @Body() corps: unknown): Promise<ClientApi> {
     return this.service.modifier(lireIdentifiant(id), lireModificationClient(corps));
   }
@@ -156,12 +247,19 @@ export class ClientsController {
 
   /** US07 */
   @Post(':id/addresses')
+  @ApiBody({
+    schema: { type: 'object', required: ['rue', 'codePostal', 'ville'], properties: ADRESSE },
+  })
   ajouterAdresse(@Param('id') id: string, @Body() corps: unknown): Promise<AdresseApi> {
     return this.service.ajouterAdresse(lireIdentifiant(id), lireNouvelleAdresse(corps));
   }
 
   /** US07 */
   @Patch(':id/addresses/:addressId')
+  @ApiBody({
+    description: 'Tous les champs sont facultatifs.',
+    schema: { type: 'object', properties: ADRESSE },
+  })
   modifierAdresse(
     @Param('id') id: string,
     @Param('addressId') idAdresse: string,
