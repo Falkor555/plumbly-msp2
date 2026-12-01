@@ -1,10 +1,20 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
-import type { DateIso, FinDIntervention, Intervention, StatutIntervention } from '../api/types';
+import type {
+  DateIso,
+  EntreeHistorique,
+  FinDIntervention,
+  Intervention,
+  PersonneResume,
+  StatutIntervention,
+} from '../api/types';
+import { jourMetier } from '../commun/dates';
+import { BOM, type CelluleCsv, ecrireCsv } from './csvSimule';
 import type { JeuDeDemonstration } from './donneesDemonstration';
 
 /*
  * Simulation en mémoire des routes de terrain (docs/api.md, 6.3) : démarrer, terminer avec ou
- * sans signature, compléter le compte rendu, lire la signature. Seules les règles qui changent ce
+ * sans signature, compléter le compte rendu, lire la signature ; et, pour le bureau, l'historique
+ * des statuts (US19) et l'export CSV de la liste (US29). Seules les règles qui changent ce
  * que voit l'écran sont reprises, avec les messages de l'API ; les vraies règles sont dans le back.
  */
 
@@ -18,6 +28,99 @@ const STATUTS_EN_TOUTES_LETTRES: Record<StatutIntervention, string> = {
 
 // L'empreinte n'est pas calculée ici : seul le serveur en a besoin.
 const EMPREINTE_FICTIVE = '3f8a'.repeat(16);
+
+/** Colonnes de GET /interventions/export (docs/api.md 6.12), sans coordonnées du client. */
+const COLONNES_EXPORT_INTERVENTIONS = [
+  'id',
+  'cree_le',
+  'client',
+  'code_postal',
+  'ville',
+  'type_intervention',
+  'description',
+  'urgence',
+  'statut',
+  'duree_estimee_min',
+  'debut_prevu',
+  'technicien',
+  'ordre_tournee',
+  'terminee_le',
+  'signee',
+];
+
+/** Le technicien vient de la tournée qui contient l'intervention : le jeu ne le recopie pas. */
+function versLigneExport(
+  intervention: Intervention,
+  technicien: PersonneResume | null,
+): CelluleCsv[] {
+  return [
+    intervention.id,
+    intervention.creeLe,
+    intervention.client.nomAffiche,
+    intervention.adresse.codePostal,
+    intervention.adresse.ville,
+    intervention.type.libelle,
+    intervention.description,
+    intervention.urgence,
+    intervention.statut,
+    intervention.dureeEstimeeMin,
+    intervention.debutPrevu,
+    technicien ? `${technicien.prenom} ${technicien.nom}` : null,
+    intervention.ordreTournee,
+    intervention.termineeLe,
+    intervention.signature ? 'oui' : 'non',
+  ];
+}
+
+type Auteur = NonNullable<EntreeHistorique['auteur']>;
+
+function versAuteur(personne: PersonneResume, role: Auteur['role']): Auteur {
+  return { id: personne.id, nom: personne.nom, prenom: personne.prenom, role };
+}
+
+/** Transitions d'une intervention en tournée, dans l'ordre où elles se produisent (RG07). */
+const TRANSITIONS: Array<[StatutIntervention, StatutIntervention]> = [
+  ['A_PLANIFIER', 'PLANIFIEE'],
+  ['PLANIFIEE', 'EN_COURS'],
+  ['EN_COURS', 'TERMINEE'],
+];
+
+/**
+ * Historique reconstitué à partir du statut et des dates de l'intervention, comme l'écrirait le
+ * back à chaque transition : la simulation n'a pas de journal. Une date absente du jeu de
+ * démonstration est remplacée par la dernière mise à jour. Du plus récent au plus ancien.
+ */
+function historiqueSimule(
+  intervention: Intervention,
+  technicienDeLaTournee: PersonneResume,
+): EntreeHistorique[] {
+  const gestionnaire = versAuteur(intervention.createur, 'GESTIONNAIRE');
+  const technicien = versAuteur(technicienDeLaTournee, 'TECHNICIEN');
+  const atteintes = TRANSITIONS.findIndex(([, apres]) => apres === intervention.statut) + 1;
+  const dates = [
+    intervention.majLe,
+    intervention.demarreeLe ?? intervention.majLe,
+    intervention.termineeLe ?? intervention.majLe,
+  ];
+  const entrees: EntreeHistorique[] = TRANSITIONS.slice(0, atteintes).map(
+    ([avant, apres], rang) => ({
+      date: dates[rang],
+      action: 'STATUT_MODIFIE',
+      auteur: rang === 0 ? gestionnaire : technicien,
+      avant: { statut: avant },
+      apres: { statut: apres },
+    }),
+  );
+  if (intervention.signature) {
+    entrees.push({
+      date: intervention.signature.signeeLe,
+      action: 'SIGNATURE_ENREGISTREE',
+      auteur: technicien,
+      contexte: { empreinte: EMPREINTE_FICTIVE },
+    });
+  }
+  return entrees.reverse();
+}
 
 function erreur(statusCode: number, message: string | string[]) {
   return HttpResponse.json({ statusCode, message }, { status: statusCode });
@@ -50,7 +153,36 @@ export function creerHandlersInterventions(
     );
   }
 
+  function lignesDeLExport(): CelluleCsv[][] {
+    const enTournee = jeu.techniciens.flatMap((technicien) =>
+      technicien.tournees.flatMap((tournee) =>
+        tournee.interventions.map((intervention) => versLigneExport(intervention, technicien)),
+      ),
+    );
+    const aPlanifier = jeu.interventionsAPlanifier.map((intervention) =>
+      versLigneExport(intervention, null),
+    );
+    return [...aPlanifier, ...enTournee];
+  }
+
   return [
+    // Avant GET /interventions/:id, qui lirait « export » comme un identifiant. Les filtres ne
+    // sont pas repris : la liste simulée (handlersPlanning.ts) ne filtre pas non plus.
+    http.get(urlApi('/interventions/export'), () => {
+      return HttpResponse.text(BOM + ecrireCsv(COLONNES_EXPORT_INTERVENTIONS, lignesDeLExport()), {
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': `attachment; filename="interventions-${jourMetier(maintenant())}.csv"`,
+        },
+      });
+    }),
+
+    http.get(urlApi('/interventions/:id/history'), ({ params }) => {
+      const trouvee = trouverDansUneTournee(Number(params.id));
+      if (!trouvee) return erreur(404, 'Intervention introuvable.');
+      return HttpResponse.json(historiqueSimule(trouvee.intervention, trouvee.technicien));
+    }),
+
     http.get(urlApi('/interventions/:id'), ({ params }) => {
       const trouvee = trouverDansUneTournee(Number(params.id));
       if (!trouvee) return erreur(404, 'Intervention introuvable.');
