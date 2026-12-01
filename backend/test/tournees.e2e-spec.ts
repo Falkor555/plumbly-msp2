@@ -895,7 +895,7 @@ function authentificationDeTest(
 async function viderLaBase(prisma: PrismaService): Promise<void> {
   await prisma.$executeRaw`
     TRUNCATE TABLE
-      signature_intervention, intervention, tournee, indisponibilite, technicien,
+      signature_intervention, intervention, tournee, indisponibilite, technicien_competence, technicien,
       adresse, client, type_intervention, jeton_rafraichissement, jeton_reinitialisation,
       utilisateur
     RESTART IDENTITY`;

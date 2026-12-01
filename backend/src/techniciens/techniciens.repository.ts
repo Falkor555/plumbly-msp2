@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { IndisponibiliteApi } from '../tournees/tournees.types.js';
 import type { InterventionRecouverte, Periode } from './regles-techniciens.js';
 import type {
+  CompetenceApi,
   FiltresTechniciens,
   ModificationTechnicien,
   NouvelleIndisponibilite,
@@ -14,7 +15,13 @@ import type {
 
 // select plutôt qu'include sur utilisateur : le hash du mot de passe ne quitte jamais la base.
 const AVEC_COMPTE = {
-  include: { utilisateur: { select: { nom: true, prenom: true, email: true, actif: true } } },
+  include: {
+    utilisateur: { select: { nom: true, prenom: true, email: true, actif: true } },
+    competences: {
+      select: { competence: { select: { id: true, libelle: true } } },
+      orderBy: { competence: { libelle: 'asc' } },
+    },
+  },
 } as const satisfies Prisma.TechnicienDefaultArgs;
 
 export type TechnicienAvecCompte = Prisma.TechnicienGetPayload<typeof AVEC_COMPTE>;
@@ -55,6 +62,8 @@ export interface OperationsSurTechnicien {
   ): Promise<IndisponibiliteApi>;
   trouverIndisponibilite(idIndisponibilite: number): Promise<IndisponibiliteDuTechnicien | null>;
   supprimerIndisponibilite(idIndisponibilite: number): Promise<void>;
+  /** US13 : remplace toutes les compétences du technicien par celles-ci. */
+  remplacerCompetences(idTechnicien: number, idsCompetences: number[]): Promise<void>;
 }
 
 export interface IndisponibiliteDuTechnicien {
@@ -152,6 +161,24 @@ export class TechniciensRepository {
           actif: compte.actif,
           aDejaUneFiche: compte.technicien !== null,
         };
+  }
+
+  /** US13 : la liste de référence, triée par libellé. */
+  listerCompetences(): Promise<CompetenceApi[]> {
+    return this.prisma.competence.findMany({
+      select: { id: true, libelle: true },
+      orderBy: { libelle: 'asc' },
+    });
+  }
+
+  /** US13 : ceux de ces identifiants qui ne désignent aucune compétence. */
+  async competencesInconnues(ids: number[]): Promise<number[]> {
+    const connues = await this.prisma.competence.findMany({
+      where: { id: { in: ids } },
+      select: { id: true },
+    });
+    const idsConnus = new Set(connues.map(({ id }) => id));
+    return ids.filter((id) => !idsConnus.has(id));
   }
 
   /** Couleurs des techniciens en service, pour en proposer une libre au suivant. */
@@ -279,6 +306,13 @@ function creerOperations(tx: Prisma.TransactionClient): OperationsSurTechnicien 
     async supprimerIndisponibilite(idIndisponibilite) {
       await tx.indisponibilite.delete({ where: { id: idIndisponibilite } });
     },
+
+    async remplacerCompetences(idTechnicien, idsCompetences) {
+      await tx.technicienCompetence.deleteMany({ where: { idTechnicien } });
+      await tx.technicienCompetence.createMany({
+        data: idsCompetences.map((idCompetence) => ({ idTechnicien, idCompetence })),
+      });
+    },
   };
 }
 
@@ -294,6 +328,12 @@ function conditionsDeRecherche(filtres: FiltresTechniciens): Prisma.Sql {
       unaccent(u.nom) ILIKE unaccent(${motif})
       OR unaccent(u.prenom) ILIKE unaccent(${motif})
       OR unaccent(concat_ws(' ', u.prenom, u.nom)) ILIKE unaccent(${motif})
+    )`);
+  }
+  if (filtres.competence !== undefined) {
+    conditions.push(Prisma.sql`EXISTS (
+      SELECT 1 FROM technicien_competence tc
+      WHERE tc.id_technicien = t.id_technicien AND tc.id_competence = ${filtres.competence}
     )`);
   }
   return conditions.length === 0 ? Prisma.sql`TRUE` : Prisma.join(conditions, ' AND ');

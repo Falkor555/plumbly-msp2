@@ -18,5 +18,6 @@ export function versTechnicienApi(technicien: TechnicienAvecCompte): TechnicienA
     couleurPlanning: technicien.couleurPlanning,
     archive: technicien.archive,
     archiveLe: technicien.archiveLe,
+    competences: technicien.competences.map(({ competence }) => competence),
   };
 }

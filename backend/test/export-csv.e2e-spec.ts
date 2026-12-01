@@ -119,7 +119,7 @@ describe('exports CSV (e2e)', () => {
   beforeEach(async () => {
     journal.enregistrer.mockClear();
     await application.prisma.$executeRaw`
-      TRUNCATE TABLE signature_intervention, intervention, tournee, indisponibilite, technicien,
+      TRUNCATE TABLE signature_intervention, intervention, tournee, indisponibilite, technicien_competence, technicien,
         adresse, client, type_intervention
       RESTART IDENTITY`;
   });

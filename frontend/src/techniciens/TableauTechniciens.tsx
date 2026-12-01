@@ -3,6 +3,7 @@ import type { FicheTechnicien } from '../api/types';
 import { BADGE, CELLULE_TABLEAU, CLASSES_ARCHIVE, ENTETE_TABLEAU, LIEN } from '../commun/classes';
 import { telephoneLisible } from '../commun/telephone';
 import { nomComplet } from '../planning/presentation';
+import { ListeDesCompetences } from './ListeDesCompetences';
 import { PastilleCouleur } from './PastilleCouleur';
 import { initiales } from './presentation';
 
@@ -17,7 +18,7 @@ export function TableauTechniciens({ techniciens, occupe }: Props) {
   return (
     <div className="overflow-x-auto rounded-lg border border-bordure bg-white">
       <table className="w-full min-w-160 border-collapse text-left" aria-busy={occupe}>
-        <caption className="sr-only">Techniciens : nom, e-mail et téléphone</caption>
+        <caption className="sr-only">Techniciens : nom, e-mail, téléphone et compétences</caption>
         <thead>
           <tr className="border-b border-bordure bg-fond">
             <th scope="col" className={ENTETE_TABLEAU}>
@@ -28,6 +29,9 @@ export function TableauTechniciens({ techniciens, occupe }: Props) {
             </th>
             <th scope="col" className={ENTETE_TABLEAU}>
               Téléphone
+            </th>
+            <th scope="col" className={ENTETE_TABLEAU}>
+              Compétences
             </th>
           </tr>
         </thead>
@@ -60,6 +64,9 @@ function LigneTechnicien({ technicien }: { technicien: FicheTechnicien }) {
       <td className={`${CELLULE_TABLEAU} break-all`}>{technicien.email}</td>
       <td className={`${CELLULE_TABLEAU} tabular-nums`}>
         {telephoneLisible(technicien.telephone)}
+      </td>
+      <td className={CELLULE_TABLEAU}>
+        <ListeDesCompetences competences={technicien.competences} />
       </td>
     </tr>
   );

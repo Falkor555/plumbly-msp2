@@ -119,6 +119,8 @@ La table est séparée d'`intervention` pour que les listes ne chargent jamais l
 | debut | Début de l'indisponibilité | Date-heure | Obligatoire | Indisponibilité |
 | fin | Fin de l'indisponibilité | Date-heure | Obligatoire, > début | Indisponibilité |
 | motif | Motif (congés, absence…) | Texte (255) | Facultatif | Indisponibilité |
+| id_competence | Identifiant de la compétence | Entier | Clé primaire | Compétence |
+| libelle | Libellé de la compétence (Sanitaire, Chauffage…) | Texte (50) | Obligatoire, unique, non vide | Compétence |
 | id_tournee | Identifiant de la tournée | Entier | Clé primaire | Tournée |
 | date_tournee | Jour de la tournée | Date | Obligatoire | Tournée |
 
@@ -139,6 +141,7 @@ La table est séparée d'`intervention` pour que les listes ne chargent jamais l
 | EFFECTUER | Tournée | 1,1 | Technicien | 0,N | D10 |
 | PLANIFIER | Tournée | 1,1 | Utilisateur | 0,N | D14 |
 | ÊTRE INDISPONIBLE | Indisponibilité | 1,1 | Technicien | 0,N | D11 |
+| MAÎTRISER | Technicien | 0,N | Compétence | 0,N | US13 : un technicien a zéro ou plusieurs compétences, une compétence est maîtrisée par zéro ou plusieurs techniciens |
 
 Lecture : « une intervention se déroule à **une et une seule** adresse (1,1) ; une adresse accueille **zéro ou plusieurs** interventions (0,N) ».
 
@@ -154,6 +157,7 @@ flowchart TB
     JETON_I["<b>JETON_REINITIALISATION</b><br/><u>id_jeton_reinitialisation</u><br/>hash_jeton<br/>expire_le<br/>utilise_le<br/>cree_le"]
     TECHNICIEN["<b>TECHNICIEN</b><br/><u>id_technicien</u><br/>telephone<br/>couleur_planning<br/>archive<br/>archive_le"]
     INDISPONIBILITE["<b>INDISPONIBILITE</b><br/><u>id_indisponibilite</u><br/>debut<br/>fin<br/>motif"]
+    COMPETENCE["<b>COMPETENCE</b><br/><u>id_competence</u><br/>libelle"]
     TOURNEE["<b>TOURNEE</b><br/><u>id_tournee</u><br/>date_tournee<br/>cree_le"]
     INTERVENTION["<b>INTERVENTION</b><br/><u>id_intervention</u><br/>description<br/>urgence<br/>statut<br/>duree_estimee_min<br/>debut_prevu<br/>ordre_tournee<br/>compte_rendu<br/>motif_annulation<br/>demarree_le<br/>terminee_le<br/>annulee_le<br/>cree_le<br/>maj_le"]
     TYPE["<b>TYPE_INTERVENTION</b><br/><u>id_type_intervention</u><br/>libelle<br/>duree_defaut_min"]
@@ -166,6 +170,7 @@ flowchart TB
     CORRESPONDRE([CORRESPONDRE])
     CREER([CRÉER])
     INDISPO([ÊTRE INDISPONIBLE])
+    MAITRISER([MAÎTRISER])
     EFFECTUER([EFFECTUER])
     COMPOSER([COMPOSER])
     CATEGORISER([CATÉGORISER])
@@ -179,6 +184,7 @@ flowchart TB
     UTILISATEUR ---|"0,1"| CORRESPONDRE ---|"1,1"| TECHNICIEN
     UTILISATEUR ---|"0,N"| CREER ---|"1,1"| INTERVENTION
     TECHNICIEN ---|"0,N"| INDISPO ---|"1,1"| INDISPONIBILITE
+    TECHNICIEN ---|"0,N"| MAITRISER ---|"0,N"| COMPETENCE
     TECHNICIEN ---|"0,N"| EFFECTUER ---|"1,1"| TOURNEE
     TOURNEE ---|"0,N"| COMPOSER ---|"0,1"| INTERVENTION
     TYPE ---|"0,N"| CATEGORISER ---|"1,1"| INTERVENTION
@@ -198,9 +204,8 @@ Règles de transformation appliquées :
 - chaque entité devient une table, son identifiant devient la clé primaire ;
 - une association **1,1 / 0,N** (ou 1,N) disparaît : la table du côté 1,1 reçoit une clé étrangère vers l'autre table ;
 - l'association **0,1 / 0,N** COMPOSER devient une clé étrangère **facultative** `id_tournee` dans `intervention` ;
-- l'association **1,1 / 0,1** CORRESPONDRE devient une clé étrangère **unique** `id_utilisateur` dans `technicien`.
-
-Aucune association n'est de type N,N : aucune table de jointure n'est nécessaire.
+- l'association **1,1 / 0,1** CORRESPONDRE devient une clé étrangère **unique** `id_utilisateur` dans `technicien` ;
+- l'association **0,N / 0,N** MAÎTRISER (US13) devient la table de jointure `technicien_competence`, dont la clé primaire est faite des deux clés étrangères.
 
 ### 4.2 Schéma relationnel
 
@@ -211,6 +216,8 @@ Notation : nom de table en italique, clé primaire en **gras**, clé étrangère
 - *jeton_reinitialisation* (**id_jeton_reinitialisation**, hash_jeton, expire_le, utilise_le, cree_le, #id_utilisateur)
 - *technicien* (**id_technicien**, telephone, couleur_planning, archive, archive_le, #id_utilisateur)
 - *indisponibilite* (**id_indisponibilite**, debut, fin, motif, #id_technicien)
+- *competence* (**id_competence**, libelle)
+- *technicien_competence* (**#id_technicien**, **#id_competence**)
 - *client* (**id_client**, type_client, nom_client, prenom_client, raison_sociale, telephone, email_client, archive, archive_le, cree_le, maj_le)
 - *adresse* (**id_adresse**, rue, complement, code_postal, ville, infos_acces, archive, archive_le, #id_client)
 - *type_intervention* (**id_type_intervention**, libelle, duree_defaut_min)
@@ -230,6 +237,8 @@ erDiagram
     UTILISATEUR ||--o{ INTERVENTION : "crée"
     UTILISATEUR ||--o{ TOURNEE : "planifie"
     TECHNICIEN ||--o{ INDISPONIBILITE : "a"
+    TECHNICIEN ||--o{ TECHNICIEN_COMPETENCE : "maîtrise"
+    COMPETENCE ||--o{ TECHNICIEN_COMPETENCE : "est maîtrisée"
     TECHNICIEN ||--o{ TOURNEE : "effectue"
     TOURNEE |o--o{ INTERVENTION : "contient"
     CLIENT ||--|{ ADRESSE : "possède"
@@ -280,6 +289,14 @@ erDiagram
         timestamp fin
         varchar motif
         int id_technicien FK
+    }
+    COMPETENCE {
+        int id_competence PK
+        varchar libelle UK
+    }
+    TECHNICIEN_COMPETENCE {
+        int id_technicien PK, FK
+        int id_competence PK, FK
     }
     CLIENT {
         int id_client PK
@@ -356,6 +373,7 @@ erDiagram
 | intervention | statut PLANIFIEE, EN_COURS ou TERMINEE ⇒ `id_tournee` et `debut_prevu` renseignés | CHECK | Une intervention planifiée est dans une tournée |
 | intervention | statut ANNULEE ⇒ `motif_annulation` renseigné | CHECK | Motif d'annulation obligatoire |
 | indisponibilite | `fin > debut` | CHECK | Période valide |
+| competence | `libelle` unique ; `btrim(libelle) <> ''` | UNIQUE, CHECK | US13 : liste de référence remplie par la migration |
 | client | PARTICULIER ⇒ `nom_client` renseigné ; PROFESSIONNEL ⇒ `raison_sociale` renseignée | CHECK | Identité du client |
 | toutes | Clés étrangères en `ON DELETE RESTRICT` | FOREIGN KEY | D12 : on archive au lieu de supprimer |
 | jetons | Clé étrangère en `ON DELETE CASCADE` | FOREIGN KEY | Les jetons disparaissent avec le compte |
@@ -386,6 +404,7 @@ Certaines règles portent sur plusieurs lignes ou plusieurs tables. Elles sont v
 | client | `nom_client`, `raison_sociale`, `telephone` | Recherche de client |
 | adresse | `ville` | Recherche de client par ville |
 | indisponibilite | `id_technicien`, `debut`, `fin` | Contrôle des conflits de planning |
+| technicien_competence | `id_competence` | Techniciens qui ont une compétence (filtre US13) ; `id_technicien` est couvert par la clé primaire |
 
 ## 6. Choix de modélisation
 
@@ -400,7 +419,7 @@ Certaines règles portent sur plusieurs lignes ou plusieurs tables. Elles sont v
 | **Archivage** plutôt que suppression | Les interventions passées gardent leur client, leur adresse et leur technicien (D12). |
 | **Type d'intervention** en table, pas en énumération | Les types et leurs durées par défaut peuvent évoluer sans migration. |
 | Énumérations pour `role`, `statut`, `urgence`, `type_client` | Liste fermée, contrôlée par la base et par Prisma. |
-| Pas de **compétences** des techniciens | US13 est en Could : hors MVP. Une table `competence` et une table de jointure seront ajoutées si besoin. |
+| **Compétences** en table de référence | US13, ajoutée après le MVP (migration `20261201120000_competences_techniciens`) : cinq libellés remplis par la migration, que l'API ne modifie pas. Une table plutôt qu'une énumération, comme les types d'intervention, pour pouvoir en ajouter sans changer le code. |
 | **Historique des statuts** dans MongoDB, pas en table SQL | Le journal ne fait qu'ajouter des documents dont le contenu varie selon l'action ; il n'alourdit pas la base métier (ADR 0006). Les dates `demarree_le`, `terminee_le` et `annulee_le` restent dans `intervention` pour les statistiques SQL du tableau de bord. |
 
 ## 7. Points à valider

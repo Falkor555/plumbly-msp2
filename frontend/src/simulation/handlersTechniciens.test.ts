@@ -74,6 +74,10 @@ describe('GET /technicians simulé (US11)', () => {
       couleurPlanning: '#0F766E',
       archive: false,
       archiveLe: null,
+      competences: [
+        { id: 3, libelle: 'Débouchage' },
+        { id: 5, libelle: 'Sanitaire' },
+      ],
     });
     expect(liste.meta).toEqual({ page: 1, limit: 20, total: 3, totalPages: 1 });
   });
@@ -151,6 +155,7 @@ describe('POST /technicians simulé (US11)', () => {
         couleurPlanning: '#1E88E5',
         archive: false,
         archiveLe: null,
+        competences: [],
       },
     });
     expect(await techniciensDuPlanning()).toContain('Julie Roche');
@@ -511,6 +516,45 @@ describe('indisponibilités simulées (US12, RG10)', () => {
       },
     });
     expect(jeu.techniciens[MARIE - 1].indisponibilites.map(({ id }) => id)).toEqual([2, 4]);
+  });
+});
+
+describe('compétences simulées (US13)', () => {
+  it('US13 : GET /competences renvoie la liste de référence triée par libellé', async () => {
+    const reponse = await appeler('GET', '/competences');
+
+    expect(reponse.status).toBe(200);
+    expect(((await reponse.json()) as { libelle: string }[]).map(({ libelle }) => libelle)).toEqual(
+      ['Chauffage', 'Chauffe-eau', 'Débouchage', 'Recherche de fuite', 'Sanitaire'],
+    );
+  });
+
+  it('US13 : GET /technicians?competence= ne garde que les techniciens qui l’ont', async () => {
+    expect(nomsComplets(await lireFiches('?competence=5'))).toEqual(['Paul Lebon', 'Jean Rivière']);
+  });
+
+  it('US13 : PUT remplace les compétences, triées par libellé, et la fiche relue les montre', async () => {
+    const reponse = await appeler('PUT', `/technicians/${MARIE}/competences`, {
+      competenceIds: [5, 1],
+    });
+
+    expect(reponse.status).toBe(200);
+    const fiche = (await (await appeler('GET', `/technicians/${MARIE}`)).json()) as FicheTechnicien;
+    expect(fiche.competences.map(({ libelle }) => libelle)).toEqual(['Chauffage', 'Sanitaire']);
+  });
+
+  it('US13 : PUT refuse un doublon, une compétence inconnue et une fiche archivée (400)', async () => {
+    const doublon = await appeler('PUT', `/technicians/${MARIE}/competences`, {
+      competenceIds: [1, 1],
+    });
+    const inconnue = await appeler('PUT', `/technicians/${MARIE}/competences`, {
+      competenceIds: [99],
+    });
+    const archivee = await appeler('PUT', `/technicians/${SEBASTIEN_ARCHIVE}/competences`, {
+      competenceIds: [],
+    });
+
+    expect([doublon.status, inconnue.status, archivee.status]).toEqual([400, 400, 400]);
   });
 });
 

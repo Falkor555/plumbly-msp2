@@ -328,12 +328,20 @@ export interface RapportImport {
 // ---------- Techniciens (docs/api.md, section 6.6 ; backend/src/techniciens/techniciens.types.ts) ----------
 
 /** Fiche complète renvoyée par /technicians ; nom, prénom et e-mail viennent du compte utilisateur. */
+/** US13 : compétence de la liste de référence (GET /competences). */
+export interface Competence {
+  id: number;
+  libelle: string;
+}
+
 export interface FicheTechnicien extends TechnicienResume {
   utilisateurId: number;
   email: string;
   compteActif: boolean;
   archive: boolean;
   archiveLe: DateHeureIso | null;
+  /** US13 : triées par libellé. */
+  competences: Competence[];
 }
 
 /** POST /technicians (US11) : sans couleur, l'API en choisit une libre dans sa palette. */
@@ -354,6 +362,8 @@ export type TriTechniciens = 'nom' | '-nom';
 export interface FiltresTechniciens extends Pagination {
   recherche?: string;
   archives?: boolean;
+  /** US13 : identifiant d'une compétence. */
+  competence?: number;
   tri?: TriTechniciens;
 }
 

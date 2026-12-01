@@ -1,4 +1,4 @@
-import type { TechnicienResume } from '../api/types';
+import type { Competence, TechnicienResume } from '../api/types';
 import type { Vue } from './navigation';
 import { nomComplet } from './presentation';
 
@@ -17,10 +17,21 @@ interface Props {
   techniciens: TechnicienResume[];
   technicienId: number | null;
   onFiltrer: (technicienId: number | null) => void;
+  /** US13 : liste de référence ; vide tant qu'elle n'est pas lue, le sélecteur reste alors masqué. */
+  competences: Competence[];
+  competenceId: number | null;
+  onFiltrerCompetence: (competenceId: number | null) => void;
+}
+
+const SELECTEUR =
+  'h-9 rounded border border-gray-300 bg-white px-2 text-sm focus:border-sarcelle focus:ring-3 focus:ring-sarcelle/15 focus:outline-none';
+
+function identifiantChoisi(valeur: string): number | null {
+  return valeur ? Number(valeur) : null;
 }
 
 export function BarrePlanning(props: Props) {
-  const { vue, techniciens, technicienId } = props;
+  const { vue, techniciens, technicienId, competences, competenceId } = props;
   return (
     <div
       data-guide="periode"
@@ -77,14 +88,34 @@ export function BarrePlanning(props: Props) {
         ))}
       </div>
 
-      <label className="ml-auto flex items-center gap-2 text-xs font-medium">
+      {competences.length > 0 && (
+        <label className="ml-auto flex items-center gap-2 text-xs font-medium">
+          Compétence
+          <select
+            value={competenceId ?? ''}
+            onChange={(evenement) =>
+              props.onFiltrerCompetence(identifiantChoisi(evenement.target.value))
+            }
+            className={SELECTEUR}
+          >
+            <option value="">Toutes les compétences</option>
+            {competences.map((competence) => (
+              <option key={competence.id} value={competence.id}>
+                {competence.libelle}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <label
+        className={`flex items-center gap-2 text-xs font-medium ${competences.length > 0 ? '' : 'ml-auto'}`}
+      >
         Technicien
         <select
           value={technicienId ?? ''}
-          onChange={(evenement) =>
-            props.onFiltrer(evenement.target.value ? Number(evenement.target.value) : null)
-          }
-          className="h-9 rounded border border-gray-300 bg-white px-2 text-sm focus:border-sarcelle focus:ring-3 focus:ring-sarcelle/15 focus:outline-none"
+          onChange={(evenement) => props.onFiltrer(identifiantChoisi(evenement.target.value))}
+          className={SELECTEUR}
         >
           <option value="">Tous les techniciens</option>
           {techniciens.map((technicien) => (

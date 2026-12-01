@@ -20,6 +20,7 @@ import {
 } from './FenetreDeLaFicheTechnicien';
 import { PastilleCouleur } from './PastilleCouleur';
 import { initiales } from './presentation';
+import { SectionCompetences } from './SectionCompetences';
 import { SectionCoordonneesTechnicien } from './SectionCoordonneesTechnicien';
 import {
   type RelectureDesIndisponibilites,
@@ -29,6 +30,7 @@ import {
 /** Message lu après chaque enregistrement réussi depuis la fiche. */
 const ANNONCES: Record<ActionFicheTechnicien['nom'], string> = {
   coordonnees: 'Fiche enregistrée.',
+  competences: 'Compétences enregistrées.',
   archivage: 'Technicien archivé : sa fiche est désormais en lecture seule.',
   'ajout-indisponibilite': 'Indisponibilité ajoutée.',
   'suppression-indisponibilite': 'Indisponibilité supprimée.',
@@ -157,6 +159,7 @@ function ContenuFiche({ technicien, relectureEnCours, onModifie, maintenant }: P
       <EnTeteFiche technicien={technicien} refTitre={titre} actions={actions} />
       <ZoneAnnonce>{annonce}</ZoneAnnonce>
       <SectionCoordonneesTechnicien technicien={technicien} actions={actions} />
+      <SectionCompetences technicien={technicien} actions={actions} />
       <SectionIndisponibilites
         technicien={technicien}
         actions={actions}

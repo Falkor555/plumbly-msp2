@@ -21,6 +21,7 @@ import {
   TechniciensRepository,
 } from './techniciens.repository.js';
 import type {
+  CompetenceApi,
   FiltresTechniciens,
   ModificationTechnicien,
   NouveauTechnicien,
@@ -89,6 +90,30 @@ export class TechniciensService {
     await this.depot.modifierTechnicien(async (operations) => {
       await this.verrouillerTechnicienEnService(operations, idTechnicien);
       await operations.modifierTechnicien(idTechnicien, modification);
+    });
+    return this.consulter(idTechnicien);
+  }
+
+  /** US13 : la liste de référence des compétences. */
+  listerCompetences(): Promise<CompetenceApi[]> {
+    return this.depot.listerCompetences();
+  }
+
+  /**
+   * US13 : remplace les compétences du technicien par cette liste (vide : il n'en a plus). Comme
+   * le téléphone ou la couleur, elles ne se modifient plus une fois le technicien archivé.
+   */
+  async modifierCompetences(
+    idTechnicien: number,
+    idsCompetences: number[],
+  ): Promise<TechnicienApi> {
+    const inconnues = await this.depot.competencesInconnues(idsCompetences);
+    if (inconnues.length > 0) {
+      throw new BadRequestException(inconnues.map((id) => `La compétence ${id} n’existe pas.`));
+    }
+    await this.depot.modifierTechnicien(async (operations) => {
+      await this.verrouillerTechnicienEnService(operations, idTechnicien);
+      await operations.remplacerCompetences(idTechnicien, idsCompetences);
     });
     return this.consulter(idTechnicien);
   }

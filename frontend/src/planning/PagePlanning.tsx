@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
+import { techniciensApi } from '../api/techniciens.api';
+import { lireToutesLesPages } from '../api/toutesLesPages';
 import { tourneesApi } from '../api/tournees.api';
-import type { DateIso, Intervention, Planning } from '../api/types';
+import type { Competence, DateIso, Intervention, Planning } from '../api/types';
 import { jourMetier, joursOuvres, libelleJourChiffres, libelleJourLong } from '../commun/dates';
 import { useChargement } from '../commun/useChargement';
 import { BarrePlanning } from './BarrePlanning';
@@ -18,6 +20,23 @@ interface Props {
   aujourdhui?: DateIso;
 }
 
+const AUCUNE_COMPETENCE: Competence[] = [];
+
+/** US13 : la liste de référence alimente le sélecteur ; s'il échoue, le filtre est masqué. */
+function lireCompetences(signal: AbortSignal): Promise<Competence[]> {
+  return techniciensApi.listerCompetences(signal);
+}
+
+/**
+ * US13 : identifiants des techniciens qui ont la compétence (GET /technicians?competence=). Le
+ * planning ne porte pas les compétences : on les lit à part, seulement quand le filtre est choisi.
+ */
+function lireTitulaires(competenceId: number, signal: AbortSignal): Promise<ReadonlySet<number>> {
+  return lireToutesLesPages((page, limit) =>
+    techniciensApi.lister({ competence: competenceId, page, limit }, signal),
+  ).then((fiches) => new Set(fiches.map(({ id }) => id)));
+}
+
 function titre(vue: Vue, du: DateIso, au: DateIso): string {
   if (vue === 'jour') return libelleJourLong(du);
   return `Semaine du ${libelleJourChiffres(du)} au ${libelleJourChiffres(au)}`;
@@ -28,6 +47,7 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
   const [vue, setVue] = useState<Vue>('semaine');
   const [jour, setJour] = useState<DateIso>(aujourdhui);
   const [technicienId, setTechnicienId] = useState<number | null>(null);
+  const [competenceId, setCompetenceId] = useState<number | null>(null);
   const [caseAAffecter, setCaseAAffecter] = useState<CaseAAffecter | null>(null);
   const [tourneeAOrdonner, setTourneeAOrdonner] = useState<TourneeAOrdonner | null>(null);
   const [tourneeUrgence, setTourneeUrgence] = useState<TourneeAOrdonner | null>(null);
@@ -42,10 +62,23 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
   );
   const { etat, recharger } = useChargement<Planning>(chargerPlanning);
 
-  // Le filtre s'applique à l'écran : la liste du sélecteur garde ainsi tous les techniciens.
+  const { etat: etatCompetences } = useChargement<Competence[]>(lireCompetences);
+  const chargerTitulaires = useCallback(
+    (signal: AbortSignal) =>
+      competenceId === null ? Promise.resolve(null) : lireTitulaires(competenceId, signal),
+    [competenceId],
+  );
+  const { etat: etatTitulaires } = useChargement<ReadonlySet<number> | null>(chargerTitulaires);
+  const titulaires = etatTitulaires.statut === 'pret' ? etatTitulaires.donnees : null;
+
+  // Les filtres s'appliquent à l'écran : la liste du sélecteur garde ainsi tous les techniciens.
   const techniciens = etat.statut === 'pret' ? etat.donnees.techniciens : [];
-  const techniciensAffiches =
-    technicienId === null ? techniciens : techniciens.filter(({ id }) => id === technicienId);
+  const techniciensAffiches = techniciens.filter(
+    ({ id }) =>
+      (technicienId === null || id === technicienId) && (titulaires === null || titulaires.has(id)),
+  );
+  const filtreCompetenceSansResultat =
+    competenceId !== null && titulaires !== null && techniciensAffiches.length === 0;
 
   const tourneeDetaillee =
     interventionDetaillee === null
@@ -103,7 +136,23 @@ export function PagePlanning({ aujourdhui = jourMetier(new Date()) }: Props) {
         techniciens={techniciens}
         technicienId={technicienId}
         onFiltrer={setTechnicienId}
+        competences={
+          etatCompetences.statut === 'pret' ? etatCompetences.donnees : AUCUNE_COMPETENCE
+        }
+        competenceId={competenceId}
+        onFiltrerCompetence={setCompetenceId}
       />
+
+      {competenceId !== null && etatTitulaires.statut === 'erreur' && (
+        <p role="alert" className="text-sm text-erreur-texte">
+          Filtre par compétence indisponible : {etatTitulaires.message}
+        </p>
+      )}
+      {filtreCompetenceSansResultat && (
+        <p role="status" className="text-sm text-gris-texte">
+          Aucun technicien affiché n’a cette compétence.
+        </p>
+      )}
 
       <p role="status" className="text-sm font-medium text-sarcelle-profonde empty:hidden">
         {confirmation}

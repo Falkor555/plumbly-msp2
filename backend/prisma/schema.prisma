@@ -194,8 +194,34 @@ model Technicien {
   utilisateur       Utilisateur       @relation(fields: [idUtilisateur], references: [id], onDelete: Restrict)
   indisponibilites  Indisponibilite[]
   tournees          Tournee[]
+  competences       TechnicienCompetence[]
 
   @@map("technicien")
+}
+
+/// Savoir-faire d'un technicien (US13) : liste de référence remplie par la migration, non
+/// modifiable par l'API.
+model Competence {
+  id      Int    @id @default(autoincrement()) @map("id_competence")
+  libelle String @unique @db.VarChar(50)
+
+  techniciens TechnicienCompetence[]
+
+  @@map("competence")
+}
+
+/// Association technicien ↔ compétence (US13) : remplacée en bloc par
+/// PUT /technicians/:id/competences.
+model TechnicienCompetence {
+  idTechnicien Int @map("id_technicien")
+  idCompetence Int @map("id_competence")
+
+  technicien Technicien @relation(fields: [idTechnicien], references: [id], onDelete: Restrict)
+  competence Competence @relation(fields: [idCompetence], references: [id], onDelete: Restrict)
+
+  @@id([idTechnicien, idCompetence])
+  @@index([idCompetence])
+  @@map("technicien_competence")
 }
 
 /// RG10 : aucune intervention ne peut être planifiée sur cette période (fin > debut, CHECK de la

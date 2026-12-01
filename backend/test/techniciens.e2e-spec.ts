@@ -67,7 +67,8 @@ describe('techniciens (e2e)', () => {
 
   beforeEach(async () => {
     await application.prisma.$executeRaw`
-      TRUNCATE TABLE signature_intervention, intervention, tournee, indisponibilite, technicien RESTART IDENTITY`;
+      TRUNCATE TABLE signature_intervention, intervention, tournee, indisponibilite,
+        technicien_competence, technicien RESTART IDENTITY`;
   });
 
   afterAll(async () => {
@@ -146,6 +147,7 @@ describe('techniciens (e2e)', () => {
         couleurPlanning: '#1E88E5',
         archive: false,
         archiveLe: null,
+        competences: [],
       });
     });
 
@@ -369,6 +371,134 @@ describe('techniciens (e2e)', () => {
       await gestionnaire()
         .delete(`${url(idKevin)}/${deMathieu.body.id}`)
         .expect(404);
+    });
+  });
+
+  describe('compétences (US13)', () => {
+    /** Identifiants des compétences de référence, par libellé (remplies par la migration). */
+    async function competences(): Promise<Record<string, number>> {
+      const liste = await gestionnaire().get('/competences').expect(200);
+      return Object.fromEntries(
+        (liste.body as { id: number; libelle: string }[]).map(({ id, libelle }) => [libelle, id]),
+      );
+    }
+
+    it('US13 : liste les compétences de référence par libellé, au bureau seulement', async () => {
+      const reponse = await gestionnaire().get('/competences').expect(200);
+
+      expect(reponse.body.map(({ libelle }: { libelle: string }) => libelle)).toEqual([
+        'Chauffage',
+        'Chauffe-eau',
+        'Débouchage',
+        'Recherche de fuite',
+        'Sanitaire',
+      ]);
+      await requetesEn(application.app, fixtures.kevin).get('/competences').expect(403);
+      await requetesEn(application.app).get('/competences').expect(401);
+    });
+
+    it('US13 : remplace les compétences et les renvoie triées dans la fiche', async () => {
+      const ids = await competences();
+      const idKevin = await creerFiche(fixtures.kevin);
+      await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [ids['Chauffage']] })
+        .expect(200);
+
+      const reponse = await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [ids['Sanitaire'], ids['Débouchage']] })
+        .expect(200);
+
+      expect(reponse.body.competences).toEqual([
+        { id: ids['Débouchage'], libelle: 'Débouchage' },
+        { id: ids['Sanitaire'], libelle: 'Sanitaire' },
+      ]);
+      const fiche = await gestionnaire().get(`/technicians/${idKevin}`).expect(200);
+      expect(fiche.body.competences).toEqual(reponse.body.competences);
+    });
+
+    it('US13 : une liste vide retire toutes les compétences', async () => {
+      const ids = await competences();
+      const idKevin = await creerFiche(fixtures.kevin);
+      await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [ids['Chauffage']] })
+        .expect(200);
+
+      const reponse = await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [] })
+        .expect(200);
+
+      expect(reponse.body.competences).toEqual([]);
+      expect(await application.prisma.technicienCompetence.count()).toBe(0);
+    });
+
+    it('US13 : filtre la liste des techniciens par compétence', async () => {
+      const ids = await competences();
+      const idKevin = await creerFiche(fixtures.kevin);
+      const idMathieu = await creerFiche(fixtures.mathieu);
+      await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [ids['Sanitaire']] })
+        .expect(200);
+      await gestionnaire()
+        .put(`/technicians/${idMathieu}/competences`)
+        .send({ competenceIds: [ids['Sanitaire'], ids['Chauffage']] })
+        .expect(200);
+
+      const chauffage = await gestionnaire()
+        .get(`/technicians?competence=${ids['Chauffage']}`)
+        .expect(200);
+      const sanitaire = await gestionnaire()
+        .get(`/technicians?competence=${ids['Sanitaire']}`)
+        .expect(200);
+
+      expect(chauffage.body.data.map(({ id }: { id: number }) => id)).toEqual([idMathieu]);
+      expect(chauffage.body.meta.total).toBe(1);
+      expect(sanitaire.body.data.map(({ id }: { id: number }) => id)).toEqual([idKevin, idMathieu]);
+    });
+
+    it('US13 : refuse en 400 une compétence inconnue, sans rien changer', async () => {
+      const ids = await competences();
+      const idKevin = await creerFiche(fixtures.kevin);
+      await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [ids['Chauffage']] })
+        .expect(200);
+
+      const reponse = await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [ids['Sanitaire'], 999] })
+        .expect(400);
+
+      expect(reponse.body.message).toEqual(['La compétence 999 n’existe pas.']);
+      const fiche = await gestionnaire().get(`/technicians/${idKevin}`).expect(200);
+      expect(fiche.body.competences).toEqual([{ id: ids['Chauffage'], libelle: 'Chauffage' }]);
+    });
+
+    it('US13 : refuse en 400 un technicien archivé et répond 404 pour un technicien inexistant', async () => {
+      const idKevin = await creerFiche(fixtures.kevin);
+      await gestionnaire().post(`/technicians/${idKevin}/archive`).expect(200);
+
+      await gestionnaire()
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [] })
+        .expect(400);
+      await gestionnaire()
+        .put('/technicians/999/competences')
+        .send({ competenceIds: [] })
+        .expect(404);
+    });
+
+    it('US13 : répond 403 au technicien qui veut modifier ses propres compétences', async () => {
+      const idKevin = await creerFiche(fixtures.kevin);
+
+      await requetesEn(application.app, fixtures.kevin)
+        .put(`/technicians/${idKevin}/competences`)
+        .send({ competenceIds: [] })
+        .expect(403);
     });
   });
 });

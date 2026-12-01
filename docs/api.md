@@ -169,6 +169,8 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 | GET | `/technicians/:id` | ADMIN, GEST | Consulter un technicien | US11 |
 | PATCH | `/technicians/:id` | ADMIN, GEST | Modifier un technicien | US11 |
 | POST | `/technicians/:id/archive` | ADMIN, GEST | Archiver un technicien | US11 |
+| PUT | `/technicians/:id/competences` | ADMIN, GEST | Remplacer les compétences d'un technicien | US13 |
+| GET | `/competences` | ADMIN, GEST | Lister les compétences de référence | US13 |
 | GET | `/technicians/:id/unavailabilities` | ADMIN, GEST | Lister ses indisponibilités | US12 |
 | POST | `/technicians/:id/unavailabilities` | ADMIN, GEST | Ajouter une indisponibilité | US12 |
 | DELETE | `/technicians/:id/unavailabilities/:unavailabilityId` | ADMIN, GEST | Supprimer une indisponibilité | US12 |
@@ -924,9 +926,12 @@ L'objet **Technicien** :
   "telephone": "0692123456",
   "couleurPlanning": "#1E88E5",
   "archive": false,
-  "archiveLe": null
+  "archiveLe": null,
+  "competences": [{ "id": 3, "libelle": "Débouchage" }, { "id": 5, "libelle": "Sanitaire" }]
 }
 ```
+
+`competences` (US13) est triée par libellé, vide si aucune n'est renseignée.
 
 Le nom, le prénom, l'e-mail et l'état du compte viennent du compte utilisateur lié : ils sont affichés ici mais se modifient par `PATCH /users/:id` (ADMIN). La fiche technicien ne contient que les données propres au technicien.
 
@@ -939,6 +944,7 @@ L'objet **Indisponibilité** : `{ "id": 4, "debut": "2026-11-27T04:00:00.000Z", 
 | `page`, `limit` | Voir section 4 |
 | `recherche` | Sur le nom et le prénom |
 | `archives` | `true` pour inclure les techniciens archivés ; par défaut `false` |
+| `competence` | Identifiant d'une compétence (US13) : seulement les techniciens qui l'ont |
 | `tri` | Par défaut : nom croissant |
 
 Réponse `200` : liste paginée d'objets Technicien.
@@ -995,6 +1001,25 @@ Aucun corps. Réponse `200` : l'objet Technicien avec `archive` à `true`.
 | `409` | Le technicien a des interventions planifiées ou en cours, aujourd'hui ou plus tard : elles doivent être retirées de ses tournées d'abord |
 
 Effets : `archiveLe` renseigné ; aucune nouvelle tournée ne peut lui être créée (RG08) ; il disparaît du planning mais reste visible dans l'historique (RG22). Son compte n'est pas désactivé : c'est une action distincte de l'administrateur (`POST /users/:id/deactivate`).
+
+#### `PUT /technicians/:id/competences` — remplacer les compétences (US13)
+
+| Champ envoyé | Type | Validation |
+| --- | --- | --- |
+| `competenceIds` | liste d'entiers | Obligatoire ; identifiants de `GET /competences`, 20 au plus, sans doublon ; une liste vide retire toutes les compétences |
+
+Réponse `200` : l'objet Technicien mis à jour.
+
+| Erreur | Cas |
+| --- | --- |
+| `400` | Champ manquant, inconnu ou invalide ; compétence inexistante (« La compétence 99 n'existe pas. ») ; technicien archivé |
+| `404` | Technicien inexistant |
+
+Effets : la liste envoyée remplace l'ancienne, dans une transaction sur la ligne du technicien verrouillée. Pas d'entrée au journal : comme le téléphone ou la couleur, les compétences ne sont pas une action métier suivie (RG07).
+
+#### `GET /competences` — lister les compétences (US13)
+
+Réponse `200` : `[{ "id": 1, "libelle": "Chauffage" }, …]`, triée par libellé, non paginée. La liste de référence (Chauffage, Chauffe-eau, Débouchage, Recherche de fuite, Sanitaire) est remplie par la migration ; l'API ne la modifie pas.
 
 #### `GET /technicians/:id/unavailabilities` — lister les indisponibilités (US12)
 

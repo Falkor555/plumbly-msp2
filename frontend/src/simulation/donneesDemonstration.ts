@@ -142,6 +142,19 @@ export type TechnicienDeDemonstration = TechnicienDuPlanning & FicheTechnicien;
 type DescriptionTechnicienDeDemonstration = Parameters<typeof fabriquerTechnicien>[0] &
   Partial<Pick<TechnicienDuPlanning, 'indisponibilites' | 'tournees'>>;
 
+/** US13 : liste de référence, celle que remplit la migration du back. */
+export const COMPETENCES_DEMONSTRATION = [
+  { id: 1, libelle: 'Chauffage' },
+  { id: 2, libelle: 'Chauffe-eau' },
+  { id: 3, libelle: 'Débouchage' },
+  { id: 4, libelle: 'Recherche de fuite' },
+  { id: 5, libelle: 'Sanitaire' },
+] as const;
+
+function competences(...ids: number[]) {
+  return COMPETENCES_DEMONSTRATION.filter(({ id }) => ids.includes(id));
+}
+
 export function fabriquerTechnicienDeDemonstration(
   description: DescriptionTechnicienDeDemonstration,
 ): TechnicienDeDemonstration {
@@ -255,6 +268,7 @@ function techniciensDeDemonstration(
       email: TECHNICIEN_DEMONSTRATION.email,
       telephone: '0692111111',
       couleurPlanning: '#0F766E',
+      competences: competences(3, 5),
       indisponibilites: [
         indisponibilite(1, lundiSuivant, '07:00', ajouterJours(lundiSuivant, 1), '19:00', 'Congé'),
       ],
@@ -268,6 +282,7 @@ function techniciensDeDemonstration(
       email: 'marie.techer@plumbly.demo',
       telephone: '0692222222',
       couleurPlanning: '#AF4C00',
+      competences: competences(1, 2),
       indisponibilites: [
         indisponibilite(2, jeudi, '07:00', jeudi, '19:00', 'Formation'),
         indisponibilite(
@@ -289,6 +304,7 @@ function techniciensDeDemonstration(
       email: 'paul.lebon@plumbly.demo',
       telephone: '0692333333',
       couleurPlanning: '#4F46E5',
+      competences: competences(4, 5),
       indisponibilites: [
         indisponibilite(
           3,

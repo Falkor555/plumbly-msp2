@@ -17,6 +17,7 @@ function fiche(id = 4): FicheTechnicien {
     couleurPlanning: '#0F766E',
     archive: false,
     archiveLe: null,
+    competences: [],
   };
 }
 

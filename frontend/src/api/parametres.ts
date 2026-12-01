@@ -40,7 +40,7 @@ export function parametresDeCriteresClients(criteres: CriteresClients): Parametr
 
 /** GET /technicians refuse typeClient (400) : il n'est jamais recopié, même s'il est présent. */
 export function parametresDeCriteresTechniciens(filtres: FiltresTechniciens): ParametresRequete {
-  return parametresCommuns(filtres);
+  return { ...parametresCommuns(filtres), competence: filtres.competence };
 }
 
 /**
