@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Plumbly — Choix du mot de passe (Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            teal: {
+              primary: '#0F766E',
+              deep: '#0B4F4A',
+              light: '#E6F2F1',
+            },
+            orange: {
+              accent: '#AF4C00',
+              bg: '#FDEEE3',
+              point: '#F97316',
+            },
+            anthracite: '#27313F',
+            graytext: '#4B5563',
+            bglight: '#F6F8F8',
+            cardborder: '#E5E7EB',
+            errorbg: '#FEF2F2',
+            errortext: '#B91C1C',
+          },
+          fontFamily: {
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          },
+          borderRadius: {
+            plumbly: '8px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #F6F8F8;
+      color: #27313F;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 844px;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .field-input {
+      height: 48px;
+      font-size: 16px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 0 44px 0 14px;
+      width: 100%;
+      background: #FFFFFF;
+      color: #27313F;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus {
+      border-color: #0F766E;
+      box-shadow: 0 0 0 1px #0F766E;
+    }
+    .btn-disabled {
+      background-color: #9CA3AF;
+      cursor: not-allowed;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="bg-[#F6F8F8] antialiased">
+  <div class="w-full max-w-[390px] min-h-[844px] flex flex-col px-4 py-8 relative">
+    
+    <!-- En-tête : Logo centré avec espacement -->
+    <header class="flex flex-col items-center justify-center pt-2 pb-6">
+      <div class="flex items-center gap-2.5">
+        <!-- Monogramme P géométrique officiel avec point d'étape orange -->
+        <svg width="34" height="38" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Plumbly">
+          <path d="M12 8 H32 C41.94 8 50 16.06 50 26 C50 35.94 41.94 44 32 44 H24 V56 H12 V8 Z" fill="#0F766E" />
+          <circle cx="32" cy="26" r="6" fill="#F6F8F8" />
+          <circle cx="44" cy="54" r="6" fill="#F97316" />
+        </svg>
+        <span class="font-title font-bold text-2xl tracking-tight text-[#0F766E]">Plumbly</span>
+      </div>
+    </header>
+
+    <!-- Carte blanche principale -->
+    <main class="w-full bg-white border border-[#E5E7EB] rounded-[8px] p-5 shadow-sm flex flex-col">
+      <!-- Titre & Sous-titre -->
+      <h1 class="font-title font-bold text-[20px] leading-tight text-[#27313F] mb-2">
+        Choisissez votre mot de passe
+      </h1>
+      <p class="font-body text-[14px] leading-relaxed text-[#4B5563] mb-5">
+        Votre compte a été créé avec un mot de passe provisoire. Choisissez un mot de passe personnel pour continuer.
+      </p>
+
+      <!-- Formulaire -->
+      <form class="flex flex-col gap-4" onsubmit="event.preventDefault();">
+        
+        <!-- Champ 1 : Mot de passe provisoire -->
+        <div class="flex flex-col">
+          <label class="font-body font-medium text-[14px] text-[#27313F] mb-1.5" for="current_password">
+            Mot de passe provisoire
+          </label>
+          <div class="relative w-full">
+            <input 
+              id="current_password" 
+              type="password" 
+              value="Temp-Pass-2026!" 
+              class="field-input tracking-widest text-[#27313F]"
+              placeholder="••••••••••••"
+              readonly
+            />
+            <button type="button" aria-label="Afficher/masquer" class="absolute right-0 top-0 h-12 w-11 flex items-center justify-center text-[#4B5563]">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Champ 2 : Nouveau mot de passe -->
+        <div class="flex flex-col">
+          <label class="font-body font-medium text-[14px] text-[#27313F] mb-1.5" for="new_password">
+            Nouveau mot de passe
+          </label>
+          <div class="relative w-full">
+            <input 
+              id="new_password" 
+              type="password" 
+              value="Plumbly974Tournee" 
+              class="field-input tracking-widest text-[#27313F]"
+              placeholder="••••••••••••"
+              readonly
+            />
+            <button type="button" aria-label="Afficher/masquer" class="absolute right-0 top-0 h-12 w-11 flex items-center justify-center text-[#4B5563]">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Liste des règles de validation sous le deuxième champ -->
+          <div class="mt-2.5 p-3 bg-[#F6F8F8] border border-[#E5E7EB] rounded-[8px] flex flex-col gap-1.5">
+            <div class="flex items-center gap-2 text-[13px] font-medium text-[#0F766E]">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" class="flex-shrink-0 text-[#0F766E]">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+              <span>Au moins 12 caractères</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-[13px] font-medium text-[#0F766E]">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" class="flex-shrink-0 text-[#0F766E]">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+              <span>Une majuscule</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-[13px] font-medium text-[#0F766E]">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" class="flex-shrink-0 text-[#0F766E]">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+              <span>Une minuscule</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-[13px] font-medium text-[#0F766E]">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor" class="flex-shrink-0 text-[#0F766E]">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+              </svg>
+              <span>Un chiffre</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-[13px] font-medium text-[#4B5563]">
+              <span class="w-[15px] h-[15px] flex items-center justify-center flex-shrink-0 text-[#9CA3AF] text-base leading-none">○</span>
+              <span>Un caractère spécial</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Champ 3 : Confirmer le nouveau mot de passe -->
+        <div class="flex flex-col">
+          <label class="font-body font-medium text-[14px] text-[#27313F] mb-1.5" for="confirm_password">
+            Confirmer le nouveau mot de passe
+          </label>
+          <div class="relative w-full">
+            <input 
+              id="confirm_password" 
+              type="password" 
+              value="" 
+              class="field-input tracking-widest text-[#27313F]"
+              placeholder="••••••••••••"
+              readonly
+            />
+            <button type="button" aria-label="Afficher/masquer" class="absolute right-0 top-0 h-12 w-11 flex items-center justify-center text-[#4B5563]">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bouton pleine largeur d'action, désactivé (grisé) -->
+        <div class="pt-2">
+          <button 
+            type="button" 
+            disabled 
+            class="w-full h-[48px] rounded-[8px] font-title font-semibold text-[16px] btn-disabled flex items-center justify-center transition-colors"
+          >
+            Enregistrer le mot de passe
+          </button>
+        </div>
+
+      </form>
+    </main>
+
+    <!-- Pied de page discret (mentions légales / aide) -->
+    <footer class="mt-auto pt-6 pb-2 text-center">
+      <p class="text-[12px] text-[#4B5563]">
+        Application sécurisée Plumbly · La Réunion
+      </p>
+    </footer>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html><html class="h-full bg-neutral-100" lang="fr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Plumbly Wireframes - W09, W10, W11</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            wire: {
+              50: '#f9fafb',
+              100: '#f3f4f6',
+              200: '#e5e7eb',
+              300: '#d1d5db',
+              400: '#9ca3af',
+              500: '#6b7280',
+              600: '#4b5563',
+              700: '#374151',
+              800: '#1f2937',
+              900: '#111827',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body class="min-h-full bg-wire-100 text-wire-900 flex flex-col antialiased">
+<!-- Barre supérieure de contrôle de planche / Sélecteur de wireframe -->
+<header class="bg-wire-800 text-white px-6 py-2.5 flex items-center justify-between border-b border-wire-700 z-50 text-xs shrink-0">
+<div class="flex items-center gap-3">
+<span class="font-bold tracking-wider uppercase bg-wire-700 px-2 py-0.5 rounded text-[11px]">Planche Wireframe (1440 × 900)</span>
+<span class="text-wire-400">|</span>
+<span class="text-wire-300">Spécification fonctionnelle : W09, W10 &amp; W11</span>
+</div>
+<div class="flex items-center gap-1 bg-wire-900 p-1 rounded-md border border-wire-700">
+<button class="tab-btn px-3 py-1 rounded text-xs font-semibold bg-wire-200 text-wire-900 transition-colors" id="btn-w09" onclick="switchTab('w09')">
+        W09 — Comptes (Admin)
+      </button>
+<button class="tab-btn px-3 py-1 rounded text-xs font-medium text-wire-300 hover:text-white transition-colors" id="btn-w10" onclick="switchTab('w10')">
+        W10 — Réordonner tournée
+      </button>
+<button class="tab-btn px-3 py-1 rounded text-xs font-medium text-wire-300 hover:text-white transition-colors" id="btn-w11" onclick="switchTab('w11')">
+        W11 — Mon compte &amp; États
+      </button>
+</div>
+</header>
+<!-- Structure d'application type (Sidebar + Viewport de travail) -->
+<div class="flex flex-1 min-h-0 w-full max-w-[1440px] mx-auto bg-white shadow-xl border-x border-wire-200">
+<!-- Menu latéral commun -->
+<aside class="w-64 bg-wire-50 border-r border-wire-200 flex flex-col justify-between shrink-0">
+<div class="flex flex-col">
+<!-- Logo PLUMBLY propre sur une seule ligne -->
+<div class="h-16 px-6 flex items-center border-b border-wire-200 bg-white">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[24px] text-wire-800">build</span>
+<span class="font-bold text-xl tracking-tight text-wire-900">PLUMBLY</span>
+</div>
+</div>
+<!-- Liens de navigation -->
+<nav class="p-3 space-y-1">
+<!-- 1. Planning -->
+<a class="flex items-center gap-3 px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors" href="#" id="nav-planning" onclick="switchTab('w10'); return false;">
+<span class="material-symbols-outlined text-[20px] text-wire-600">calendar_month</span>
+<span>Planning</span>
+</a>
+<!-- 2. Interventions -->
+<a class="flex items-center gap-3 px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px] text-wire-600">plumbing</span>
+<span>Interventions</span>
+</a>
+<!-- 3. Comptes avec badge ADMIN -->
+<a class="flex items-center justify-between px-3 py-2 rounded border border-wire-300 bg-wire-200 text-wire-900 font-semibold text-sm transition-colors" href="#" id="nav-comptes" onclick="switchTab('w09'); return false;">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-wire-800">group</span>
+<span>Comptes</span>
+</div>
+<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-wire-800 text-white">ADMIN</span>
+</a>
+<!-- 4. Historique -->
+<a class="flex items-center gap-3 px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px] text-wire-600">history</span>
+<span>Historique</span>
+</a>
+<!-- 5. Synthèse -->
+<a class="flex items-center gap-3 px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px] text-wire-600">analytics</span>
+<span>Synthèse</span>
+</a>
+</nav>
+</div>
+<!-- Bas de menu : Profil Jean R. / Administrateur -->
+<div class="p-3 border-t border-wire-200 bg-white">
+<div class="p-2.5 rounded border border-wire-200 bg-wire-50 flex flex-col gap-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded bg-wire-800 text-white flex items-center justify-center font-bold text-xs shrink-0">
+              JR
+            </div>
+<div class="flex flex-col min-w-0">
+<span class="text-xs font-bold text-wire-900 truncate">Jean R.</span>
+<span class="text-[11px] text-wire-500 truncate">Administrateur</span>
+</div>
+</div>
+<div class="pt-1.5 border-t border-wire-200 flex items-center justify-between text-[11px]">
+<a class="font-medium text-wire-700 hover:text-wire-900 underline" href="#" id="nav-moncompte" onclick="switchTab('w11'); return false;">Mon compte</a>
+<a class="font-medium text-wire-500 hover:text-wire-800 flex items-center gap-0.5" href="#">
+<span class="material-symbols-outlined text-[13px]">logout</span>
+<span>Déconnexion</span>
+</a>
+</div>
+</div>
+</div>
+</aside>
+<!-- Zone principale scrollable -->
+<main class="flex-1 flex flex-col overflow-y-auto bg-wire-100 min-h-0">
+<!-- =====================================================================
+           SECTION 1 : W09 — Gestion des comptes utilisateurs (US03, Admin)
+           ===================================================================== -->
+<section class="tab-content active p-6 space-y-6" id="section-w09">
+<!-- Fil d'Ariane W09 -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-wire-500">
+<span>Plumbly</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-wire-900 font-semibold">Comptes</span>
+</nav>
+<!-- Titre & Description -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-wire-300 pb-3">
+<div>
+<h1 class="text-xl font-bold text-wire-900 tracking-tight">Gestion des comptes utilisateurs</h1>
+<p class="text-xs text-wire-600">Administration des accès, habilitations et statuts des collaborateurs de l'entreprise.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-xs font-semibold px-2 py-1 rounded bg-wire-200 text-wire-700 border border-wire-300">Rôle requis : Administrateur</span>
+</div>
+</div>
+<!-- Grille principale W09 : Tableau (2/3) + Formulaire & Modale (1/3) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Colonne Gauche : Tableau des comptes configurés (2 colonnes) -->
+<div class="lg:col-span-2 space-y-4">
+<div class="bg-white rounded border border-wire-300 shadow-sm overflow-hidden">
+<div class="px-4 py-3 bg-wire-50 border-b border-wire-200 flex items-center justify-between">
+<span class="text-xs font-bold uppercase tracking-wider text-wire-700">Comptes configurés (6 utilisateurs)</span>
+<span class="text-[11px] text-wire-500">Dernière mise à jour : 24/10/2024</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs border-collapse">
+<thead>
+<tr class="border-b border-wire-200 bg-wire-100 text-wire-700 font-semibold">
+<th class="py-2.5 px-3">Utilisateur</th>
+<th class="py-2.5 px-3">Adresse e-mail</th>
+<th class="py-2.5 px-3">Rôle</th>
+<th class="py-2.5 px-3">État</th>
+<th class="py-2.5 px-3 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-wire-200 text-wire-800">
+<!-- 1. Jean R. -->
+<tr class="hover:bg-wire-50">
+<td class="py-2.5 px-3 font-medium flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-wire-800 text-white flex items-center justify-center text-[10px] font-bold">JR</span>
+<span>Jean R.</span>
+</td>
+<td class="py-2.5 px-3 text-wire-600 font-mono text-[11px]">jean.r@plumbly-service.fr</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-200 text-wire-800 font-semibold text-[11px]">Administrateur</span></td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 border border-wire-300 text-wire-800 font-medium text-[11px]">Actif</span></td>
+<td class="py-2.5 px-3 text-right">
+<button class="px-2 py-1 rounded border border-wire-300 hover:bg-wire-100 font-semibold text-[11px] text-wire-700" type="button">Modifier</button>
+</td>
+</tr>
+<!-- 2. Marc L. -->
+<tr class="hover:bg-wire-50">
+<td class="py-2.5 px-3 font-medium flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-wire-300 text-wire-800 flex items-center justify-center text-[10px] font-bold">ML</span>
+<span>Marc L.</span>
+</td>
+<td class="py-2.5 px-3 text-wire-600 font-mono text-[11px]">marc.l@plumbly-service.fr</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 text-wire-700 text-[11px]">Technicien</span></td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 border border-wire-300 text-wire-800 font-medium text-[11px]">Actif</span></td>
+<td class="py-2.5 px-3 text-right space-x-1">
+<button class="px-2 py-1 rounded border border-wire-300 hover:bg-wire-100 font-semibold text-[11px] text-wire-700" type="button">Modifier</button>
+<button class="px-2 py-1 rounded border border-wire-400 bg-wire-100 hover:bg-wire-200 font-semibold text-[11px] text-wire-800" type="button">Désactiver</button>
+</td>
+</tr>
+<!-- 3. Alexandre V. -->
+<tr class="hover:bg-wire-50">
+<td class="py-2.5 px-3 font-medium flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-wire-300 text-wire-800 flex items-center justify-center text-[10px] font-bold">AV</span>
+<span>Alexandre V.</span>
+</td>
+<td class="py-2.5 px-3 text-wire-600 font-mono text-[11px]">alexandre.v@plumbly-service.fr</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 text-wire-700 text-[11px]">Technicien</span></td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 border border-wire-300 text-wire-800 font-medium text-[11px]">Actif</span></td>
+<td class="py-2.5 px-3 text-right space-x-1">
+<button class="px-2 py-1 rounded border border-wire-300 hover:bg-wire-100 font-semibold text-[11px] text-wire-700" type="button">Modifier</button>
+<button class="px-2 py-1 rounded border border-wire-400 bg-wire-100 hover:bg-wire-200 font-semibold text-[11px] text-wire-800" type="button">Désactiver</button>
+</td>
+</tr>
+<!-- 4. Thomas D. -->
+<tr class="hover:bg-wire-50 bg-wire-50/50">
+<td class="py-2.5 px-3 font-medium flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-wire-300 text-wire-800 flex items-center justify-center text-[10px] font-bold">TD</span>
+<span>Thomas D.</span>
+</td>
+<td class="py-2.5 px-3 text-wire-600 font-mono text-[11px]">thomas.d@plumbly-service.fr</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 text-wire-700 text-[11px]">Technicien</span></td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 border border-wire-300 text-wire-800 font-medium text-[11px]">Actif</span></td>
+<td class="py-2.5 px-3 text-right space-x-1">
+<button class="px-2 py-1 rounded border border-wire-300 hover:bg-wire-100 font-semibold text-[11px] text-wire-700" type="button">Modifier</button>
+<button class="px-2 py-1 rounded border border-wire-600 bg-wire-200 hover:bg-wire-300 font-bold text-[11px] text-wire-900 underline" type="button">Désactiver</button>
+</td>
+</tr>
+<!-- 5. Sophie M. -->
+<tr class="hover:bg-wire-50">
+<td class="py-2.5 px-3 font-medium flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-wire-300 text-wire-800 flex items-center justify-center text-[10px] font-bold">SM</span>
+<span>Sophie M.</span>
+</td>
+<td class="py-2.5 px-3 text-wire-600 font-mono text-[11px]">sophie.m@plumbly-service.fr</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-200 text-wire-800 text-[11px]">Gestionnaire</span></td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-100 border border-wire-300 text-wire-800 font-medium text-[11px]">Actif</span></td>
+<td class="py-2.5 px-3 text-right space-x-1">
+<button class="px-2 py-1 rounded border border-wire-300 hover:bg-wire-100 font-semibold text-[11px] text-wire-700" type="button">Modifier</button>
+<button class="px-2 py-1 rounded border border-wire-400 bg-wire-100 hover:bg-wire-200 font-semibold text-[11px] text-wire-800" type="button">Désactiver</button>
+</td>
+</tr>
+<!-- 6. Julien B. (Désactivé) -->
+<tr class="bg-wire-100/70 text-wire-500">
+<td class="py-2.5 px-3 font-medium flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-wire-200 text-wire-500 flex items-center justify-center text-[10px] font-bold">JB</span>
+<span class="line-through text-wire-600">Julien B.</span>
+</td>
+<td class="py-2.5 px-3 font-mono text-[11px] text-wire-500">julien.b@plumbly-service.fr</td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-200 text-wire-600 text-[11px]">Technicien</span></td>
+<td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-wire-300 text-wire-800 font-bold text-[11px]">Désactivé</span></td>
+<td class="py-2.5 px-3 text-right space-x-1">
+<button class="px-2 py-1 rounded border border-wire-300 hover:bg-white font-semibold text-[11px] text-wire-600" type="button">Modifier</button>
+<button class="px-2 py-1 rounded border border-wire-800 bg-wire-800 text-white hover:bg-wire-700 font-bold text-[11px]" type="button">Activer</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Modale d'action sécurisée documentée (Désactivation Thomas D.) -->
+<div class="bg-white rounded border-2 border-wire-800 p-4 shadow-sm relative">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-wire-800 text-[24px]">warning</span>
+<div class="space-y-1 flex-1">
+<div class="flex items-center justify-between">
+<h3 class="text-sm font-bold text-wire-900 uppercase tracking-tight">Modale d'action sécurisée : Désactiver le compte de Thomas D. ?</h3>
+<span class="text-[10px] uppercase font-mono px-1.5 py-0.5 bg-wire-200 text-wire-700 font-bold rounded">Simulation dialogue</span>
+</div>
+<p class="text-xs text-wire-700">L'utilisateur ne pourra plus se connecter. Ses données restent dans l'historique.</p>
+<div class="pt-3 flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded border border-wire-300 bg-white hover:bg-wire-100 text-xs font-semibold text-wire-800" type="button">
+                      Conserver le compte actif
+                    </button>
+<button class="px-3 py-1.5 rounded bg-wire-900 hover:bg-wire-800 text-xs font-bold text-white" type="button">
+                      Confirmer la désactivation
+                    </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Colonne Droite : Formulaire « Créer un nouveau compte » + Encadré restriction -->
+<div class="space-y-4">
+<!-- Formulaire Créer un nouveau compte -->
+<div class="bg-white rounded border border-wire-300 p-4 shadow-sm space-y-3">
+<div class="border-b border-wire-200 pb-2 flex items-center justify-between">
+<h2 class="text-xs font-bold uppercase tracking-wider text-wire-900">Créer un nouveau compte</h2>
+<span class="material-symbols-outlined text-[18px] text-wire-600">person_add</span>
+</div>
+<form class="space-y-3 text-xs" onsubmit="return false;">
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Prénom</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 focus:outline-none focus:border-wire-600" type="text" value="Lucas">
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Nom</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 focus:outline-none focus:border-wire-600" type="text" value="Morel">
+</div>
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Adresse e-mail</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-600 bg-wire-50 text-wire-900 focus:outline-none" type="email" value="marc.l@plumbly-service.fr">
+<!-- Cas d'erreur affiché documenté -->
+<div class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-wire-800 bg-wire-200 p-1 rounded border border-wire-300">
+<span>⚠️ Cet e-mail est déjà utilisé</span>
+</div>
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Rôle attribué</label>
+<select class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 focus:outline-none">
+<option selected="">Technicien</option>
+<option>Gestionnaire</option>
+<option>Administrateur</option>
+</select>
+</div>
+<!-- Texte explicatif obligatoire -->
+<div class="p-2.5 rounded bg-wire-100 border border-wire-200 text-wire-700 text-[11px] leading-relaxed">
+                  Le compte est créé avec un mot de passe provisoire à changer à la première connexion.
+                </div>
+<div class="pt-1 flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded border border-wire-300 bg-white hover:bg-wire-100 text-wire-700 font-semibold" type="button">
+                    Annuler
+                  </button>
+<button class="px-3 py-1.5 rounded bg-wire-900 hover:bg-wire-800 text-white font-bold" type="submit">
+                    Créer le compte
+                  </button>
+</div>
+</form>
+</div>
+<!-- Encadré « Accès réservé aux administrateurs » (Documentation état refusé) -->
+<div class="bg-wire-50 rounded border border-dashed border-wire-400 p-3.5 space-y-1.5 text-wire-700">
+<div class="flex items-center gap-2 font-bold text-xs text-wire-900">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Accès réservé aux administrateurs</span>
+</div>
+<p class="text-[11px] leading-relaxed">Accès refusé : cette page est réservée aux administrateurs.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- =====================================================================
+           SECTION 2 : W10 — Réordonner une tournée (US22, Planning Gestionnaire)
+           ===================================================================== -->
+<section class="tab-content p-6 space-y-5" id="section-w10"><nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-wire-500">
+<span>Plumbly</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Planning</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-wire-900 font-semibold">Réordonner</span>
+</nav>
+
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-wire-300 pb-3">
+<div>
+<h1 class="text-xl font-bold text-wire-900 tracking-tight">Réordonner la tournée</h1>
+<p class="text-xs text-wire-600">Technicien : Alexandre V. | Date : Jeudi 24 octobre 2024 | Total : 4 interventions</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded border border-wire-300 bg-white hover:bg-wire-100 text-wire-700 font-semibold text-xs" type="button">Annuler les modifications</button>
+<button class="px-4 py-1.5 rounded bg-wire-900 hover:bg-wire-800 text-white font-bold text-xs flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">save</span>
+<span>Enregistrer l'ordre</span>
+</button>
+</div>
+</div>
+
+<div class="p-3 bg-wire-200 border-l-4 border-wire-800 rounded flex items-center justify-between text-xs text-wire-900 font-medium">
+<div class="flex items-center gap-2">
+<span class="text-sm">⚠️</span>
+<span>Cette intervention est en cours : sa position ne peut pas être modifiée.</span>
+</div>
+<span class="text-[11px] text-wire-600 font-mono">Position verrouillée</span>
+</div>
+
+<div class="space-y-3">
+<!-- 1. IT-904 (En cours, VERROUILLÉE) -->
+<div class="bg-white rounded border-2 border-wire-700 p-3.5 shadow-sm space-y-2">
+<div class="flex items-center justify-between bg-wire-100 px-2.5 py-1 rounded text-wire-800 text-[11px] font-semibold">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>Verrouillée (non déplaçable)</span>
+</span>
+<span class="font-mono uppercase text-wire-500">Fixe</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-wire-800 text-white flex items-center justify-center font-bold text-sm shrink-0">1</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold bg-wire-200 px-1.5 py-0.5 rounded text-wire-900">IT-904</span>
+<span class="text-sm font-bold text-wire-900">Fuite d'eau colonne montante</span>
+<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-wire-800 text-white">En cours</span>
+</div>
+<div class="text-xs text-wire-600 flex items-center gap-2 mt-0.5">
+<span>Syndic Les Alizés</span>
+<span>•</span>
+<span class="font-medium text-wire-800">Créneau : 08:30–10:30</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1 rounded border border-wire-300 bg-wire-100 text-wire-400 text-xs font-semibold flex items-center gap-1 cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>▲ Monter</span>
+</button>
+<button class="px-2.5 py-1 rounded border border-wire-300 bg-wire-100 text-wire-400 text-xs font-semibold flex items-center gap-1 cursor-not-allowed" disabled="" type="button">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>▼ Descendre</span>
+</button>
+</div>
+</div>
+</div>
+
+<!-- 2. IT-907 (Planifiée, DÉPLAÇABLE) -->
+<div class="bg-white rounded border border-wire-300 p-3.5 shadow-sm flex items-center justify-between gap-4 hover:border-wire-400">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-wire-200 text-wire-800 flex items-center justify-center font-bold text-sm shrink-0">2</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold bg-wire-200 px-1.5 py-0.5 rounded text-wire-900">IT-907</span>
+<span class="text-sm font-bold text-wire-900">Débouchage canalisation</span>
+<span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-wire-200 text-wire-800">Planifiée</span>
+</div>
+<div class="text-xs text-wire-600 flex items-center gap-2 mt-0.5">
+<span>M. Payet</span>
+<span>•</span>
+<span>Créneau : 11:30–13:00</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1 rounded border border-wire-400 bg-white hover:bg-wire-100 text-wire-900 text-xs font-semibold flex items-center gap-1" type="button">
+<span>▲ Monter</span>
+</button>
+<button class="px-2.5 py-1 rounded border border-wire-400 bg-white hover:bg-wire-100 text-wire-900 text-xs font-semibold flex items-center gap-1" type="button">
+<span>▼ Descendre</span>
+</button>
+</div>
+</div>
+
+<!-- 3. IT-909 (Planifiée, DÉPLAÇABLE) -->
+<div class="bg-white rounded border border-wire-300 p-3.5 shadow-sm flex items-center justify-between gap-4 hover:border-wire-400">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-wire-200 text-wire-800 flex items-center justify-center font-bold text-sm shrink-0">3</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold bg-wire-200 px-1.5 py-0.5 rounded text-wire-900">IT-909</span>
+<span class="text-sm font-bold text-wire-900">Remplacement mitigeur cuisine</span>
+<span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-wire-200 text-wire-800">Planifiée</span>
+</div>
+<div class="text-xs text-wire-600 flex items-center gap-2 mt-0.5">
+<span>M. Payet</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1 rounded border border-wire-400 bg-white hover:bg-wire-100 text-wire-900 text-xs font-semibold flex items-center gap-1" type="button">
+<span>▲ Monter</span>
+</button>
+<button class="px-2.5 py-1 rounded border border-wire-400 bg-white hover:bg-wire-100 text-wire-900 text-xs font-semibold flex items-center gap-1" type="button">
+<span>▼ Descendre</span>
+</button>
+</div>
+</div>
+
+<!-- 4. IT-910 (Planifiée, DÉPLAÇABLE) -->
+<div class="bg-white rounded border border-wire-300 p-3.5 shadow-sm flex items-center justify-between gap-4 hover:border-wire-400">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-wire-200 text-wire-800 flex items-center justify-center font-bold text-sm shrink-0">4</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-bold bg-wire-200 px-1.5 py-0.5 rounded text-wire-900">IT-910</span>
+<span class="text-sm font-bold text-wire-900">Engorgement évacuation</span>
+<span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-wire-200 text-wire-800">Planifiée</span>
+</div>
+<div class="text-xs text-wire-600 flex items-center gap-2 mt-0.5">
+<span>Clinique Ste-Marie</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button class="px-2.5 py-1 rounded border border-wire-400 bg-white hover:bg-wire-100 text-wire-900 text-xs font-semibold flex items-center gap-1" type="button">
+<span>▲ Monter</span>
+</button>
+<button class="px-2.5 py-1 rounded border border-wire-400 bg-white hover:bg-wire-100 text-wire-900 text-xs font-semibold flex items-center gap-1" type="button">
+<span>▼ Descendre</span>
+</button>
+</div>
+</div>
+</div>
+
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+<div class="flex items-center gap-2 text-xs text-wire-600 bg-white p-2.5 rounded border border-wire-200 flex-1">
+<span class="material-symbols-outlined text-[16px] text-wire-800">sync</span>
+<span>Le technicien voit le nouvel ordre immédiatement après enregistrement.</span>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded border border-wire-300 bg-white hover:bg-wire-100 text-wire-700 font-semibold text-xs" type="button">Annuler les modifications</button>
+<button class="px-4 py-1.5 rounded bg-wire-900 hover:bg-wire-800 text-white font-bold text-xs flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">save</span>
+<span>Enregistrer l'ordre</span>
+</button>
+</div>
+</div>
+
+<div class="bg-wire-50 rounded border border-dashed border-wire-400 p-3 text-wire-700 text-xs flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-wire-600">help</span>
+<span>Le recalcul automatique des horaires lors d'un déplacement est à confirmer. Horaires indicatifs.</span>
+</div>
+
+<div class="pt-2 border-t border-wire-200 flex items-center justify-between text-xs text-wire-500">
+<span>Administrateur Jean R.</span>
+</div></section>
+<!-- =====================================================================
+           SECTION 3 : W11 — Mon compte (US05, tous rôles) & États documentés
+           ===================================================================== -->
+<section class="tab-content p-6 space-y-6" id="section-w11">
+<!-- Fil d'Ariane W11 -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-wire-500">
+<span>Plumbly</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-wire-900 font-semibold">Mon compte</span>
+</nav>
+<!-- Titre & Sous-titre W11 -->
+<div class="border-b border-wire-300 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+<div>
+<h1 class="text-xl font-bold text-wire-900 tracking-tight">Mon compte</h1>
+<p class="text-xs text-wire-600">Paramètres personnels et sécurité de votre session.</p>
+</div>
+<!-- Bloc profil actuel -->
+<div class="flex items-center gap-3 bg-white px-3 py-1.5 rounded border border-wire-200">
+<div class="w-7 h-7 rounded bg-wire-800 text-white flex items-center justify-center text-xs font-bold">JR</div>
+<div class="text-xs">
+<span class="font-bold text-wire-900">Jean R.</span>
+<span class="text-wire-500 font-mono text-[11px] ml-1">(jean.r@plumbly-service.fr)</span>
+<span class="ml-2 px-1.5 py-0.5 rounded bg-wire-200 text-wire-800 text-[10px] font-bold">Administrateur</span>
+</div>
+</div>
+</div>
+<!-- Formulaires W11 (2 Colonnes) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- 1. Informations personnelles -->
+<div class="bg-white rounded border border-wire-300 p-4 shadow-sm space-y-3">
+<div class="border-b border-wire-200 pb-2 flex items-center justify-between">
+<h2 class="text-xs font-bold uppercase tracking-wider text-wire-900">Informations personnelles</h2>
+<span class="material-symbols-outlined text-[18px] text-wire-600">badge</span>
+</div>
+<form class="space-y-3 text-xs" onsubmit="return false;">
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Nom et prénom</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 focus:outline-none" type="text" value="Jean R.">
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Numéro de téléphone</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 font-mono focus:outline-none" type="tel" value="0692 11 22 33">
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Adresse e-mail (fixée par l'administrateur)</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-200 bg-wire-100 text-wire-500 font-mono cursor-not-allowed" disabled="" type="email" value="jean.r@plumbly-service.fr">
+</div>
+<div class="pt-2 flex justify-end">
+<button class="px-3 py-1.5 rounded bg-wire-900 hover:bg-wire-800 text-white font-bold text-xs" type="submit">
+                  Enregistrer les modifications
+                </button>
+</div>
+</form>
+</div>
+<!-- 2. Sécurité du mot de passe -->
+<div class="bg-white rounded border border-wire-300 p-4 shadow-sm space-y-3">
+<div class="border-b border-wire-200 pb-2 flex items-center justify-between">
+<h2 class="text-xs font-bold uppercase tracking-wider text-wire-900">Sécurité du mot de passe</h2>
+<span class="material-symbols-outlined text-[18px] text-wire-600">lock_reset</span>
+</div>
+<form class="space-y-3 text-xs" onsubmit="return false;">
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Ancien mot de passe</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 tracking-widest focus:outline-none" type="password" value="••••••••••••">
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Nouveau mot de passe</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 tracking-widest focus:outline-none" type="password" value="••••••••••••">
+</div>
+<div>
+<label class="block font-semibold text-wire-700 mb-1">Confirmer le nouveau mot de passe</label>
+<input class="w-full px-2.5 py-1.5 rounded border border-wire-300 bg-white text-wire-900 tracking-widest focus:outline-none" type="password" value="••••••••••••">
+</div>
+<!-- Règle de sécurité sous le champ -->
+<p class="text-[11px] text-wire-600 bg-wire-50 p-2 rounded border border-wire-200 leading-relaxed">
+                12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial
+              </p>
+<div class="pt-2 flex justify-end">
+<button class="px-3 py-1.5 rounded bg-wire-900 hover:bg-wire-800 text-white font-bold text-xs" type="submit">
+                  Changer le mot de passe
+                </button>
+</div>
+</form>
+</div>
+</div>
+<!-- Planche dédiée « États du formulaire » affichant les 4 messages documentés -->
+<div class="bg-wire-50 rounded border border-wire-300 p-4 space-y-3">
+<div class="flex items-center justify-between border-b border-wire-200 pb-2">
+<span class="text-xs font-bold uppercase tracking-wider text-wire-800">Planche de spécification : États du formulaire (Retour utilisateur)</span>
+<span class="text-[10px] bg-wire-200 text-wire-700 font-mono px-2 py-0.5 rounded font-semibold">4 cas spécifiés</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+<!-- 1. Succès des coordonnées -->
+<div class="p-3 bg-white border border-wire-400 rounded space-y-1">
+<span class="text-[10px] font-bold uppercase tracking-wider text-wire-500 block">1. Succès — Coordonnées</span>
+<p class="font-semibold text-wire-900">✓ Vos informations personnelles ont été mises à jour avec succès.</p>
+</div>
+<!-- 2. Erreur ancien mot de passe -->
+<div class="p-3 bg-white border border-wire-400 rounded space-y-1">
+<span class="text-[10px] font-bold uppercase tracking-wider text-wire-500 block">2. Erreur — Ancien mot de passe</span>
+<p class="font-semibold text-wire-900">⚠️ L'ancien mot de passe saisi est incorrect. Veuillez vérifier votre saisie.</p>
+</div>
+<!-- 3. Erreur confirmation différente -->
+<div class="p-3 bg-white border border-wire-400 rounded space-y-1">
+<span class="text-[10px] font-bold uppercase tracking-wider text-wire-500 block">3. Erreur — Non-concordance</span>
+<p class="font-semibold text-wire-900">⚠️ Les deux nouveaux mots de passe ne sont pas identiques.</p>
+</div>
+<!-- 4. Succès mot de passe modifié -->
+<div class="p-3 bg-white border border-wire-400 rounded space-y-1">
+<span class="text-[10px] font-bold uppercase tracking-wider text-wire-500 block">4. Succès — Mot de passe</span>
+<p class="font-semibold text-wire-900">✓ Votre mot de passe a été modifié avec succès. Votre prochaine connexion utilisera ce nouveau mot de passe.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    function switchTab(tabId) {
+      // Hide all contents
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      
+      // Reset top nav buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-wire-200', 'text-wire-900', 'font-semibold');
+        btn.classList.add('text-wire-300', 'font-medium');
+      });
+
+      // Show selected content
+      const targetSection = document.getElementById('section-' + tabId);
+      if (targetSection) targetSection.classList.add('active');
+
+      // Highlight selected top tab
+      const targetBtn = document.getElementById('btn-' + tabId);
+      if (targetBtn) {
+        targetBtn.classList.remove('text-wire-300', 'font-medium');
+        targetBtn.classList.add('bg-wire-200', 'text-wire-900', 'font-semibold');
+      }
+
+      // Sidebar highlight feedback
+      const navComptes = document.getElementById('nav-comptes');
+      const navPlanning = document.getElementById('nav-planning');
+      
+      if (tabId === 'w09') {
+        navComptes.className = "flex items-center justify-between px-3 py-2 rounded border border-wire-300 bg-wire-200 text-wire-900 font-semibold text-sm transition-colors";
+        navPlanning.className = "flex items-center gap-3 px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors";
+      } else if (tabId === 'w10') {
+        navPlanning.className = "flex items-center gap-3 px-3 py-2 rounded border border-wire-300 bg-wire-200 text-wire-900 font-semibold text-sm transition-colors";
+        navComptes.className = "flex items-center justify-between px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors";
+      } else {
+        navPlanning.className = "flex items-center gap-3 px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors";
+        navComptes.className = "flex items-center justify-between px-3 py-2 rounded border border-transparent text-wire-700 hover:bg-wire-200 font-medium text-sm transition-colors";
+      }
+    }
+  </script>
+
+
+</body></html>

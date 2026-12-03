@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Plumbly — W01-B Planning avec aperçu latéral</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900 antialiased min-h-screen flex flex-col">
+<!-- BARRE SUPÉRIEURE / HEADER -->
+<header class="h-12 bg-white border-b border-gray-300 px-4 flex items-center justify-between z-40 select-none">
+<div class="flex items-center gap-6">
+<span class="font-bold text-base tracking-tight text-gray-900">Plumbly</span>
+<div class="h-4 w-px bg-gray-300"></div>
+<span class="text-sm font-medium text-gray-700">Planning des interventions</span>
+</div>
+<div class="flex items-center gap-4 text-xs text-gray-600"><div class="flex items-center gap-1.5 border border-gray-300 rounded px-2.5 py-1 bg-gray-50"><span class="material-symbols-outlined text-[15px] text-gray-500">calendar_today</span><span class="font-medium text-gray-800">Jeudi 24 octobre 2024</span><span class="text-[11px] text-gray-500">(Date fictive de démonstration)</span></div><div class="flex items-center gap-1.5 border border-gray-300 rounded px-2.5 py-1 bg-white"><span class="material-symbols-outlined text-[15px] text-gray-500">person</span><span>Jean R. (Coordinateur)</span></div></div>
+</header>
+<!-- CONTENU PRINCIPAL : SIDEBAR + ESPACE PLANNING / VOLET -->
+<div class="flex-1 flex overflow-hidden">
+<!-- NAVIGATION GAUCHE SIMPLE (Fil de fer strict) -->
+<aside class="w-48 bg-white border-r border-gray-300 flex flex-col justify-between select-none flex-shrink-0"><nav class="p-2 space-y-1 text-xs"><a class="flex items-center gap-2 px-2.5 py-2 rounded bg-gray-200 text-gray-900 font-semibold" href="#"><span class="material-symbols-outlined text-[16px]">calendar_month</span><span>Planning</span></a><a class="flex items-center gap-2 px-2.5 py-2 rounded text-gray-700 hover:bg-gray-100" href="#"><span class="material-symbols-outlined text-[16px]">build</span><span>Interventions</span></a><a class="flex items-center gap-2 px-2.5 py-2 rounded text-gray-700 hover:bg-gray-100" href="#"><span class="material-symbols-outlined text-[16px]">history</span><span>Historique</span></a><a class="flex items-center gap-2 px-2.5 py-2 rounded text-gray-700 hover:bg-gray-100" href="#"><span class="material-symbols-outlined text-[16px]">insights</span><span>Synthèse</span></a></nav><div class="p-3 border-t border-gray-300 text-[11px] text-gray-500"><div>Vue planning</div><div>Intervention sélectionnée</div></div></aside>
+<!-- SECTION CENTRALE ET DROITE -->
+<main class="flex-1 flex flex-col min-w-0 bg-white">
+<!-- BARRE DE CONTRÔLE PLANNING & RÉSERVE REPLIÉE -->
+<div class="h-11 border-b border-gray-300 px-3 bg-gray-50 flex items-center justify-between select-none flex-shrink-0">
+<div class="flex items-center gap-3">
+<!-- Réserve gauche des demandes repliée sobrement -->
+<button class="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-300 rounded text-xs text-gray-700 hover:bg-gray-100 transition-colors" title="Afficher la réserve des demandes non affectées" type="button"><span class="material-symbols-outlined text-[15px] text-gray-600">inbox</span><span>Demandes à planifier</span><span class="px-1.5 py-0.2 bg-gray-200 border border-gray-300 rounded text-[10px] font-bold text-gray-800">3</span></button>
+<div class="h-4 w-px bg-gray-300"></div>
+<!-- Navigation de date -->
+<div class="flex items-center gap-1">
+<button class="p-1 border border-gray-300 rounded bg-white hover:bg-gray-100 text-gray-700" type="button">
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+</button>
+<span class="text-xs font-semibold text-gray-900 px-2">Jeudi 24 octobre 2024</span>
+<button class="p-1 border border-gray-300 rounded bg-white hover:bg-gray-100 text-gray-700" type="button">
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+<span class="text-[11px] text-gray-500 px-2 py-0.5 border border-gray-200 bg-white rounded">Vue journée • 4 techniciens</span>
+</div>
+<!-- Légende sobre et minimale -->
+<div class="flex items-center gap-4 text-xs text-gray-600"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-gray-100 border border-gray-400"></span><span>Planifiée</span></div><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-gray-800"></span><span>En cours</span></div><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-gray-200 border border-gray-300"></span><span>Terminée</span></div><div class="flex items-center gap-1.5 ml-2 pl-2 border-l border-gray-300"><span class="w-2.5 h-2.5 rounded-sm bg-white border-2 border-gray-900"></span><span class="font-medium text-gray-900">Sélectionnée</span></div></div>
+</div>
+<!-- CORPS : GRILLE DU PLANNING (GAUCHE) + PANNEAU LATÉRAL CONTEXTUEL (DROITE) -->
+<div class="flex-1 flex overflow-hidden relative">
+<!-- GRILLE DU PLANNING (4 techniciens : Marc L., Alexandre V., Thomas D., Julien B.) -->
+<div class="flex-1 overflow-x-auto flex flex-col bg-white border-r border-gray-300 select-none">
+<!-- En-tête des heures -->
+<div class="flex border-b border-gray-300 bg-gray-100 sticky top-0 z-10 text-xs text-gray-700 font-medium">
+<div class="w-40 flex-shrink-0 px-3 py-1.5 border-r border-gray-300 bg-gray-100">
+              Techniciens
+            </div>
+<div class="flex flex-1 min-w-[640px]">
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">08:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">09:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">10:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">11:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">12:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">13:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">14:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">15:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">16:00</div>
+<div class="flex-1 py-1.5 text-center border-r border-gray-200">17:00</div>
+</div>
+</div>
+<!-- Repère temporel actuel (09:15) -->
+<div class="relative flex-1 flex flex-col min-h-0"><div class="absolute top-0 bottom-0 pointer-events-none z-20 flex flex-col items-center" style="left: calc(20% + 10rem);"><div class="bg-gray-900 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap -mt-2 mb-0.5">10:00 (Heure actuelle fictive)</div><div class="w-2 h-2 bg-gray-900 rounded-full"></div><div class="w-px h-full bg-gray-900"></div></div><div class="flex border-b border-gray-200 min-h-[92px]"><div class="w-40 flex-shrink-0 p-2 border-r border-gray-300 bg-gray-50 flex flex-col justify-between"><div><div class="text-xs font-semibold text-gray-900">Marc L.</div><div class="text-[11px] text-gray-500">Secteur Nord</div></div><div class="text-[10px] text-gray-400">1 intervention</div></div><div class="flex-1 relative min-w-[640px] bg-white"><div class="absolute top-2 bottom-2 left-[5%] w-[15%] rounded border border-gray-300 bg-gray-100 p-2 flex flex-col justify-between text-xs cursor-pointer hover:bg-gray-200 transition-colors"><div class="font-medium text-gray-900 truncate">#IT-905 • Remplacement robinetterie</div><div class="text-[11px] text-gray-600 truncate">08:30 - 10:00</div></div></div></div><div class="flex border-b border-gray-200 min-h-[96px] bg-gray-50/50"><div class="w-40 flex-shrink-0 p-2 border-r border-gray-300 bg-gray-50 flex flex-col justify-between"><div><div class="text-xs font-semibold text-gray-900 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gray-900"></span><span>Alexandre V.</span></div><div class="text-[11px] text-gray-500">Urgences</div></div><div class="text-[10px] font-semibold text-gray-900">En cours</div></div><div class="flex-1 relative min-w-[640px] bg-white"><div class="absolute top-2 bottom-2 left-[5%] w-[20%] rounded border-2 border-gray-900 bg-white p-2 flex flex-col justify-between shadow-sm cursor-pointer z-20"><div class="flex items-center justify-between"><span class="text-xs font-bold text-gray-900">#IT-904</span><span class="text-[9px] font-semibold bg-gray-900 text-white px-1 rounded">En cours</span></div><div class="text-[11px] font-medium text-gray-800 truncate">Fuite d'eau colonne montante</div><div class="text-[10px] text-gray-600 flex justify-between"><span>08:30 - 10:30</span><span class="font-medium text-gray-700">+5 min</span></div></div><div class="absolute top-2 bottom-2 left-[35%] w-[15%] rounded border border-gray-300 bg-gray-100 p-2 flex flex-col justify-between text-xs cursor-pointer hover:bg-gray-200 transition-colors"><div class="font-medium text-gray-900 truncate">#IT-907 • Débouchage canalisation</div><div class="text-[11px] text-gray-600 truncate">11:30 - 13:00</div></div></div></div><div class="flex border-b border-gray-200 min-h-[92px]"><div class="w-40 flex-shrink-0 p-2 border-r border-gray-300 bg-gray-50 flex flex-col justify-between"><div><div class="text-xs font-semibold text-gray-900">Thomas D.</div><div class="text-[11px] text-gray-500">Réseaux</div></div><div class="text-[10px] text-gray-400">1 intervention</div></div><div class="flex-1 relative min-w-[640px] bg-white"><div class="absolute top-2 bottom-2 left-[10%] w-[25%] rounded border border-gray-300 bg-gray-200 p-2 flex flex-col justify-between text-xs cursor-pointer"><div class="font-medium text-gray-700 truncate">#IT-901 • Réparation chauffe-eau</div><div class="text-[11px] text-gray-500 truncate flex justify-between items-center"><span>09:00 - 11:30</span><span class="text-[9px] uppercase font-semibold text-gray-600">Terminée</span></div></div></div></div><div class="flex border-b border-gray-200 min-h-[92px]"><div class="w-40 flex-shrink-0 p-2 border-r border-gray-300 bg-gray-50 flex flex-col justify-between"><div><div class="text-xs font-semibold text-gray-900">Julien B.</div><div class="text-[11px] text-gray-500">Maintenance</div></div><div class="text-[10px] text-gray-400">1 intervention</div></div><div class="flex-1 relative min-w-[640px] bg-white"><div class="absolute top-2 bottom-2 left-[0%] w-[15%] rounded border border-gray-300 bg-gray-200 p-2 flex flex-col justify-between text-xs cursor-pointer"><div class="font-medium text-gray-700 truncate">#IT-897 • Contrôle réducteur de pression</div><div class="text-[11px] text-gray-500 truncate flex justify-between items-center"><span>08:00 - 09:30</span><span class="text-[9px] uppercase font-semibold text-gray-600">Terminée</span></div></div></div></div></div>
+</div>
+<!-- PANNEAU LATÉRAL CONTEXTUEL : INTERVENTION #IT-904 (Contenu strictement limité) -->
+<aside class="w-96 flex-shrink-0 bg-white border-l border-gray-300 flex flex-col justify-between z-30 select-none shadow-sm"><div class="p-3.5 border-b border-gray-300 bg-white flex flex-col gap-2"><div class="flex items-start justify-between"><div><div class="text-base font-bold text-gray-900 tracking-tight">Dossier #IT-904</div><div class="flex items-center gap-2 mt-1"><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border border-gray-900 bg-gray-900 text-white uppercase">En cours</span><span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border border-gray-300 bg-gray-100 text-gray-800">Démarrage avec 5 min de retard</span></div></div><button class="flex items-center gap-1 text-xs border border-gray-300 rounded px-2 py-1 bg-white hover:bg-gray-100 text-gray-700 transition-colors" title="Fermer l'aperçu latéral" type="button"><span class="material-symbols-outlined text-[14px]">close</span><span>Fermer</span></button></div></div><div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs text-gray-900"><div class="border border-gray-200 rounded p-2.5 bg-gray-50 space-y-1.5"><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">Client</div><div class="font-semibold text-gray-900 text-sm">Syndic Les Alizés</div><div class="pt-1 border-t border-gray-200 flex items-center justify-between text-xs"><div><div class="text-gray-700">M. Payet (Gardien d'immeuble)</div><div class="font-mono text-gray-600">0692 84 19 20</div></div><button class="border border-gray-300 bg-white hover:bg-gray-100 px-2 py-1 rounded text-[11px] font-medium text-gray-700 flex items-center gap-1" type="button"><span class="material-symbols-outlined text-[13px]">content_copy</span><span>Copier</span></button></div></div><div class="border border-gray-200 rounded p-2.5 bg-gray-50 space-y-1"><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">Adresse d'intervention</div><div class="font-medium text-gray-900">14 rue de Paris, 97400 Saint-Denis</div><div class="text-gray-600 text-[11px] pt-1"><span class="font-medium text-gray-700">Complément :</span> Bâtiment C, 2e étage, digicode 4589B, vanne sous-sol</div></div><div class="border border-gray-200 rounded p-2.5 bg-gray-50 space-y-1"><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">Objet de la demande</div><div class="font-semibold text-gray-900 text-sm">Fuite d'eau colonne montante</div></div><div class="border border-gray-200 rounded p-2.5 bg-gray-50 space-y-2"><div class="text-[10px] font-semibold uppercase tracking-wider text-gray-500">Créneau &amp; Affectation</div><div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-white p-2 rounded border border-gray-200"><div class="text-[10px] text-gray-500">Créneau prévu</div><div class="font-semibold text-gray-900 mt-0.5">08:30 – 10:30</div></div><div class="bg-white p-2 rounded border border-gray-200"><div class="text-[10px] text-gray-500">Plombier affecté</div><div class="font-semibold text-gray-900 mt-0.5">Alexandre V.</div></div></div></div></div><div class="p-3 border-t border-gray-300 bg-gray-50 space-y-2"><button class="w-full py-2 px-3 rounded bg-gray-900 text-white font-medium text-xs hover:bg-gray-800 flex items-center justify-center gap-1.5 transition-colors" type="button"><span>Voir le détail</span><span class="material-symbols-outlined text-[15px]">arrow_forward</span></button><button class="w-full py-1.5 px-3 rounded bg-white border border-gray-300 text-gray-800 font-medium text-xs hover:bg-gray-100 flex items-center justify-center gap-1.5 transition-colors" type="button"><span class="material-symbols-outlined text-[14px]">edit_calendar</span><span>Replanifier</span></button></div></aside>
+</div>
+</main>
+</div>
+<!-- PIED DE PAGE DISCRET -->
+<footer class="h-7 border-t border-gray-300 bg-white px-4 flex items-center justify-between text-[11px] text-gray-500 select-none"><span>Plumbly — Planning des interventions</span><span>Date fictive de démonstration : 24 octobre 2024</span></footer>
+
+
+
+
+</body></html>

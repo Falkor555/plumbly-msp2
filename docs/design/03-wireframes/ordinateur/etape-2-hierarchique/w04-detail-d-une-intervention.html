@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-secondary-fixed-variant":"#0c4f4a","primary":"#005c55","error-container":"#ffdad6","on-secondary-fixed":"#00201d","surface-container-high":"#dee9fc","on-secondary":"#ffffff","inverse-on-surface":"#eaf1ff","secondary-fixed-dim":"#96d2cb","secondary-container":"#afebe4","surface-container-low":"#eff4ff","primary-fixed-dim":"#80d5cb","surface-container-highest":"#d9e3f6","primary-fixed":"#9cf2e8","tertiary-fixed-dim":"#ffb690","secondary":"#2c6862","tertiary-fixed":"#ffdbca","on-tertiary-fixed-variant":"#783200","error":"#ba1a1a","on-tertiary-fixed":"#341100","on-primary-container":"#a3faef","on-secondary-container":"#316c66","on-error-container":"#93000a","on-surface":"#121c2a","on-tertiary-container":"#ffe6da","outline":"#6e7977","surface-container-lowest":"#ffffff","on-error":"#ffffff","inverse-surface":"#27313f","surface-tint":"#006a63","secondary-fixed":"#b2eee7","tertiary-container":"#af4c00","surface-bright":"#f8f9ff","on-surface-variant":"#3e4947","tertiary":"#893a00","surface":"#f8f9ff","surface-variant":"#d9e3f6","on-primary-fixed-variant":"#00504a","on-primary":"#ffffff","on-tertiary":"#ffffff","surface-dim":"#d0dbed","background":"#f8f9ff","on-primary-fixed":"#00201d","surface-container":"#e6eeff","outline-variant":"#bdc9c6","inverse-primary":"#80d5cb","primary-container":"#0f766e","on-background":"#121c2a"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"margin-tablet":"1.5rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-sm":"0.5rem","gutter":"1rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-lg":"1.5rem","margin":"1rem"},"fontFamily":{"body-sm":["Inter"],"body-lg":["Inter"],"display-lg":["Plus Jakarta Sans"],"body-md":["Inter"],"label-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-md":["Inter"],"label-lg":["Inter"]},"fontSize":{"body-sm":["0.75rem",{"lineHeight":"1.125rem","fontWeight":"400"}],"body-lg":["1rem",{"lineHeight":"1.5rem","fontWeight":"400"}],"display-lg":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","fontWeight":"400"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.03em","fontWeight":"600"}],"headline-sm":["1.125rem",{"lineHeight":"1.5rem","fontWeight":"600"}],"display-lg-mobile":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg":["1.5rem",{"lineHeight":"2rem","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"500"}],"label-lg":["0.875rem",{"lineHeight":"1.25rem","letterSpacing":"0.01em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-space-md border-b border-outline-variant flex items-center justify-between"><div class="flex items-baseline gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Plumbly</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Coordination</span></div><span class="px-1.5 py-0.5 border border-outline-variant rounded font-label-sm text-label-sm text-on-surface-variant">WF</span></div><nav class="flex flex-col py-space-sm px-space-xs gap-0.5" data-active-classes="bg-surface-container text-on-surface border-l-2 border-primary font-semibold"><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="planning" href="#"><span class="material-symbols-outlined text-[18px]">calendar_today</span><span>Planning</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg transition-colors bg-surface-container text-on-surface border-l-2 border-primary font-semibold" data-path="interventions" href="#"><span class="material-symbols-outlined text-[18px]">build</span><span>Interventions</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="historique" href="#"><span class="material-symbols-outlined text-[18px]">history</span><span>Historique</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="equipe" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">group</span><span>Équipe</span></div><span class="font-label-sm text-label-sm text-on-surface-variant border border-outline-variant px-1 rounded">Gérant</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="synthese" href="#"><span class="material-symbols-outlined text-[18px]">insights</span><span>Synthèse</span></a></nav></div><div class="border-t border-outline-variant p-space-sm flex flex-col gap-space-xs bg-surface-container-low"><div class="flex items-center justify-between"><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface truncate font-medium">Jean R.</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Coordinateur</span></div><div class="w-7 h-7 rounded border border-outline-variant bg-surface-container-lowest flex items-center justify-center"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">person</span></div></div><div class="pt-space-xs flex items-center justify-between"><a class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" data-path="login" href="#"><span class="material-symbols-outlined text-[14px]">logout</span><span>Session</span></a><span class="font-label-sm text-label-sm text-outline">1440×900</span></div></div></aside><div class="pl-60 min-h-screen flex flex-col justify-between bg-surface"><header class="fixed top-0 left-60 right-0 h-14 bg-surface-container-lowest border-b border-outline-variant z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="text-on-surface-variant">Plumbly</span><span class="text-outline">/</span><span class="text-on-surface font-medium">Console Coordination</span></div><div class="h-4 w-px bg-outline-variant"></div><div class="flex items-center gap-1 px-2 py-1 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px]">event</span><span>Aujourd'hui, 24 Octobre 2024</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1 px-2 py-1 border border-outline-variant rounded font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest"><span class="material-symbols-outlined text-[14px]">sync</span><span>Fil de fer v2.0</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-14 w-full flex-1 bg-surface-container-lowest flex flex-col"><div class="flex flex-col w-full">
+<!-- Top Command & Navigation Bar -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-space-lg py-space-md shadow-sm">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<!-- Back + Main Identity + Badges -->
+<div class="flex items-start sm:items-center gap-space-md">
+<a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors border border-outline-variant" data-path="interventions" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Retour à la liste</span>
+</a>
+<div class="h-6 w-px bg-outline-variant hidden sm:block"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-space-xs sm:gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm font-semibold text-on-surface">Intervention #IT-904</span>
+<span class="text-outline text-headline-sm font-light">/</span>
+<span class="font-body-lg text-body-lg text-on-surface-variant font-medium">Fuite d'eau colonne montante</span>
+</div>
+<div class="flex items-center gap-2 mt-1 sm:mt-0">
+<!-- Badge En cours -->
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm uppercase tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+              En cours
+            </span>
+<!-- Alerte Retard -->
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px] text-error">warning</span>
+<span>Retard estimé 20 min</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons Row -->
+<div class="flex items-center gap-space-xs sm:gap-space-sm self-end lg:self-center">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">edit_calendar</span>
+<span>Replanifier / Réaffecter</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">edit_document</span>
+<span>Modifier la demande</span>
+</button>
+<!-- Dropdown Menu trigger -->
+<div class="relative inline-block text-left" id="action-dropdown-wrapper">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high border border-outline-variant font-label-md text-label-md transition-colors" onclick="document.getElementById('action-menu').classList.toggle('hidden')" type="button">
+<span>Autres actions</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+<div class="hidden absolute right-0 mt-1 w-56 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-lg py-1 z-30" id="action-menu">
+<a class="flex items-center gap-2 px-3 py-2 text-on-surface hover:bg-surface-container font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">print</span>
+<span>Imprimer fiche chantier (PDF)</span>
+</a>
+<a class="flex items-center gap-2 px-3 py-2 text-error hover:bg-error-container font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[16px]">lock_reset</span>
+<span>Clôturer manuellement</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Operational Lifecycle Ribbon Tracker -->
+<div class="bg-surface-container-low border-b border-outline-variant px-space-lg py-2.5 flex items-center justify-between text-on-surface-variant overflow-x-auto">
+<div class="flex items-center gap-4 text-xs font-label-sm min-w-max">
+<div class="flex items-center gap-1.5 text-primary font-semibold">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px]">1</span>
+<span>Demande enregistrée</span>
+</div>
+<span class="text-outline-variant">──</span>
+<div class="flex items-center gap-1.5 text-primary font-semibold">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px]">2</span>
+<span>Planifiée &amp; Dispatchée</span>
+</div>
+<span class="text-outline-variant">──</span>
+<div class="flex items-center gap-1.5 text-primary font-bold bg-surface-container-lowest px-2.5 py-1 rounded-md border border-primary">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] animate-pulse">3</span>
+<span>Sur place / En cours</span>
+</div>
+<span class="text-outline-variant">──</span>
+<div class="flex items-center gap-1.5 text-outline">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center text-[10px]">4</span>
+<span>Rapport validé &amp; Clôture</span>
+</div>
+</div>
+<div class="hidden md:flex items-center gap-2 text-outline text-label-sm font-mono">
+<span>REF_CANAL: TEL_URG</span>
+<span>•</span>
+<span>CONTRAT_ID: #ALI-2024</span>
+</div>
+</div>
+<!-- Core Content Workarea (Z04 Structured 3-zone layout) -->
+<div class="p-space-lg flex flex-col gap-space-lg max-w-[1440px] mx-auto w-full">
+<!-- Top Grid: Client Info (Left) & Planning Info (Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Section A (Haut Gauche - 7 cols) : Informations Client & Localisation -->
+<section class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-secondary"></div>
+<div>
+<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant mb-space-sm pl-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">domain</span>
+<h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Informations Client &amp; Localisation</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-secondary-fixed-variant bg-secondary-container px-2 py-0.5 rounded font-mono">SYNDIC PRO</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md pl-2">
+<!-- Client identity -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Client donneur d'ordre</span>
+<span class="font-label-lg text-label-lg font-semibold text-on-surface">Syndic Les Alizés</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Gestionnaire référent : Mme Laure T.</span>
+<span class="font-label-sm text-label-sm text-outline mt-1 font-mono">Compte client : #CLI-88210</span>
+</div>
+<!-- On-site contact -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Contact sur place</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-label-lg text-label-lg font-semibold text-on-surface">M. Payet</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">(Gardien d'immeuble)</span>
+</div>
+<div class="flex items-center gap-1.5 text-primary font-label-md text-label-md font-mono mt-0.5">
+<span class="material-symbols-outlined text-[16px]">call</span>
+<a class="hover:underline" href="tel:0692884422">0692 88 44 22</a>
+</div>
+</div>
+<!-- Full Address -->
+<div class="flex flex-col gap-1 md:col-span-2 pt-1 border-t border-surface-container">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Adresse d'intervention</span>
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-outline text-[18px] mt-0.5">location_on</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">14 rue de Paris, Bâtiment C, 2e étage</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">97400 Saint-Denis — Secteur Nord</span>
+</div>
+</div>
+</div>
+<!-- Access instructions box -->
+<div class="md:col-span-2 bg-surface-container-low rounded-lg p-2.5 border border-outline-variant flex items-start gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] shrink-0 mt-0.5">key</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider font-semibold text-on-surface">Instructions d'accès &amp; Sécurité</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Digicode <strong class="text-on-surface font-mono">4589B</strong>, clé vanne générale au local gardien rez-de-chaussée. Coupure d'eau générale autorisée max 45 min sans préavis affiché.
+                </p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-2 border-t border-outline-variant flex items-center justify-between text-outline text-label-sm pl-2">
+<span>Coordonnées GPS : -20.8823, 55.4504</span>
+<span class="flex items-center gap-1 text-primary cursor-pointer hover:underline">
+<span class="material-symbols-outlined text-[14px]">map</span>
+<span>Visualiser sur le plan de secteur</span>
+</span>
+</div>
+</section>
+<!-- Section B (Haut Droite - 5 cols) : Planification & Affectation actuelle -->
+<section class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+<div>
+<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant mb-space-sm pl-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment_ind</span>
+<h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Planification &amp; Affectation</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">ÉQUIPE TECH #1</span>
+</div>
+<div class="flex flex-col gap-space-sm pl-2">
+<!-- Assigned tech card -->
+<div class="flex items-center justify-between bg-surface-container-low p-2.5 rounded-lg border border-outline-variant">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline-sm font-bold">
+                  AV
+                </div>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg font-semibold text-on-surface">Alexandre V.</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Technicien Plombier Niv. 2</span>
+</div>
+</div>
+<div class="text-right flex flex-col items-end">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-medium">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+                  Connecté 4G
+                </span>
+<span class="font-label-sm text-label-sm text-outline font-mono">Véhicule #Fourgon-04</span>
+</div>
+</div>
+<!-- Date & slots -->
+<div class="grid grid-cols-2 gap-2 pt-1">
+<div class="bg-surface-container-lowest border border-outline-variant p-2 rounded-lg">
+<span class="font-label-sm text-label-sm text-outline uppercase">Date prévue</span>
+<div class="font-label-md text-label-md text-on-surface font-semibold mt-0.5">Mardi 24 Oct. 2023</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Journée en cours</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant p-2 rounded-lg">
+<span class="font-label-sm text-label-sm text-outline uppercase">Créneau alloué</span>
+<div class="font-label-md text-label-md text-on-surface font-semibold mt-0.5 font-mono">08:30 — 10:30</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Durée prévue : 2h00</div>
+</div>
+</div>
+<!-- Pointing badge -->
+<div class="bg-secondary-container/40 border border-outline-variant p-2.5 rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">pin_drop</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Arrivée sur site pointée</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Géolocalisation validée par l'application</span>
+</div>
+</div>
+<span class="font-headline-sm text-headline-sm font-mono font-bold text-on-secondary-fixed-variant bg-surface-container-lowest px-2 py-1 rounded border border-outline-variant">
+                08:35
+              </span>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-2 border-t border-outline-variant flex items-center justify-between text-outline text-label-sm pl-2">
+<span>Charge journalière : 3 / 4 interventions</span>
+<span class="font-mono text-on-surface">GPS: Actif</span>
+</div>
+</section>
+</div>
+<!-- Section C (Milieu pleine largeur) : Description initiale de la demande -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm">
+<div class="flex flex-col md:flex-row md:items-center justify-between pb-space-sm border-b border-outline-variant mb-space-sm gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">assignment</span>
+<h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Description initiale de la demande (Saisie bureau)</h2>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-outline">Date &amp; Horodatage :</span>
+<span class="font-label-sm text-label-sm font-mono text-on-surface bg-surface-container px-2 py-0.5 rounded">
+            Saisie le 24/10 à 07:45 par Jean R. (Coordinateur)
+          </span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Text instructions -->
+<div class="lg:col-span-8 flex flex-col gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Consignes techniques du coordinateur</span>
+<div class="p-3 bg-surface-container-low rounded-lg border border-outline-variant font-body-md text-body-md text-on-surface leading-relaxed">
+            “Fuite d'eau importante sur colonne montante cuivre 28mm alimentant les étages supérieurs. Risque d'infiltration chez les occupants du 1er étage. Coupure partielle effectuée par le gardien. Remplacement raccord ou soudure à prévoir sous haute priorité.”
+          </div>
+</div>
+<!-- Technical checklist parameters -->
+<div class="lg:col-span-4 flex flex-col gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Données de qualification</span>
+<div class="space-y-1.5 text-body-sm font-body-sm">
+<div class="flex justify-between py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">Degré d'urgence :</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-bold uppercase">Urgence P1 (Infiltration)</span>
+</div>
+<div class="flex justify-between py-1 border-b border-surface-container">
+<span class="text-on-surface-variant">Matériau présumé :</span>
+<span class="font-mono text-on-surface font-medium">Cuivre Ø28mm</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Origine appel :</span>
+<span class="text-on-surface">Ligne d'urgence Syndic</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section D (Zone maîtresse de retour terrain) : Compte rendu technique du plombier -->
+<section class="bg-surface-container-low border-2 border-dashed border-outline rounded-xl p-space-lg shadow-sm relative">
+<!-- Watermark/Badge d'état -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-space-sm border-b border-outline-variant mb-space-md gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">construction</span>
+<div>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Compte rendu technique du plombier</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Remontée terrain en direct via l'application mobile technicien</p>
+</div>
+</div>
+<!-- Sync badge draft -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant shadow-sm">
+<span class="material-symbols-outlined text-primary text-[18px]">sync</span>
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">En cours de rédaction sur smartphone</span>
+<span class="font-label-sm text-label-sm text-outline font-mono">Brouillon sauvegardé par Alexandre V. à 09:40</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Realized works -->
+<div class="lg:col-span-7 flex flex-col gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Travaux constatés &amp; réalisés sur site</span>
+<div class="p-3 bg-surface-container-lowest rounded-lg border border-outline-variant font-body-md text-body-md text-on-surface leading-relaxed space-y-2">
+<p>
+                Percement franc sur raccord coudé 28mm dû à la corrosion interne sous gaine. Tronçonnage de la partie endommagée sur 15cm, pose d'un manchon cuivre et d'un coude à souder 28mm.
+              </p>
+<p>
+                Brasure argent effectuée. Remise en eau effectuée sous pression nominale (<strong class="font-mono text-primary font-bold">3.8 bars</strong>). Aucune fuite constatée après 20 minutes d'épreuve de pression statique. Nettoyage de la zone technique effectué.
+              </p>
+</div>
+</div>
+<!-- Parts used list -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Pièces &amp; consommables consommés</span>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead class="bg-surface-container border-b border-outline-variant font-label-sm text-label-sm text-outline uppercase">
+<tr>
+<th class="px-3 py-2">Désignation pièce</th>
+<th class="px-3 py-2 text-center">Quantité</th>
+<th class="px-3 py-2 text-right">Statut stock</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr>
+<td class="px-3 py-2 font-medium text-on-surface">Coude cuivre 28mm à souder FF 90°</td>
+<td class="px-3 py-2 text-center font-mono font-semibold">1x</td>
+<td class="px-3 py-2 text-right text-label-sm text-outline font-mono">Prélevé Fourgon</td>
+</tr>
+<tr>
+<td class="px-3 py-2 font-medium text-on-surface">Manchon cuivre 28mm FF à butée</td>
+<td class="px-3 py-2 text-center font-mono font-semibold">1x</td>
+<td class="px-3 py-2 text-right text-label-sm text-outline font-mono">Prélevé Fourgon</td>
+</tr>
+<tr>
+<td class="px-3 py-2 font-medium text-on-surface">Baguette brasure argent 40% + décapant</td>
+<td class="px-3 py-2 text-center font-mono font-semibold">Lot</td>
+<td class="px-3 py-2 text-right text-label-sm text-outline font-mono">Consommable</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Evidence Photos & Validation Status -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-space-sm">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Justificatifs visuels (2 photos transmises)</span>
+<div class="grid grid-cols-2 gap-space-sm mt-1.5">
+<!-- Photo 1 Avant -->
+<div class="flex flex-col bg-surface-container-lowest border border-outline-variant rounded-lg p-2 gap-1.5">
+<div class="relative w-full h-32 bg-surface-container rounded overflow-hidden flex items-center justify-center border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Close-up technical inspection photo of a cracked 28mm copper water pipe showing greenish corrosion and water drops in an apartment building basement riser in realistic monochrome documentary plumbing style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-ZwM63VTFI6tH2a_c_-cZptssAniNDOqWjkOpyi7NyDqIOrPGfm95CsaAuBZasQTee4shIUgt1azzJr654cqggsIdHdc-elsLIHJzgJs5jQanR3E1v9q50OILOG4ttLTpslSCE0x-C5ZNJQsrH-Rt8U_R0Gw7KVWu4ybXBwUinbxZDltQDxUzg-YiqYzBN8EpwaNc0VP4k9YiaJnYlNfugA22MnODszV619qJBZE"/>
+<span class="absolute top-1 left-1 bg-on-surface/80 text-surface font-label-sm text-label-sm px-1.5 py-0.5 rounded uppercase">Avant réparation</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-mono text-outline">
+<span>IMG_0912.JPG</span>
+<span>08:42</span>
+</div>
+</div>
+<!-- Photo 2 Après -->
+<div class="flex flex-col bg-surface-container-lowest border border-outline-variant rounded-lg p-2 gap-1.5">
+<div class="relative w-full h-32 bg-surface-container rounded overflow-hidden flex items-center justify-center border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Technical macro photography of freshly soldered copper plumbing coupling with clean silver weld joints on vertical 28mm pipe, fully cleaned and dry under neutral work light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtpIrXroJ8e5qvots359ikj1jj90r5d6YF3KZS-QgB1MnwM8rpcQbFGli8QLdkR8KTIf69HrGSC5LLNOJZB8G1cKE_W40q_kahjN-ORPiMTNKfbHDMkqG8h9CUdbECydn8JWoi93OGP5glMVPyBl4Je10xvXqVAgY4xfD3V2tVtCcM_-UvTGtzuLGeS8WueJIr0J23u65XlVN_XCw64yKlFKIf-U5bnHlP79S8NNI"/>
+<span class="absolute top-1 left-1 bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded uppercase">Après soudure</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-mono text-outline">
+<span>IMG_0918.JPG</span>
+<span>09:35</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Customer signature block in progress -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 flex items-center justify-between mt-2">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-outline text-[22px]">draw</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Signature numérique client</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Émargement sur smartphone avant départ</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-1 rounded bg-surface-container text-outline uppercase font-medium">
+              En attente
+            </span>
+</div>
+<!-- Sync indicator footer -->
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline px-1">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">cloud_done</span>
+              Synchronisé avec le serveur
+            </span>
+<span class="font-mono">Payload: 4.2 MB</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section E (Bas de page) : Historique d'audit & Traçabilité des actions -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between pb-space-sm border-b border-outline-variant mb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">history_edu</span>
+<h2 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Historique d'audit &amp; Traçabilité des actions</h2>
+</div>
+<span class="font-label-sm text-label-sm text-outline font-mono">Journal immuable RGPD/Certifié</span>
+</div>
+<div class="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-outline-variant">
+<!-- Log Item 1 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-outline"></span>
+<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 w-full">
+<span class="font-mono text-label-sm text-label-sm text-outline min-w-[110px]">24/10 à 07:45</span>
+<div class="flex-1 font-body-sm text-body-sm text-on-surface">
+              Demande d'intervention créée par <strong class="font-medium text-on-surface">Jean R.</strong> (Secrétariat de permanence) suite à appel syndic.
+            </div>
+<span class="text-label-sm text-outline font-mono text-xs">IP: 192.168.1.14</span>
+</div>
+</div>
+<!-- Log Item 2 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-outline"></span>
+<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 w-full">
+<span class="font-mono text-label-sm text-label-sm text-outline min-w-[110px]">24/10 à 08:00</span>
+<div class="flex-1 font-body-sm text-body-sm text-on-surface">
+              Planifiée sur le créneau 08:30-10:30 et affectée à <strong class="font-medium text-on-surface">Alexandre V.</strong> par <strong class="font-medium">Jean R.</strong>
+</div>
+<span class="text-label-sm text-outline font-mono text-xs">DISPATCH_AUTO</span>
+</div>
+</div>
+<!-- Log Item 3 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-primary"></span>
+<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 w-full">
+<span class="font-mono text-label-sm text-label-sm text-primary font-bold min-w-[110px]">24/10 à 08:35</span>
+<div class="flex-1 font-body-sm text-body-sm text-on-surface">
+              Statut passé à <strong class="text-primary font-semibold">"En cours"</strong> par <strong class="font-medium">Alexandre V.</strong> (Prise en charge validée via terminal smartphone Android).
+            </div>
+<span class="text-label-sm text-primary font-mono text-xs">GEO_CHECKIN_OK</span>
+</div>
+</div>
+<!-- Log Item 4 -->
+<div class="relative flex items-start gap-3">
+<span class="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 w-full">
+<span class="font-mono text-label-sm text-label-sm text-on-secondary-container min-w-[110px]">24/10 à 09:40</span>
+<div class="flex-1 font-body-sm text-body-sm text-on-surface">
+              Sauvegarde brouillon compte rendu par <strong class="font-medium">Alexandre V.</strong> (Ajout des 2 clichés et relevé 3.8 bars).
+            </div>
+<span class="text-label-sm text-outline font-mono text-xs">MOBILE_DRAFT_SYNC</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Section Annotations & Variantes d'états d'intervention (Wireframe Spec Panel) -->
+<div class="mt-space-sm pt-space-md border-t-2 border-dashed border-outline-variant flex flex-col gap-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">developer_board</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Variantes d'affichage wireframe de la fiche (Selon le cycle de vie de l'intervention)</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Variante 1 : À planifier -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Variante État A : "À planifier / Non affectée"</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest px-2 py-0.5 rounded text-outline font-mono">STATUS: PENDING</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Cette vue remplace la section de retour terrain par un état d'attente d'attribution opérationnelle avec déclenchement rapide d'affectation :
+            </p>
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant mt-2 flex flex-col items-center justify-center text-center gap-2 py-6">
+<span class="material-symbols-outlined text-outline text-[32px]">person_search</span>
+<div class="font-label-lg text-label-lg font-semibold text-on-surface">Aucun plombier affecté pour le moment</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm">
+                La demande est qualifiée. Le calcul des disponibilités de l'équipe suggère 2 techniciens dans le secteur.
+              </p>
+<button class="mt-1 px-4 py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-on-secondary-fixed-variant transition-colors flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Affecter maintenant</span>
+</button>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline mt-3 block text-right font-mono">Règle UI: Pas de formulaire de compte-rendu affiché</span>
+</div>
+<!-- Variante 2 : Terminée / Archivée -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-space-md flex flex-col justify-between">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Variante État B : "Terminée &amp; Clôturée"</span>
+<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded font-mono">STATUS: CLOSED</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Compte rendu verrouillé en lecture seule. Les boutons d'édition sont désactivés au profit de l'exportation légale et facturation :
+            </p>
+<div class="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant mt-2 flex flex-col gap-2">
+<div class="flex items-center justify-between border-b border-surface-container pb-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Clôture définitive signée :</span>
+<span class="font-mono text-label-sm text-label-sm font-bold text-on-surface">24/10 à 10:15 (Durée réelle: 1h40)</span>
+</div>
+<div class="flex items-center justify-between border-b border-surface-container pb-2">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Signature client :</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+                  Signé par M. Payet (Gardien)
+                </span>
+</div>
+<div class="flex items-center justify-end gap-2 pt-1">
+<button class="px-3 py-1.5 rounded-lg border border-outline text-on-surface font-label-sm text-label-sm hover:bg-surface-container flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Télécharger PDF signé</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm hover:bg-surface-container flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+<span>Transmettre Facturation</span>
+</button>
+</div>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline mt-3 block text-right font-mono">Règle UI: Formulaire verrouillé 100% lecture seule</span>
+</div>
+</div>
+</div>
+</div>
+</div></main><footer class="h-9 border-t border-outline-variant bg-surface-container-lowest px-space-lg flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm"><div class="flex items-center gap-space-xs"><span>Plumbly — Wireframe Étape 2 (Parcours Coordinateur 1440x900)</span></div><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm">Statut : Prêt pour validation</span><span class="font-label-sm text-label-sm text-outline">Mode neutre filaire</span></div></footer></div></body></html>

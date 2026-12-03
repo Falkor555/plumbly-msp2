@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plumbly — Connexion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0F766E',
+            'primary-dark': '#0B4F4A',
+            'primary-light': '#E6F2F1',
+            anthracite: '#27313F',
+            'text-secondary': '#4B5563',
+            'bg-page': '#F6F8F8',
+            'border-subtle': '#E5E7EB',
+            'error-text': '#B91C1C',
+            'error-bg': '#FEF2F2'
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="h-full bg-bg-page font-sans text-anthracite antialiased flex flex-col justify-center items-center p-4">
+
+  <!-- Conteneur centré : carte blanche 400px -->
+  <main class="w-full max-w-[400px] bg-white rounded-lg border border-border-subtle shadow-sm p-8">
+    
+    <!-- En-tête de la carte : Logo officiel P Plumbly + mention -->
+    <div class="flex flex-col items-center mb-6">
+      <div class="flex items-center gap-3">
+        <!-- Logo officiel Plumbly : SVG fidèle à la charte (monogramme P avec point orange détaché) -->
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="36" height="36" fill="none" class="flex-shrink-0">
+          <path d="M 26 18 V 84" stroke="#0F766E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="44" cy="54" r="6" fill="#F97316" />
+        </svg>
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-bold text-2xl tracking-tight text-primary">Plumbly</span>
+          <span class="font-sans text-[10px] tracking-[0.16em] uppercase font-semibold text-text-secondary mt-0.5">Coordination</span>
+        </div>
+      </div>
+      
+      <!-- Titre de la page -->
+      <h1 class="font-display font-semibold text-xl text-anthracite mt-6">Connexion</h1>
+    </div>
+
+    <!-- Formulaire de connexion -->
+    <form class="space-y-4" onsubmit="event.preventDefault();">
+      
+      <!-- Champ Adresse e-mail -->
+      <div>
+        <label for="email" class="block text-sm font-medium text-anthracite mb-1.5">
+          Adresse e-mail
+        </label>
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          value="gestion@plumbly.test"
+          required
+          class="w-full h-[44px] px-3.5 rounded-lg border border-border-subtle bg-white text-sm text-anthracite placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
+        >
+      </div>
+
+      <!-- Champ Mot de passe -->
+      <div>
+        <label for="password" class="block text-sm font-medium text-anthracite mb-1.5">
+          Mot de passe
+        </label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          value="••••••••••••"
+          required
+          class="w-full h-[44px] px-3.5 rounded-lg border border-border-subtle bg-white text-sm text-anthracite placeholder-text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition tracking-widest"
+        >
+      </div>
+
+      <!-- Message d'erreur spécifique : #B91C1C sur #FEF2F2 -->
+      <div class="rounded-md bg-error-bg p-3 border border-red-200/60 flex items-start gap-2.5">
+        <svg class="w-4 h-4 text-error-text flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="text-xs font-medium text-error-text leading-tight">
+          E-mail ou mot de passe incorrect.
+        </p>
+      </div>
+
+      <!-- Bouton de soumission sarcelle 44px pleine largeur -->
+      <button 
+        type="submit" 
+        class="w-full h-[44px] bg-primary hover:bg-primary-dark text-white font-medium text-sm rounded-lg transition duration-150 ease-in-out shadow-sm flex items-center justify-center cursor-pointer"
+      >
+        Se connecter
+      </button>
+
+    </form>
+
+  </main>
+
+  <!-- Mention discrète de version et localisation -->
+  <footer class="mt-6 text-center text-xs text-text-secondary">
+    <p>Plumbly · Gestion des tournées de plomberie · La Réunion</p>
+  </footer>
+
+</body>
+</html>

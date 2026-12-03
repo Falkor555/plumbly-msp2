@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-secondary-fixed-variant":"#0c4f4a","primary":"#005c55","error-container":"#ffdad6","on-secondary-fixed":"#00201d","surface-container-high":"#dee9fc","on-secondary":"#ffffff","inverse-on-surface":"#eaf1ff","secondary-fixed-dim":"#96d2cb","secondary-container":"#afebe4","surface-container-low":"#eff4ff","primary-fixed-dim":"#80d5cb","surface-container-highest":"#d9e3f6","primary-fixed":"#9cf2e8","tertiary-fixed-dim":"#ffb690","secondary":"#2c6862","tertiary-fixed":"#ffdbca","on-tertiary-fixed-variant":"#783200","error":"#ba1a1a","on-tertiary-fixed":"#341100","on-primary-container":"#a3faef","on-secondary-container":"#316c66","on-error-container":"#93000a","on-surface":"#121c2a","on-tertiary-container":"#ffe6da","outline":"#6e7977","surface-container-lowest":"#ffffff","on-error":"#ffffff","inverse-surface":"#27313f","surface-tint":"#006a63","secondary-fixed":"#b2eee7","tertiary-container":"#af4c00","surface-bright":"#f8f9ff","on-surface-variant":"#3e4947","tertiary":"#893a00","surface":"#f8f9ff","surface-variant":"#d9e3f6","on-primary-fixed-variant":"#00504a","on-primary":"#ffffff","on-tertiary":"#ffffff","surface-dim":"#d0dbed","background":"#f8f9ff","on-primary-fixed":"#00201d","surface-container":"#e6eeff","outline-variant":"#bdc9c6","inverse-primary":"#80d5cb","primary-container":"#0f766e","on-background":"#121c2a"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"margin-tablet":"1.5rem","margin-desktop":"2rem","gutter-desktop":"1.5rem","space-sm":"0.5rem","gutter":"1rem","space-xl":"2rem","space-md":"1rem","space-xs":"0.25rem","space-lg":"1.5rem","margin":"1rem"},"fontFamily":{"body-sm":["Inter"],"body-lg":["Inter"],"display-lg":["Plus Jakarta Sans"],"body-md":["Inter"],"label-sm":["Inter"],"headline-sm":["Plus Jakarta Sans"],"display-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"label-md":["Inter"],"label-lg":["Inter"]},"fontSize":{"body-sm":["0.75rem",{"lineHeight":"1.125rem","fontWeight":"400"}],"body-lg":["1rem",{"lineHeight":"1.5rem","fontWeight":"400"}],"display-lg":["2.25rem",{"lineHeight":"2.75rem","letterSpacing":"-0.02em","fontWeight":"700"}],"body-md":["0.875rem",{"lineHeight":"1.375rem","fontWeight":"400"}],"label-sm":["0.6875rem",{"lineHeight":"0.875rem","letterSpacing":"0.03em","fontWeight":"600"}],"headline-sm":["1.125rem",{"lineHeight":"1.5rem","fontWeight":"600"}],"display-lg-mobile":["1.75rem",{"lineHeight":"2.25rem","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg":["1.5rem",{"lineHeight":"2rem","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["1.25rem",{"lineHeight":"1.75rem","fontWeight":"600"}],"label-md":["0.75rem",{"lineHeight":"1rem","letterSpacing":"0.02em","fontWeight":"500"}],"label-lg":["0.875rem",{"lineHeight":"1.25rem","letterSpacing":"0.01em","fontWeight":"600"}]}}}}</script></head><body class="bg-surface-container-lowest font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-60 bg-surface-container-lowest border-r border-outline-variant z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="h-14 px-space-md border-b border-outline-variant flex items-center justify-between"><div class="flex items-baseline gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface font-semibold tracking-tight">Plumbly</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Coordination</span></div><span class="px-1.5 py-0.5 border border-outline-variant rounded font-label-sm text-label-sm text-on-surface-variant">WF</span></div><nav class="flex flex-col py-space-sm px-space-xs gap-0.5" data-active-classes="bg-surface-container text-on-surface border-l-2 border-primary font-semibold"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg transition-colors bg-surface-container text-on-surface border-l-2 border-primary font-semibold" data-path="planning" href="#"><span class="material-symbols-outlined text-[18px]">calendar_today</span><span>Planning</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="interventions" href="#"><span class="material-symbols-outlined text-[18px]">build</span><span>Interventions</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="historique" href="#"><span class="material-symbols-outlined text-[18px]">history</span><span>Historique</span></a><a class="flex items-center justify-between px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="equipe" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">group</span><span>Équipe</span></div><span class="font-label-sm text-label-sm text-on-surface-variant border border-outline-variant px-1 rounded">Gérant</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="synthese" href="#"><span class="material-symbols-outlined text-[18px]">insights</span><span>Synthèse</span></a></nav></div><div class="border-t border-outline-variant p-space-sm flex flex-col gap-space-xs bg-surface-container-low"><div class="flex items-center justify-between"><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface truncate font-medium">Jean R.</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Coordinateur</span></div><div class="w-7 h-7 rounded border border-outline-variant bg-surface-container-lowest flex items-center justify-center"><span class="material-symbols-outlined text-on-surface-variant text-[16px]">person</span></div></div><div class="pt-space-xs flex items-center justify-between"><a class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" data-path="login" href="#"><span class="material-symbols-outlined text-[14px]">logout</span><span>Session</span></a><span class="font-label-sm text-label-sm text-outline">1440×900</span></div></div></aside><div class="pl-60 min-h-screen flex flex-col justify-between bg-surface"><header class="fixed top-0 left-60 right-0 h-14 bg-surface-container-lowest border-b border-outline-variant z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="text-on-surface-variant">Plumbly</span><span class="text-outline">/</span><span class="text-on-surface font-medium">Console Coordination</span></div><div class="h-4 w-px bg-outline-variant"></div><div class="flex items-center gap-1 px-2 py-1 rounded bg-surface-container border border-outline-variant text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px]">event</span><span>Aujourd'hui, 24 Octobre 2024</span></div></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-1 px-2 py-1 border border-outline-variant rounded font-label-sm text-label-sm text-on-surface-variant bg-surface-container-lowest"><span class="material-symbols-outlined text-[14px]">sync</span><span>Fil de fer v2.0</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-14 w-full flex-1 bg-surface-container-lowest flex flex-col"><div class="flex flex-col w-full">
+<!-- Control bar & Planning filters -->
+<div class="flex items-center justify-between px-space-lg py-2.5 bg-surface-container-lowest border-b border-outline-variant shadow-sm z-20">
+<div class="flex items-center gap-space-md">
+<!-- Collapsed Drawer Tab for Pending Requests -->
+<button class="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant text-label-sm font-label-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:text-on-surface">last_page</span>
+<span>Déplier les demandes</span>
+<span class="px-1.5 py-0.2 rounded-full bg-inverse-surface text-inverse-on-surface text-[10px] font-semibold">3</span>
+</button>
+<div class="h-4 w-px bg-outline-variant"></div>
+<!-- Date selector navigation -->
+<div class="flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="font-label-lg text-label-lg text-on-surface px-1.5 font-semibold">Jeudi 24 Octobre 2024</span>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span>Vue Journalière</span>
+<span class="text-outline">|</span>
+<span class="text-on-surface font-medium">4 Techniciens actifs</span>
+</div>
+</div>
+<!-- Quick status legend & mode indicator -->
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+<span>Prévu</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-inverse-surface"></span>
+<span>En cours (Sélectionné)</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-full bg-outline-variant"></span>
+<span>Terminé</span>
+</div>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-outline">tune</span>
+<span>Filtres : Tous</span>
+</div>
+</div>
+</div>
+<!-- Main viewport container: Planning Grid + Contextual Right Drawer -->
+<div class="relative flex w-full flex-1 overflow-hidden" style="min-height: calc(100vh - 8.25rem);">
+<!-- LEFT SIDE: Planning Grid (65%+ visibility guaranteed, background dimmed/focused on selection) -->
+<div class="flex-1 flex flex-col overflow-x-auto bg-surface-bright select-none border-r border-outline-variant relative">
+<!-- Time headers row -->
+<div class="flex border-b border-outline-variant bg-surface-container-low sticky top-0 z-10">
+<div class="w-48 flex-shrink-0 px-space-md py-2 border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider bg-surface-container-low">
+          Techniciens
+        </div>
+<div class="flex flex-1 min-w-[720px]">
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">08:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">09:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">10:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">11:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">12:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">13:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">14:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">15:00</div>
+<div class="flex-1 py-2 text-center border-r border-outline-variant font-label-sm text-label-sm text-on-surface-variant">16:00</div>
+</div>
+</div>
+<!-- Current Time Indicator Line (09:15) -->
+<div class="absolute top-0 bottom-0 pointer-events-none z-20 flex flex-col items-center" style="left: calc(12rem + (100% - 12rem) * 0.156);">
+<div class="w-2 h-2 bg-inverse-surface rounded-full -mt-1"></div>
+<div class="w-px h-full bg-inverse-surface opacity-60"></div>
+</div>
+<!-- Technician Row 1: Marc D. -->
+<div class="flex border-b border-outline-variant min-h-[96px] bg-surface-container-lowest opacity-75">
+<div class="w-48 flex-shrink-0 p-space-sm border-r border-outline-variant flex flex-col justify-between bg-surface-container-lowest">
+<div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">Marc D.</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Plombier 1 • Secteur Nord</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Charge : 7h30</span>
+</div>
+<div class="flex-1 relative min-w-[720px] bg-surface-container-lowest">
+<!-- Intervention Slot -->
+<div class="absolute top-2 bottom-2 left-[5%] w-[28%] rounded border border-outline-variant bg-surface-container-high p-2 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">#IT-899 • Chauffe-eau</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">08:00 - 10:30</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Résidence Bel-Air • Saint-Denis</div>
+</div>
+<div class="absolute top-2 bottom-2 left-[40%] w-[25%] rounded border border-outline-variant bg-surface-container-low p-2 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">#IT-901 • Remplacement joint</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">11:00 - 13:00</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Clinique Ste-Clotilde</div>
+</div>
+</div>
+</div>
+<!-- Technician Row 2: Alexandre V. (Contains selected item #IT-904) -->
+<div class="flex border-b border-outline-variant min-h-[110px] bg-surface-container-low/40 relative">
+<div class="w-48 flex-shrink-0 p-space-sm border-r border-outline-variant flex flex-col justify-between bg-surface-container-lowest">
+<div>
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-inverse-surface animate-pulse"></div>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Alexandre V.</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Plombier 2 • Urgences</div>
+</div>
+<span class="font-label-sm text-label-sm text-inverse-surface font-medium">Intervention en cours</span>
+</div>
+<div class="flex-1 relative min-w-[720px]">
+<!-- SELECTED ITEM #IT-904 (High contrast, persistent visual highlight) -->
+<div class="absolute top-2 bottom-2 left-[6.25%] w-[26%] rounded bg-surface-container-lowest border-2 border-inverse-surface shadow-md p-2.5 flex flex-col justify-between z-10 cursor-pointer">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-inverse-surface"></span>
+<span class="font-label-md text-label-md font-bold text-on-surface">#IT-904</span>
+<span class="px-1 py-0.5 rounded bg-inverse-surface text-inverse-on-surface font-label-sm text-[10px] uppercase font-bold">Sélectionné</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">08:30 - 10:30</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-medium truncate">Fuite d'eau colonne montante</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Syndic Les Alizés • Bât C</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm pt-1 border-t border-outline-variant">
+<span class="text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">schedule</span> +20m retard
+              </span>
+<span class="text-inverse-surface font-semibold underline text-[11px]">Aperçu ouvert →</span>
+</div>
+</div>
+<!-- Subsequent slot -->
+<div class="absolute top-2 bottom-2 left-[42%] w-[22%] rounded border border-outline-variant bg-surface-container p-2 flex flex-col justify-between opacity-60">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">#IT-907 • Diagnostic</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">11:30 - 13:00</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Imm. La Vigie • Le Port</div>
+</div>
+</div>
+</div>
+<!-- Technician Row 3: Julien T. -->
+<div class="flex border-b border-outline-variant min-h-[96px] bg-surface-container-lowest opacity-75">
+<div class="w-48 flex-shrink-0 p-space-sm border-r border-outline-variant flex flex-col justify-between bg-surface-container-lowest">
+<div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">Julien T.</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Plombier 3 • Réseaux</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Charge : 6h00</span>
+</div>
+<div class="flex-1 relative min-w-[720px] bg-surface-container-lowest">
+<div class="absolute top-2 bottom-2 left-[12%] w-[32%] rounded border border-outline-variant bg-surface-container-low p-2 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">#IT-895 • Purge collective</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">09:00 - 12:00</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Sainte-Marie Centre</div>
+</div>
+</div>
+</div>
+<!-- Technician Row 4: Éric M. -->
+<div class="flex border-b border-outline-variant min-h-[96px] bg-surface-container-lowest opacity-75">
+<div class="w-48 flex-shrink-0 p-space-sm border-r border-outline-variant flex flex-col justify-between bg-surface-container-lowest">
+<div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">Éric M.</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Plombier 4 • Maintenance</div>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Charge : 4h00</span>
+</div>
+<div class="flex-1 relative min-w-[720px] bg-surface-container-lowest">
+<div class="absolute top-2 bottom-2 left-[0%] w-[18%] rounded border border-outline-variant bg-surface-container-high p-2 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">#IT-890 • Révision</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">08:00 - 09:30</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate">Locaux municipaux</div>
+</div>
+</div>
+</div>
+<!-- Bottom Contextual Status helper bar -->
+<div class="p-space-sm bg-surface-container-low border-t border-outline-variant flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-outline">info</span>
+<span>Intervention active visualisée dans le tiroir latéral contextuel. Cliquez sur un autre créneau pour commuter.</span>
+</div>
+<div class="font-mono text-outline">GRILLE : 100% OPÉRATIONNELLE</div>
+</div>
+</div>
+<!-- RIGHT SIDE: DRAWER MODAL (~410px width, high density, crisp 1px border, stark neutral wireframe) -->
+<aside class="w-[410px] flex-shrink-0 bg-surface-container-lowest border-l border-outline shadow-xl flex flex-col justify-between z-30 animate-in slide-in-from-right duration-150">
+<!-- 1. En-tête du volet -->
+<div class="p-space-md border-b border-outline-variant bg-surface-container-lowest">
+<div class="flex items-start justify-between mb-2">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Dossier #IT-904</span>
+<span class="px-2 py-0.5 rounded border border-inverse-surface bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold uppercase">
+                En cours
+              </span>
+</div>
+<!-- Mention superposée de retard -->
+<div class="mt-1 flex items-center gap-1.5 px-2 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm border border-outline">
+<span class="material-symbols-outlined text-[15px] text-inverse-surface">warning</span>
+<span class="font-semibold text-inverse-surface">Retard estimé : +20 min</span>
+<span class="text-outline text-[11px]">(Impact modéré sur #IT-907)</span>
+</div>
+</div>
+<!-- Explicit Close button with note in tooltip/text -->
+<button class="flex items-center gap-1 px-2 py-1 rounded border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface text-label-sm font-label-sm transition-colors" title="Conserve la date, les filtres et la position de consultation" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+<span>Fermer</span>
+</button>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant flex items-center justify-between">
+<span>Créé le 24/10/2024 à 07:45</span>
+<span class="font-mono text-[11px] text-outline">PRIORITÉ : HAUTE</span>
+</div>
+</div>
+<!-- 2. Corps de l'aperçu détaillé (scrollable) -->
+<div class="flex-1 overflow-y-auto p-space-md flex flex-col gap-space-md bg-surface-container-lowest">
+<!-- Bloc Client & Contact sur site -->
+<div class="rounded border border-outline-variant bg-surface-container-low/50 p-space-sm flex flex-col gap-1.5">
+<div class="flex items-center justify-between border-b border-outline-variant pb-1">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-on-surface-variant">Donneur d'ordre &amp; Contact</span>
+<span class="font-label-sm text-label-sm text-outline">Réf: SYN-974-AL</span>
+</div>
+<div class="font-label-md text-label-md font-semibold text-on-surface">
+            Syndic Les Alizés
+          </div>
+<div class="flex items-center justify-between bg-surface-container-lowest p-2 rounded border border-outline-variant text-body-sm font-body-sm">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">M. Payet (Gardien d'immeuble)</span>
+<span class="font-mono text-on-surface-variant">0692 84 19 20</span>
+</div>
+<button class="px-2 py-1 rounded border border-outline-variant hover:bg-surface-container font-label-sm text-label-sm text-on-surface flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copier</span>
+</button>
+</div>
+</div>
+<!-- Bloc Adresse & Localisation précise -->
+<div class="rounded border border-outline-variant bg-surface-container-low/50 p-space-sm flex flex-col gap-1.5">
+<div class="flex items-center justify-between border-b border-outline-variant pb-1">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-on-surface-variant">Adresse d'intervention</span>
+<span class="material-symbols-outlined text-[16px] text-outline">location_on</span>
+</div>
+<div class="font-label-md text-label-md font-medium text-on-surface">
+            14 rue de Paris, 97400 Saint-Denis
+          </div>
+<div class="p-2 rounded bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface-variant flex flex-col gap-0.5">
+<div><span class="font-medium text-on-surface">Repères d'accès :</span> Bâtiment C, Rez-de-chaussée</div>
+<div><span class="font-medium text-on-surface">Digicode :</span> <span class="font-mono font-semibold text-on-surface">4589B</span></div>
+<div><span class="font-medium text-on-surface">Consigne vanne :</span> Vanne générale au sous-sol (clé gardien)</div>
+</div>
+</div>
+<!-- Bloc Objet & Diagnostic initial -->
+<div class="rounded border border-outline-variant bg-surface-container-low/50 p-space-sm flex flex-col gap-1.5">
+<div class="flex items-center justify-between border-b border-outline-variant pb-1">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-on-surface-variant">Objet &amp; Diagnostic initial</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant text-[11px] font-semibold text-on-surface">Plomberie Lourde</span>
+</div>
+<div class="font-label-md text-label-md font-bold text-on-surface">
+            Fuite d'eau colonne montante
+          </div>
+<div class="p-2 rounded bg-surface-container-lowest border border-outline-variant font-body-sm text-body-sm text-on-surface leading-relaxed">
+            Fuite importante constatée au niveau du raccord coudé cuivre 28mm. Ruissellement le long du mur mitoyen. Coupure partielle de la colonne effectuée par le gardien avant arrivée.
+          </div>
+</div>
+<!-- Bloc Affectation & Créneau actuel -->
+<div class="rounded border border-outline-variant bg-surface-container-low/50 p-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between border-b border-outline-variant pb-1">
+<span class="font-label-sm text-label-sm uppercase font-semibold text-on-surface-variant">Affectation &amp; Horaires</span>
+<span class="font-label-sm text-label-sm text-inverse-surface font-semibold">En direct</span>
+</div>
+<div class="grid grid-cols-2 gap-2 text-body-sm">
+<div class="p-2 rounded bg-surface-container-lowest border border-outline-variant flex flex-col">
+<span class="text-on-surface-variant font-label-sm text-[11px]">Plombier affecté</span>
+<span class="font-semibold text-on-surface">Alexandre V.</span>
+<span class="text-outline text-[11px]">Véhicule VU-04</span>
+</div>
+<div class="p-2 rounded bg-surface-container-lowest border border-outline-variant flex flex-col">
+<span class="text-on-surface-variant font-label-sm text-[11px]">Créneau prévu</span>
+<span class="font-semibold text-on-surface">08:30 - 10:30</span>
+<span class="text-outline text-[11px]">Durée calibrée : 2h00</span>
+</div>
+</div>
+<!-- Pointage technicien en temps réel -->
+<div class="p-2 rounded bg-surface-container-high border border-outline flex items-start gap-2">
+<span class="material-symbols-outlined text-[18px] text-inverse-surface mt-0.5">pin_drop</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Pointage technicien</span>
+<span class="font-body-sm text-body-sm text-on-surface">Arrivé sur site à <strong>08:35</strong> • Diagnostic terminé, brasage en cours</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. Zone d'actions contextuelles (ancrée en bas) -->
+<div class="p-space-md border-t border-outline bg-surface-container-low flex flex-col gap-2 shadow-inner">
+<!-- Action 1: Bouton principal -->
+<button class="w-full py-2.5 px-space-md rounded bg-inverse-surface text-inverse-on-surface hover:bg-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 transition-colors" type="button">
+<span>Consulter la fiche complète (W04)</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Action 2: Bouton secondaire -->
+<button class="w-full py-2 px-space-md rounded bg-surface-container-lowest border border-outline hover:bg-surface-container text-on-surface font-label-md text-label-md font-medium flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+<span>Replanifier / Réaffecter</span>
+</button>
+<!-- Action 3: Lien discret -->
+<div class="flex items-center justify-center pt-1">
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-error underline hover:no-underline transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">cancel</span>
+<span>Annuler le créneau</span>
+</button>
+</div>
+</div>
+<!-- 4. Annotations ergonomiques sous le tiroir -->
+<div class="px-space-md py-2 bg-surface-container-lowest border-t border-outline-variant font-label-sm text-label-sm text-on-surface-variant flex flex-col gap-1">
+<div class="flex items-start gap-1.5 text-[11px] leading-tight">
+<span class="material-symbols-outlined text-[13px] text-outline mt-0.5">info</span>
+<span><strong>Ergonomie :</strong> L'ouverture du volet ne recharge pas la page et préserve l'état de la grille. La fermeture rétablit la vue intégrale.</span>
+</div>
+<div class="text-[10px] text-outline">
+          • Réserve gauche repliée garantissant ≥ 65% de visibilité du planning.
+        </div>
+</div>
+</aside>
+</div>
+</div></main><footer class="h-9 border-t border-outline-variant bg-surface-container-lowest px-space-lg flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm"><div class="flex items-center gap-space-xs"><span>Plumbly — Wireframe Étape 2 (Parcours Coordinateur 1440x900)</span></div><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm">Statut : Prêt pour validation</span><span class="font-label-sm text-label-sm text-outline">Mode neutre filaire</span></div></footer></div></body></html>
