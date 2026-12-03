@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#afebe4", "on-error-container": "#93000a", "outline-variant": "#bdc9c6", "on-secondary-container": "#316c66", "on-primary-fixed": "#00201d", "inverse-surface": "#27313f", "on-tertiary-fixed": "#341100", "on-error": "#ffffff", "surface": "#f8f9ff", "inverse-on-surface": "#eaf1ff", "primary-fixed": "#9cf2e8", "secondary-fixed-dim": "#96d2cb", "on-secondary": "#ffffff", "primary-fixed-dim": "#80d5cb", "surface-tint": "#006a63", "on-surface-variant": "#3e4947", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "primary-container": "#0f766e", "on-surface": "#121c2a", "surface-container-highest": "#d9e3f6", "on-secondary-fixed": "#00201d", "on-tertiary-container": "#ffe6da", "inverse-primary": "#80d5cb", "surface-container-high": "#dee9fc", "outline": "#6e7977", "on-background": "#121c2a", "background": "#f8f9ff", "on-primary-container": "#a3faef", "surface-container": "#e6eeff", "tertiary-fixed": "#ffdbca", "surface-bright": "#f8f9ff", "tertiary": "#893a00", "surface-container-low": "#eff4ff", "secondary-fixed": "#b2eee7", "secondary": "#2c6862", "surface-dim": "#d0dbed", "tertiary-fixed-dim": "#ffb690", "surface-variant": "#d9e3f6", "error-container": "#ffdad6", "error": "#ba1a1a", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#0c4f4a", "on-tertiary-fixed-variant": "#783200", "tertiary-container": "#af4c00", "primary": "#005c55", "on-primary-fixed-variant": "#00504a" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-lg": "1.5rem", "space-xs": "0.25rem", "space-md": "1rem", "margin-desktop": "2rem", "space-sm": "0.5rem", "gutter-desktop": "1.5rem", "margin-tablet": "1.5rem", "margin": "1rem", "space-xl": "2rem", "gutter": "1rem" }, "fontFamily": { "body-md": [ "Inter" ], "headline-lg": [ "Plus Jakarta Sans" ], "label-md": [ "Inter" ], "display-lg-mobile": [ "Plus Jakarta Sans" ], "body-sm": [ "Inter" ], "label-sm": [ "Inter" ], "headline-md": [ "Plus Jakarta Sans" ], "body-lg": [ "Inter" ], "label-lg": [ "Inter" ], "headline-sm": [ "Plus Jakarta Sans" ], "display-lg": [ "Plus Jakarta Sans" ] }, "fontSize": { "body-md": [ "0.875rem", { "lineHeight": "1.375rem", "fontWeight": "400" } ], "headline-lg": [ "1.5rem", { "lineHeight": "2rem", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "label-md": [ "0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "500" } ], "display-lg-mobile": [ "1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.01em", "fontWeight": "700" } ], "body-sm": [ "0.75rem", { "lineHeight": "1.125rem", "fontWeight": "400" } ], "label-sm": [ "0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.03em", "fontWeight": "600" } ], "headline-md": [ "1.25rem", { "lineHeight": "1.75rem", "fontWeight": "600" } ], "body-lg": [ "1rem", { "lineHeight": "1.5rem", "fontWeight": "400" } ], "label-lg": [ "0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" } ], "headline-sm": [ "1.125rem", { "lineHeight": "1.5rem", "fontWeight": "600" } ], "display-lg": [ "2.25rem", { "lineHeight": "2.75rem", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 w-full z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-gutter-desktop flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-0"><div class="flex items-center gap-space-sm shrink-0"><svg class="w-7 h-7 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 26 18 V 84" stroke="#0F766E" stroke-width="12" stroke-linecap="round"></path><path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="44" cy="54" r="6" fill="#F97316"></circle></svg><span class="font-headline-md text-headline-md text-primary font-bold tracking-tight">Plumbly</span></div><div class="h-4 w-px bg-outline-variant shrink-0 hidden sm:block"></div><nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md truncate"><span class="truncate">Identité &amp; Design System</span><span class="text-outline-variant">/</span><span class="text-on-surface font-medium truncate">Plumbly Precision Field System</span></nav></div><div class="flex items-center gap-space-md shrink-0"><nav class="hidden md:flex items-center gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded"><a aria-current="page" class="px-space-sm py-1 transition-colors bg-primary-container text-on-primary-container font-semibold rounded" data-path="overview" href="#">Vue d'ensemble</a><a class="px-space-sm py-1 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded" data-path="color-tokens" href="#">Couleurs</a><a class="px-space-sm py-1 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded" data-path="typography-spec" href="#">Typographie</a><a class="px-space-sm py-1 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors rounded" data-path="ui-components" href="#">Composants</a></nav><div class="inline-flex items-center px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">Référence Interface B2B</div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Top Context Header Bar -->
+<section class="w-full px-margin-desktop py-space-xl bg-surface-container-lowest shadow-sm">
+<div class="max-w-[1560px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex items-start sm:items-center gap-space-lg">
+<!-- Logo Plumbly Vectoriel Monogramme P Sarcelle + Point Orange Sans Contact -->
+<div class="w-16 h-16 rounded-xl bg-surface-container-low flex items-center justify-center shrink-0 shadow-sm relative">
+<svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 26 18 V 84" stroke="#0F766E" stroke-width="12" stroke-linecap="round"></path><path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="44" cy="54" r="6" fill="#F97316"></circle></svg>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">Plumbly</span>
+<span class="font-headline-md text-headline-md text-primary font-semibold">Precision Field System</span>
+
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Planche de référence visuelle technique, spécifications des couleurs, typographies et composants d'interface pour le logiciel de coordination des interventions et tournées de plomberie.</p>
+</div>
+</div>
+<!-- Métadonnées & Tonalité Globale -->
+<div class="flex items-center gap-space-md shrink-0 bg-surface-container-low px-space-md py-space-sm rounded-xl"><div class="flex flex-col text-left"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Usage</span><span class="font-label-lg text-label-lg text-on-surface font-semibold">Coordination Terrain &amp; Bureau</span></div></div>
+</div>
+</section>
+<!-- Grille Principale 3 Colonnes Utilitaires -->
+<div class="w-full px-margin-desktop py-space-xl">
+<div class="max-w-[1560px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop items-start">
+<!-- ========================================================================= -->
+<!-- COLONNE 1 : NUANCIERS ET PALETTE (4 Colonnes sur Desktop) -->
+<!-- ========================================================================= -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Carte Introductive Colonne -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider font-semibold">Section 01</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 Familles de Jetons</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Nuanciers &amp; Système Chromatique</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Déclinaisons rigoureusement calibrées pour affichage en extérieur haute luminosité et consoles de dispatching d'atelier.
+          </p>
+</div>
+<!-- 1. Primaire : Sarcelle #0F766E -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold block">Primaire • Sarcelle</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Actions maîtresses, validation et identité Plumbly</span>
+</div>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-mono">#0F766E</span>
+</div>
+<!-- Échelons 5 teintes -->
+<div class="grid grid-cols-5 gap-1.5 pt-1">
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-on-primary-fixed mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">900</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#00201D</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-primary mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">700</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#005C55</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-primary-container mb-1.5 shadow-sm"></div>
+<span class="font-label-sm text-label-sm text-primary font-bold">500*</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#0F766E</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-primary-fixed-dim mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">300</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#80D5CB</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-primary-fixed mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">100</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#9CF2E8</span>
+</div>
+</div>
+</div>
+<!-- 2. Secondaire : Sarcelle Profonde #0B4F4A -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold block">Secondaire • Sarcelle Profonde</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Contrastes structuraux, en-têtes &amp; volets latéraux</span>
+</div>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-mono">#0B4F4A</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 pt-1">
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-on-secondary-fixed mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">950</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#00201D</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-on-secondary-fixed-variant mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-secondary font-bold">800*</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#0C4F4A</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-secondary mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">600</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#2C6862</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-secondary-fixed-dim mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">300</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#96D2CB</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-secondary-fixed mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">100</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#B2EEE7</span>
+</div>
+</div>
+</div>
+<!-- 3. Accent : Orange Étape #F97316 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold block">Accent • Orange Chantier</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Urgences, arrêts d'eau &amp; repères d'avancement</span>
+</div>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-mono">#F97316</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 pt-1">
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-on-tertiary-fixed mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">900</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#341100</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-tertiary mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">700</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#893A00</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-tertiary-container mb-1.5 shadow-sm"></div>
+<span class="font-label-sm text-label-sm text-tertiary-container font-bold">500*</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#AF4C00</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-tertiary-fixed-dim mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">300</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#FFB690</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-tertiary-fixed mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">100</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#FFDBCA</span>
+</div>
+</div>
+<div class="bg-surface-container-low px-space-sm py-1.5 rounded flex items-center gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary">warning</span>
+<span class="font-label-sm text-label-sm">Note contraste : Utiliser texte blanc uniquement sur échelons 700 et 900.</span>
+</div>
+</div>
+<!-- 4. Neutre : Anthracite #1F2937 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold block">Neutre Industriel • Anthracite</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Corps typographique, bordures de structure et calibres</span>
+</div>
+<span class="font-label-md text-label-md px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-mono">#1F2937</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 pt-1">
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-on-background mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">900</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#121C2A</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-inverse-surface mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">800*</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#27313F</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-on-surface-variant mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">600</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#3E4947</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-outline mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">400</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#6E7977</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-full h-11 rounded-lg bg-outline-variant mb-1.5"></div>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">200</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#BDC9C6</span>
+</div>
+</div>
+</div>
+<!-- Surfaces & Fonds & Couleurs d'État Fonctionnelles -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Surfaces et États Fonctionnels Isolés</span>
+<!-- Surfaces -->
+<div class="grid grid-cols-3 gap-2">
+<div class="p-2 rounded bg-surface-container-lowest shadow-sm flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Surface Pure</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#FFFFFF</span>
+</div>
+<div class="p-2 rounded bg-surface shadow-sm flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Fond Neutre</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#F6F8F8</span>
+</div>
+<div class="p-2 rounded bg-surface-container-high shadow-sm flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Texte Second.</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#6B7280</span>
+</div>
+</div>
+<!-- Alertes fonctionnelles non-brandées -->
+<div class="grid grid-cols-2 gap-2 pt-2">
+<div class="flex items-center gap-space-xs p-2 rounded bg-secondary-container">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-secondary-container font-semibold truncate">Succès / Étanche</span>
+<span class="font-body-sm text-body-sm text-on-secondary-container">#16A34A (OK)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs p-2 rounded bg-tertiary-fixed">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant font-semibold truncate">Alerte / Pression</span>
+<span class="font-body-sm text-body-sm text-on-tertiary-fixed-variant">#D97706 (P-Haut)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs p-2 rounded bg-error-container">
+<span class="w-2.5 h-2.5 rounded-full bg-error shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-error-container font-semibold truncate">Erreur / Fuite</span>
+<span class="font-body-sm text-body-sm text-on-error-container">#DC2626 (Rupture)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs p-2 rounded bg-surface-container-high">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold truncate">Info / Diagnostic</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">#2563EB (Télémétrie)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- COLONNE 2 : TYPOGRAPHIES (4 Colonnes sur Desktop) -->
+<!-- ========================================================================= -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Header Colonne Typo -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider font-semibold">Section 02</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container text-on-surface">Sans Empattement Strict</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Système Typographique</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Hiérarchie binaire : Plus Jakarta Sans (titrage structurel) &amp; Inter (lisibilité instantanée sur tablette ou smartphone).
+          </p>
+</div>
+<!-- 3 Spécimens d'Écriture « Aa » -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-lg">
+<!-- Spécimen 1 : Titres -->
+<div class="flex flex-col gap-space-xs pb-space-md bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Titres • Display</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Plus Jakarta Sans Bold 700</span>
+</div>
+<div class="flex items-baseline gap-space-md">
+<span class="font-display-lg text-display-lg text-on-surface font-bold leading-none select-none">Aa</span>
+<div class="flex flex-col">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold">« Votre tournée, en un coup d'œil »</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Gras 700 • Interlettrage resserré (-0.02em) pour l'impact visuel</span>
+</div>
+</div>
+</div>
+<!-- Spécimen 2 : Texte Courant -->
+<div class="flex flex-col gap-space-xs pb-space-md bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Texte Courant • Body</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Inter Regular 400</span>
+</div>
+<div class="flex items-baseline gap-space-md">
+<span class="font-display-lg text-display-lg text-on-surface font-normal leading-none select-none">Aa</span>
+<div class="flex flex-col">
+<span class="font-body-lg text-body-lg text-on-surface font-normal">« Retrouvez les interventions affectées à votre équipe. »</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Régulier 400 • Confort de lecture optimal sur les rapports de chantier</span>
+</div>
+</div>
+</div>
+<!-- Spécimen 3 : Libellés & Contrôles -->
+<div class="flex flex-col gap-space-xs bg-surface-container-low p-space-md rounded-xl">
+<div class="flex items-baseline justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Libellés &amp; Boutons • Labels</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Inter SemiBold 600</span>
+</div>
+<div class="flex items-baseline gap-space-md">
+<span class="font-display-lg text-display-lg text-on-surface font-semibold leading-none select-none">Aa</span>
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">« Voir les interventions »</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Demi-gras 600 • Références de raccords, pièces et actions rapides</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Tableau d'Échelle des Tailles (H1 28px -> Caption 12px) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Échelle Proportionnelle</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Sans Serif Rigide</span>
+</div>
+<div class="flex flex-col gap-2">
+<!-- Row H1 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-label-sm text-label-sm w-12 text-primary font-bold">H1 / 28</span>
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold truncate">Dispatch Tournée</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">28px / 36px</span>
+</div>
+<!-- Row H2 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-label-sm text-label-sm w-12 text-primary font-bold">H2 / 24</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold truncate">Diagnostic Réseau</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">24px / 32px</span>
+</div>
+<!-- Row H3 -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-label-sm text-label-sm w-12 text-primary font-bold">H3 / 20</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Vanne d'arrêt Principale</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">20px / 28px</span>
+</div>
+<!-- Row Body-Lg -->
+<div class="flex items-center justify-between p-2 rounded bg-surface">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-label-sm text-label-sm w-12 text-on-surface-variant font-medium">B-Lg / 16</span>
+<span class="font-body-lg text-body-lg text-on-surface truncate">Remplacement joint torique 3/4"</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">16px / 24px</span>
+</div>
+<!-- Row Body-Md -->
+<div class="flex items-center justify-between p-2 rounded bg-surface-container-low">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-label-sm text-label-sm w-12 text-on-surface-variant font-medium">B-Md / 14</span>
+<span class="font-body-md text-body-md text-on-surface truncate">Pression manométrique : 3.8 bars nominal</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">14px / 20px</span>
+</div>
+<!-- Row Caption -->
+<div class="flex items-center justify-between p-2 rounded bg-surface">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="font-label-sm text-label-sm w-12 text-on-surface-variant font-medium">Cap / 12</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Réf. SKU #CU-2849-EPDM • EN 1057</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-mono">12px / 16px</span>
+</div>
+</div>
+</div>
+<!-- Visuel Spécification Typographique de Chantier -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">text_fields</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Zéro Empattement (Zero-Serif Policy)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Clarté maximale garantie même avec écran souillé de graisse ou projection d'eau.</span>
+</div>
+</div>
+</div>
+<!-- ========================================================================= -->
+<!-- COLONNE 3 : COMPOSANTS D'INTERFACE UTILISATEUR (4 Colonnes sur Desktop) -->
+<!-- ========================================================================= -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Header Colonne Composants -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider font-semibold">Section 03</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Prêts pour l'Action</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">Composants Opérationnels</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Boutons, navigation modale, contrôles de recherche et indicateurs d'étapes sans fioritures.
+          </p>
+</div>
+<!-- 1. Les 4 Boutons Réglementaires -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Famille des 4 Boutons B2B</span>
+<div class="flex flex-col gap-space-sm">
+<!-- Bouton Principal Sarcelle -->
+<button class="w-full h-10 px-space-md bg-primary hover:bg-primary-container text-on-primary rounded font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs shadow-sm transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Créer une intervention</span>
+</button>
+<!-- Bouton Secondaire Clair -->
+<button class="w-full h-10 px-space-md bg-surface-container hover:bg-surface-container-high text-on-surface rounded font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px]">description</span>
+<span>Télécharger le bon de travail</span>
+</button>
+<!-- Bouton Contour Neutre (sans classe border, fond ajusté) -->
+<button class="w-full h-10 px-space-md bg-surface-container-low hover:bg-surface-container text-on-surface rounded font-label-lg text-label-lg font-semibold flex items-center justify-center gap-space-xs transition-colors cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Filtres avancés</span>
+</button>
+<!-- Bouton Adapté sur Fond Sombre -->
+<div class="p-space-sm rounded bg-inverse-surface flex items-center justify-between gap-space-sm">
+<span class="font-label-sm text-label-sm text-inverse-on-surface pl-1">Mode Nocturne / Sous-sol</span>
+<button class="h-9 px-space-md bg-primary-fixed text-on-primary-fixed hover:bg-on-primary-container hover:text-on-primary rounded font-label-md text-label-md font-semibold flex items-center gap-space-xs transition-colors cursor-pointer shrink-0" type="button">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span>Relance Immédiate</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 2. Champ de Saisie avec Raccourci Clavier & Loupe -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="plumbly-search">
+            Recherche globale technicien
+          </label>
+<div class="relative flex items-center mt-1">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px] pointer-events-none">search</span>
+<input class="w-full h-11 pl-10 pr-16 bg-surface-container-low focus:bg-surface text-on-surface placeholder:text-outline rounded font-body-md text-body-md outline-none transition-colors" id="plumbly-search" placeholder="Rechercher une intervention (ID, client, rue)..." type="text">
+<div class="absolute right-2.5 flex items-center gap-1 bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded font-label-sm text-label-sm uppercase font-mono pointer-events-none">
+<span>⌘</span><span>K</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Indexation temps réel : 1 420 dossiers actifs</span>
+</div>
+<!-- 3. Navigation à 3 Onglets (Accueil, Tournées [Sélectionné], Équipe) -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Barre de Navigation Modulaire</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Uniforme &amp; Linéaire</span>
+</div>
+<div class="grid grid-cols-3 gap-1 bg-surface-container-low p-1.5 rounded-lg" role="tablist">
+<!-- Onglet 1 : Accueil -->
+<button aria-selected="false" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer" role="tab" type="button">
+<span class="material-symbols-outlined text-[18px]">home</span>
+<span class="font-label-md text-label-md font-medium">Accueil</span>
+</button>
+<!-- Onglet 2 : Tournées (Actif / Sélectionné) -->
+<button aria-selected="true" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded bg-surface-container-lowest text-primary font-semibold shadow-sm cursor-pointer" role="tab" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &quot;FILL&quot; 1;">alt_route</span>
+<span class="font-label-md text-label-md">Tournées</span>
+</button>
+<!-- Onglet 3 : Équipe -->
+<button aria-selected="false" class="flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2 px-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer" role="tab" type="button">
+<span class="material-symbols-outlined text-[18px]">engineering</span>
+<span class="font-label-md text-label-md font-medium">Équipe</span>
+</button>
+</div>
+</div>
+<!-- 4. Badges de Statut (Texte + Icône) & Boutons d'Action Compacts -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Badges Statut &amp; Actions Rapides</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Inspection Rapide</span>
+</div>
+<!-- Badges -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Badge En cours -->
+<div class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[15px] animate-spin">sync</span>
+<span class="font-label-sm text-label-sm uppercase font-semibold">En cours</span>
+</div>
+<!-- Badge Terminée -->
+<div class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container-highest text-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary">check_circle</span>
+<span class="font-label-sm text-label-sm uppercase font-semibold">Terminée</span>
+</div>
+<!-- Badge Arrêt d'Urgence -->
+<div class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-[15px] text-tertiary">emergency</span>
+<span class="font-label-sm text-label-sm uppercase font-semibold">Rupture Colonne</span>
+</div>
+</div>
+<!-- Boutons d'Action Compacts (Modifier & Supprimer) -->
+<div class="pt-2 flex items-center justify-between bg-surface-container-low p-space-sm rounded">
+<span class="font-label-sm text-label-sm text-on-surface font-medium">Ligne #IT-904 (Colmatage ballon)</span>
+<div class="flex items-center gap-1">
+<!-- Modifier (Crayon) -->
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors cursor-pointer shadow-sm" title="Modifier l'intervention" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<!-- Supprimer (Corbeille) -->
+<button class="w-8 h-8 rounded bg-surface-container-lowest hover:bg-error-container text-error flex items-center justify-center transition-colors cursor-pointer shadow-sm" title="Supprimer l'intervention" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 5. Indicateur d'Avancement Linéaire avec Pourcentage & Étape Courante -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Avancement Chantier</span>
+<span class="font-label-md text-label-md text-primary font-bold">68% terminé</span>
+</div>
+<!-- Barre de progression segmentée continue -->
+<div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden flex">
+<div class="h-full bg-primary rounded-full transition-all duration-500" style="width: 68%;"></div>
+</div>
+<!-- Libellé de phase courante -->
+<div class="flex items-center justify-between pt-1 text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-1 text-on-surface font-medium">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span>Étape 3 sur 4 : Purge &amp; Remplacement Joint</span>
+</div>
+<span>Est. restant : 25 min</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Note Technique & Engagement Qualité de la Spécification -->
+<section class="w-full px-margin-desktop pb-space-xl"><div class="max-w-[1560px] mx-auto p-space-lg bg-surface-container-lowest rounded-xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[24px]">verified</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface font-bold">Référence d'interface Plumbly</span><span class="font-body-sm text-body-sm text-on-surface-variant">Application simple de gestion et planification des tournées pour les équipes de plomberie et sanitaire.</span></div></div><div class="flex items-center gap-space-sm self-end md:self-center shrink-0"><span class="font-label-sm text-label-sm px-space-sm py-1 rounded bg-surface-container text-on-surface font-medium">Plumbly Precision Field System</span></div></div></section>
+</div>
+<script>
+  // Micro-interaction simple pour bascule des onglets de navigation de la planche
+  document.querySelectorAll('[role="tablist"] button').forEach((tab) => {
+    tab.addEventListener('click', (e) => {
+      const container = tab.closest('[role="tablist"]');
+      container.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-selected', 'false');
+        b.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+        b.classList.add('text-on-surface-variant');
+      });
+      tab.setAttribute('aria-selected', 'true');
+      tab.classList.remove('text-on-surface-variant');
+      tab.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+    });
+  });
+</script></main><footer class="w-full bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-full px-gutter-desktop py-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-2 h-2 rounded-full bg-primary-container"></div><span class="font-label-md text-label-md text-on-surface-variant">© 2025 Plumbly • Système visuel de coordination d'interventions</span></div><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant flex-wrap"><div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-primary-container inline-block"></span><span>Primaire (#0F766E)</span></div><div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-on-secondary-fixed-variant inline-block"></span><span>Secondaire (#0B4F4A)</span></div><div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-tertiary-container inline-block"></span><span>Accent (#F97316)</span></div><div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-inverse-surface inline-block"></span><span>Anthracite (#1F2937)</span></div><div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-surface inline-block shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]"></span><span>Fond (#F6F8F8)</span></div><div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-surface-container-lowest inline-block shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]"></span><span>Blanc (#FFFFFF)</span></div></div></div></footer>
+
+</body></html>

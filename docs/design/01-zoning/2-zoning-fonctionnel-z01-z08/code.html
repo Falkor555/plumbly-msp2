@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plumbly — Planche de Zoning Fonctionnel (Z01 à Z08)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f3f5;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+    /* Style strict de zoning : fil de fer épuré, boîtes grises et blanches avec libellés centrés */
+    .zone-box {
+      border: 1.5px dashed #9ca3af;
+      background-color: #f9fafb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #374151;
+      border-radius: 3px;
+      line-height: 1.25;
+      user-select: none;
+    }
+    .zone-box.solid {
+      border-style: solid;
+      border-color: #6b7280;
+    }
+    .zone-box.dominant {
+      background-color: #f3f4f6;
+      border: 1.5px solid #4b5563;
+      font-weight: 600;
+      color: #111827;
+    }
+    .zone-box.accent-gray {
+      background-color: #e5e7eb;
+      border: 1.5px solid #4b5563;
+      font-weight: 600;
+      color: #111827;
+    }
+    .zone-nav {
+      background-color: #e5e7eb;
+      border: 1.5px solid #6b7280;
+      color: #1f2937;
+      font-weight: 600;
+    }
+    .zone-action {
+      background-color: #e5e7eb;
+      border: 1.5px solid #374151;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    /* Cadres proportionnels pour simulateur 1440x900 (échelle réduite pour affichage tableau comparatif) */
+    .desktop-frame {
+      width: 100%;
+      height: 380px;
+      border: 2px solid #374151;
+      background-color: #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    /* Cadre mobile 390x844 (échelle visuelle adaptée ~300px x 620px) */
+    .mobile-frame {
+      width: 290px;
+      height: 610px;
+      border: 2.5px solid #374151;
+      background-color: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.08);
+      position: relative;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="p-6 lg:p-10 space-y-12">
+
+  <!-- EN-TÊTE PRINCIPAL DE LA PLANCHE -->
+  <header class="max-w-7xl mx-auto border-b-2 border-gray-400 pb-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="inline-block px-3 py-1 bg-gray-200 text-gray-800 text-xs font-semibold uppercase tracking-wider rounded mb-2">
+          Étape 01 — Conception Initiale
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+          Plumbly — Planche de Zoning Fonctionnel
+        </h1>
+        <p class="text-sm text-gray-600 mt-1 max-w-3xl">
+          Définition stricte de la structure et de l'ordonnancement des zones spatiales clés.
+          Aucun détail d'interface, aucun composant décoratif, aucune couleur de marque.
+        </p>
+      </div>
+      <div class="text-right text-xs text-gray-500 font-mono bg-white p-3 border border-gray-300 rounded shadow-sm">
+        <div>Total écrans : 8 schémas fonctionnels</div>
+        <div class="font-semibold text-gray-800">Groupe A : Z01 à Z05 (Desktop)</div>
+        <div class="font-semibold text-gray-800">Groupe B : Z06 à Z08 (Mobile)</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- LÉGENDE DES CONVENTIONS DE ZONING -->
+  <section class="max-w-7xl mx-auto bg-white p-4 rounded-lg border border-gray-300 flex flex-wrap items-center justify-between gap-4 text-xs">
+    <div class="font-bold text-gray-700 uppercase tracking-wide">Conventions de lecture du zoning :</div>
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-5 zone-nav"></div>
+      <span class="text-gray-600">Navigation & Repères fixes</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-5 zone-box solid"></div>
+      <span class="text-gray-600">Contexte / Métadonnées / Filtres</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-5 zone-box dominant"></div>
+      <span class="text-gray-600">Zone de travail prioritaire (Dominante)</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-6 h-5 zone-action"></div>
+      <span class="text-gray-600">Blocs d'actions de décision</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- GROUPE A : COORDINATEUR ET GÉRANT SUR ORDINATEUR (1440 × 900)             -->
+  <!-- ========================================================================= -->
+  <section class="max-w-7xl mx-auto space-y-8">
+    <div class="border-b border-gray-300 pb-3">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 bg-gray-800 text-white text-xs font-bold rounded">GROUPE A</span>
+        <h2 class="text-xl font-bold text-gray-900">Coordinateur et Gérant — Écrans Ordinateur (1440 × 900 px)</h2>
+      </div>
+      <p class="text-xs text-gray-500 mt-1">Structure modulaire avec navigation persistante latérale (ou supérieure standardisée) pour une utilisation bureautique intensive.</p>
+    </div>
+
+    <!-- GRILLE DES ÉCRANS DESKTOP -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+      <!-- Z01 : VUE D'ENSEMBLE -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z01 — Vue d’ensemble</span>
+          <span class="text-xs text-gray-500 font-mono">1440 × 900</span>
+        </div>
+
+        <!-- SCHÉMA Z01 -->
+        <div class="desktop-frame">
+          <!-- Navigation latérale continue -->
+          <div class="w-1/6 h-full zone-nav flex-col justify-between py-4 border-r border-gray-400">
+            <div class="text-[10px] font-bold">Plumbly</div>
+            <div class="space-y-2 w-full px-1">
+              <div class="zone-box solid text-[10px] py-1 bg-white">Accueil (actif)</div>
+              <div class="zone-box text-[10px] py-1">Interventions</div>
+              <div class="zone-box text-[10px] py-1">Planning</div>
+              <div class="zone-box text-[10px] py-1">Équipe</div>
+            </div>
+            <div class="zone-box text-[9px] py-1">Session / Profil</div>
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="w-5/6 h-full p-3 flex flex-col justify-between space-y-2">
+            <!-- En-tête et contexte de date + Actions -->
+            <div class="h-10 flex gap-2">
+              <div class="w-3/4 zone-box solid justify-start px-3">
+                <span class="font-semibold">En-tête et contexte de date</span>
+              </div>
+              <div class="w-1/4 zone-action">
+                <span>Actions principales</span>
+              </div>
+            </div>
+
+            <!-- Indicateurs synthétiques -->
+            <div class="h-14 grid grid-cols-4 gap-2">
+              <div class="zone-box solid">Indicateur 1</div>
+              <div class="zone-box solid">Indicateur 2</div>
+              <div class="zone-box solid">Indicateur 3</div>
+              <div class="zone-box solid">Indicateur 4</div>
+            </div>
+
+            <!-- Double bloc opérationnel central -->
+            <div class="flex-1 grid grid-cols-12 gap-2 min-h-0">
+              <!-- Interventions à traiter (Dominante prioritaire 60%) -->
+              <div class="col-span-7 zone-box dominant flex-col justify-start p-2.5">
+                <div class="w-full flex justify-between border-b border-gray-400 pb-1 mb-2 font-bold text-xs">
+                  <span>Interventions à traiter</span>
+                  <span class="text-[10px] font-normal text-gray-600">(Urgences & Non planifiées)</span>
+                </div>
+                <div class="w-full flex-1 flex flex-col gap-1.5 justify-center">
+                  <div class="zone-box text-[10px] py-2 bg-white">Zone des demandes en attente de validation</div>
+                  <div class="zone-box text-[10px] py-2 bg-white">Zone des alertes d'interventions non pourvues</div>
+                </div>
+              </div>
+
+              <!-- Aperçu des tournées (40%) -->
+              <div class="col-span-5 zone-box solid flex-col justify-start p-2.5">
+                <div class="w-full border-b border-gray-300 pb-1 mb-2 font-bold text-xs text-left">
+                  <span>Aperçu des tournées</span>
+                </div>
+                <div class="w-full flex-1 flex flex-col gap-1.5 justify-center">
+                  <div class="zone-box text-[10px] py-2 bg-white">Avancement de la tournée par plombier</div>
+                  <div class="zone-box text-[10px] py-2 bg-white">Synthèse des clôtures du jour</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-1 space-y-1">
+          <p><strong>Objectif principal :</strong> Fournir au coordinateur une vue immédiate sur la journée pour arbitrer les urgences et suivre la charge des équipes.</p>
+          <p><strong>Justification des zones :</strong> La priorité visuelle est accordée au bloc central « Interventions à traiter » pour agir sans délai sur les blocages, flanqué d'un contrôle direct sur les tournées en cours.</p>
+        </div>
+      </article>
+
+      <!-- Z02 : INTERVENTIONS -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z02 — Interventions</span>
+          <span class="text-xs text-gray-500 font-mono">1440 × 900</span>
+        </div>
+
+        <!-- SCHÉMA Z02 -->
+        <div class="desktop-frame">
+          <!-- Navigation latérale continue -->
+          <div class="w-1/6 h-full zone-nav flex-col justify-between py-4 border-r border-gray-400">
+            <div class="text-[10px] font-bold">Plumbly</div>
+            <div class="space-y-2 w-full px-1">
+              <div class="zone-box text-[10px] py-1">Accueil</div>
+              <div class="zone-box solid text-[10px] py-1 bg-white">Interventions (actif)</div>
+              <div class="zone-box text-[10px] py-1">Planning</div>
+              <div class="zone-box text-[10px] py-1">Équipe</div>
+            </div>
+            <div class="zone-box text-[9px] py-1">Session / Profil</div>
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="w-5/6 h-full p-3 flex flex-col justify-between space-y-2">
+            <!-- Titre et action de création -->
+            <div class="h-10 flex gap-2">
+              <div class="w-3/4 zone-box solid justify-start px-3">
+                <span class="font-semibold">Titre de page (Toutes les interventions)</span>
+              </div>
+              <div class="w-1/4 zone-action">
+                <span>Action de création</span>
+              </div>
+            </div>
+
+            <!-- Recherche et filtres -->
+            <div class="h-12 zone-box solid flex gap-2 p-1.5">
+              <div class="w-2/5 zone-box text-[10px] bg-white">Zone de recherche (ID, client, adresse)</div>
+              <div class="w-1/5 zone-box text-[10px] bg-white">Filtre Statut</div>
+              <div class="w-1/5 zone-box text-[10px] bg-white">Filtre Plombier</div>
+              <div class="w-1/5 zone-box text-[10px] bg-white">Filtre Période</div>
+            </div>
+
+            <!-- Liste des interventions (Dominante) -->
+            <div class="flex-1 zone-box dominant flex-col justify-between p-2.5">
+              <div class="w-full flex justify-between border-b border-gray-400 pb-1 font-bold text-xs">
+                <span>Liste des interventions</span>
+                <span class="text-[10px] font-normal text-gray-600">Format tabulaire / fiches consolidées</span>
+              </div>
+              <div class="w-full flex-1 flex flex-col justify-around py-2 gap-1">
+                <div class="h-6 zone-box text-[9px] bg-white w-full">Zone ligne intervention 1</div>
+                <div class="h-6 zone-box text-[9px] bg-white w-full">Zone ligne intervention 2</div>
+                <div class="h-6 zone-box text-[9px] bg-white w-full">Zone ligne intervention 3</div>
+                <div class="h-6 zone-box text-[9px] bg-white w-full">Zone ligne intervention 4</div>
+                <div class="h-6 zone-box text-[9px] bg-white w-full">Zone ligne intervention 5</div>
+              </div>
+
+              <!-- Navigation entre les résultats -->
+              <div class="w-full h-8 zone-box solid text-[10px] bg-gray-100 flex justify-between px-3">
+                <span>Total résultats & Pagination</span>
+                <span>Navigation entre les résultats (Pages Préc. / Suiv.)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-1 space-y-1">
+          <p><strong>Objectif principal :</strong> Permettre de rechercher, filtrer et explorer l'ensemble des interventions de l'entreprise rapidement.</p>
+          <p><strong>Justification des zones :</strong> La liste occupe plus de 70% de la surface pour faciliter la lecture, surplombée par des filtres rapides et un accès direct au bouton de création.</p>
+        </div>
+      </article>
+
+      <!-- Z03 : CRÉATION D'UNE INTERVENTION -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z03 — Création d’une intervention</span>
+          <span class="text-xs text-gray-500 font-mono">1440 × 900</span>
+        </div>
+
+        <!-- SCHÉMA Z03 -->
+        <div class="desktop-frame">
+          <!-- Navigation latérale continue -->
+          <div class="w-1/6 h-full zone-nav flex-col justify-between py-4 border-r border-gray-400">
+            <div class="text-[10px] font-bold">Plumbly</div>
+            <div class="space-y-2 w-full px-1">
+              <div class="zone-box text-[10px] py-1">Accueil</div>
+              <div class="zone-box solid text-[10px] py-1 bg-white">Interventions (actif)</div>
+              <div class="zone-box text-[10px] py-1">Planning</div>
+              <div class="zone-box text-[10px] py-1">Équipe</div>
+            </div>
+            <div class="zone-box text-[9px] py-1">Session / Profil</div>
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="w-5/6 h-full p-3 flex flex-col justify-between space-y-2">
+            <!-- Titre et retour -->
+            <div class="h-10 zone-box solid justify-start px-3 gap-3">
+              <span class="border border-gray-400 px-2 py-0.5 text-[10px] bg-white font-semibold">Zone Retour</span>
+              <span class="font-bold text-xs">Titre : Création d’une nouvelle intervention</span>
+            </div>
+
+            <!-- Formulaire par grands blocs fonctionnels (Pas de champs individuels) -->
+            <div class="flex-1 grid grid-cols-12 gap-3 min-h-0">
+              <!-- Colonne gauche : Client & Demande (60%) -->
+              <div class="col-span-7 flex flex-col gap-2">
+                <div class="h-1/2 zone-box solid flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Informations client</div>
+                  <div class="flex-1 w-full flex items-center justify-center text-gray-500 text-[10px]">
+                    Zone dédiée à l'identité, coordonnées et adresse du client
+                  </div>
+                </div>
+                <div class="h-1/2 zone-box solid flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Informations d’intervention</div>
+                  <div class="flex-1 w-full flex items-center justify-center text-gray-500 text-[10px]">
+                    Zone dédiée au motif de la panne, niveau d'urgence et consignes d'accès
+                  </div>
+                </div>
+              </div>
+
+              <!-- Colonne droite : Planification & Affectation (40%) -->
+              <div class="col-span-5 zone-box solid flex-col justify-start p-2">
+                <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Planification et affectation</div>
+                <div class="flex-1 w-full flex items-center justify-center text-gray-500 text-[10px] text-center px-4">
+                  Zone dédiée à la sélection de date, créneau horaire et choix du technicien / plombier affecté
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions de validation et d'annulation -->
+            <div class="h-11 zone-box solid flex justify-end gap-3 px-4 bg-gray-100">
+              <div class="w-36 zone-box text-[10px] bg-white">Action d’annulation</div>
+              <div class="w-48 zone-action text-xs">Actions de validation</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-1 space-y-1">
+          <p><strong>Objectif principal :</strong> Permettre au secrétariat ou coordinateur de saisir rapidement un dossier d'intervention sans surcharge cognitive.</p>
+          <p><strong>Justification des zones :</strong> Découpage en 3 grands blocs logiques (Client, Diagnostic technique, Planification) avec barre d'action persistante en pied d'écran pour sécuriser la validation.</p>
+        </div>
+      </article>
+
+      <!-- Z04 : PLANNING ET TOURNÉES -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z04 — Planning et tournées</span>
+          <span class="text-xs text-gray-500 font-mono">1440 × 900</span>
+        </div>
+
+        <!-- SCHÉMA Z04 -->
+        <div class="desktop-frame">
+          <!-- Navigation latérale continue -->
+          <div class="w-1/6 h-full zone-nav flex-col justify-between py-4 border-r border-gray-400">
+            <div class="text-[10px] font-bold">Plumbly</div>
+            <div class="space-y-2 w-full px-1">
+              <div class="zone-box text-[10px] py-1">Accueil</div>
+              <div class="zone-box text-[10px] py-1">Interventions</div>
+              <div class="zone-box solid text-[10px] py-1 bg-white">Planning (actif)</div>
+              <div class="zone-box text-[10px] py-1">Équipe</div>
+            </div>
+            <div class="zone-box text-[9px] py-1">Session / Profil</div>
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="w-5/6 h-full p-3 flex flex-col justify-between space-y-2">
+            <!-- Barre supérieure : Sélection date + Filtres -->
+            <div class="h-11 flex gap-2">
+              <div class="w-1/2 zone-box solid justify-start px-3">
+                <span class="font-semibold text-xs">Sélection de la date (Jour / Semaine / Sélecteur)</span>
+              </div>
+              <div class="w-1/2 zone-box solid justify-start px-3">
+                <span class="text-xs">Filtres (Équipes, secteurs, statuts de tournée)</span>
+              </div>
+            </div>
+
+            <!-- Grille opérationnelle : Demandes à planifier + Planning (Dominant) -->
+            <div class="flex-1 grid grid-cols-12 gap-2 min-h-0">
+              <!-- Demandes à planifier (25%) -->
+              <div class="col-span-3 zone-box solid flex-col justify-start p-2">
+                <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">
+                  Demandes à planifier
+                </div>
+                <div class="w-full flex-1 flex flex-col gap-1 justify-center">
+                  <div class="zone-box text-[9px] bg-white">Zone dossier en attente A</div>
+                  <div class="zone-box text-[9px] bg-white">Zone dossier en attente B</div>
+                  <div class="zone-box text-[9px] bg-white">Zone dossier en attente C</div>
+                </div>
+              </div>
+
+              <!-- Planning des plombiers (Dominante 75%) -->
+              <div class="col-span-9 zone-box dominant flex-col justify-start p-2.5">
+                <div class="w-full flex justify-between border-b border-gray-400 pb-1 mb-1 font-bold text-xs">
+                  <span>Planning des plombiers (Zone dominante)</span>
+                  <span class="text-[10px] font-normal text-gray-600">Axe temporel et colonnes par artisan</span>
+                </div>
+                <div class="w-full flex-1 grid grid-cols-3 gap-2 my-1">
+                  <div class="zone-box text-[10px] bg-white flex-col">Tournée Plombier 1</div>
+                  <div class="zone-box text-[10px] bg-white flex-col">Tournée Plombier 2</div>
+                  <div class="zone-box text-[10px] bg-white flex-col">Tournée Plombier 3</div>
+                </div>
+                <!-- Zone d'affectation ou replanification -->
+                <div class="w-full h-8 zone-action text-[10px]">
+                  Zone d’affectation ou de replanification (Drag & Drop / Réassignation directe)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-1 space-y-1">
+          <p><strong>Objectif principal :</strong> Offrir une grille claire et sans surcharge pour distribuer les rendez-vous et ajuster les créneaux en direct.</p>
+          <p><strong>Justification des zones :</strong> Le planning occupe 75% de l'espace visuel utile pour un confort de lecture optimal, alimenté par la réserve latérale des demandes non affectées.</p>
+        </div>
+      </article>
+
+      <!-- Z05 : DÉTAIL D'UNE INTERVENTION (Pleine largeur sur la grille) -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4 lg:col-span-2">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z05 — Détail d’une intervention</span>
+          <span class="text-xs text-gray-500 font-mono">1440 × 900</span>
+        </div>
+
+        <!-- SCHÉMA Z05 -->
+        <div class="desktop-frame" style="height: 420px;">
+          <!-- Navigation latérale continue -->
+          <div class="w-1/6 h-full zone-nav flex-col justify-between py-4 border-r border-gray-400">
+            <div class="text-[10px] font-bold">Plumbly</div>
+            <div class="space-y-2 w-full px-1">
+              <div class="zone-box text-[10px] py-1">Accueil</div>
+              <div class="zone-box solid text-[10px] py-1 bg-white">Interventions (actif)</div>
+              <div class="zone-box text-[10px] py-1">Planning</div>
+              <div class="zone-box text-[10px] py-1">Équipe</div>
+            </div>
+            <div class="zone-box text-[9px] py-1">Session / Profil</div>
+          </div>
+
+          <!-- Contenu principal -->
+          <div class="w-5/6 h-full p-3 flex flex-col justify-between space-y-2">
+            <!-- En-tête : Identification & statut + Actions de gestion -->
+            <div class="h-12 flex gap-3">
+              <div class="w-3/4 zone-box dominant justify-between px-3">
+                <span class="font-bold text-xs">Identification et statut de l’intervention (ex. Réf #IT-904 — En cours)</span>
+                <span class="zone-box text-[10px] py-0.5 bg-white">Repère de statut</span>
+              </div>
+              <div class="w-1/4 zone-action">
+                <span>Actions de gestion (Modifier, Réassigner, Clôturer)</span>
+              </div>
+            </div>
+
+            <!-- Corps de la fiche : 3 Colonnes fonctionnelles -->
+            <div class="flex-1 grid grid-cols-12 gap-3 min-h-0">
+              <!-- Colonne 1 : Client & Description (38%) -->
+              <div class="col-span-5 flex flex-col gap-2">
+                <div class="h-1/2 zone-box solid flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Informations client et adresse</div>
+                  <div class="flex-1 flex items-center text-[10px] text-gray-500">Zone coordonnées, contact sur site, code accès</div>
+                </div>
+                <div class="h-1/2 zone-box solid flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Description de la demande</div>
+                  <div class="flex-1 flex items-center text-[10px] text-gray-500">Zone nature du dépannage, symptômes et consignes</div>
+                </div>
+              </div>
+
+              <!-- Colonne 2 : Planification & Plombier (27%) -->
+              <div class="col-span-3 flex flex-col gap-2">
+                <div class="h-full zone-box solid flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Planification et plombier affecté</div>
+                  <div class="flex-1 flex flex-col justify-around w-full py-2">
+                    <div class="zone-box text-[9px] bg-white py-1">Date & Créneau horaire</div>
+                    <div class="zone-box text-[9px] bg-white py-1">Plombier en charge</div>
+                    <div class="zone-box text-[9px] bg-white py-1">Temps estimé vs réel</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Colonne 3 : Compte rendu & Historique (35%) -->
+              <div class="col-span-4 flex flex-col gap-2">
+                <div class="h-3/5 zone-box dominant flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Compte rendu</div>
+                  <div class="flex-1 flex items-center text-[10px] text-gray-500 text-center">
+                    Zone des observations techniques, travaux réalisés et validation de fin
+                  </div>
+                </div>
+                <div class="h-2/5 zone-box solid flex-col justify-start p-2">
+                  <div class="w-full text-left font-bold text-xs border-b border-gray-300 pb-1 mb-1">Historique des actions</div>
+                  <div class="flex-1 flex items-center text-[9px] text-gray-500">Traçabilité des étapes et modifications</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-1 space-y-1">
+          <p><strong>Objectif principal :</strong> Centraliser toutes les facettes d'un dossier (contexte client, planification et retour terrain) sur un seul écran.</p>
+          <p><strong>Justification des zones :</strong> Distribution horizontale équilibrée garantissant la consultation simultanée du diagnostic d'origine et du compte rendu rédigé par le technicien.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- GROUPE B : PLOMBIER SUR MOBILE (390 × 844)                               -->
+  <!-- ========================================================================= -->
+  <section class="max-w-7xl mx-auto space-y-8 pt-6 border-t-2 border-gray-400">
+    <div class="border-b border-gray-300 pb-3">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 bg-gray-800 text-white text-xs font-bold rounded">GROUPE B</span>
+        <h2 class="text-xl font-bold text-gray-900">Plombier — Écrans Mobile (390 × 844 px)</h2>
+      </div>
+      <p class="text-xs text-gray-500 mt-1">Structure verticale optimisée pour une manipulation rapide d'une seule main en mobilité et sur le chantier.</p>
+    </div>
+
+    <!-- GRILLE DES ÉCRANS MOBILE -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+      <!-- Z06 : MA TOURNÉE -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4 flex flex-col justify-between">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z06 — Ma tournée</span>
+          <span class="text-xs text-gray-500 font-mono">390 × 844</span>
+        </div>
+
+        <!-- SCHÉMA MOBILE Z06 -->
+        <div class="mobile-frame">
+          <!-- Barre d'état système & En-tête et date -->
+          <div class="h-16 zone-box solid rounded-none border-t-0 border-x-0 flex-col justify-center px-3 bg-gray-100">
+            <div class="text-[9px] text-gray-500">Plumbly Mobile</div>
+            <div class="font-bold text-xs text-gray-900">En-tête et date du jour</div>
+          </div>
+
+          <!-- Résumé de la journée -->
+          <div class="h-14 mx-3 my-2 zone-box solid flex justify-between px-3 text-[10px]">
+            <span>Résumé de la journée</span>
+            <span class="font-semibold">(Ex: 4 prévues / 1 clôturée)</span>
+          </div>
+
+          <!-- Liste chronologique des interventions (Dominante) -->
+          <div class="flex-1 mx-3 mb-2 zone-box dominant flex-col justify-start p-2 overflow-hidden">
+            <div class="w-full text-left font-bold text-xs border-b border-gray-400 pb-1 mb-2">
+              Liste chronologique des interventions (Dominante)
+            </div>
+            <div class="w-full flex-1 flex flex-col gap-2 justify-around">
+              <div class="zone-box text-[10px] bg-white py-3 border-l-4 border-l-gray-700">
+                08:30 — Étape 1 (En cours)
+              </div>
+              <div class="zone-box text-[10px] bg-white py-3">
+                10:30 — Étape 2 (À venir)
+              </div>
+              <div class="zone-box text-[10px] bg-white py-3">
+                14:00 — Étape 3 (À venir)
+              </div>
+              <div class="zone-box text-[10px] bg-white py-3">
+                16:15 — Étape 4 (À venir)
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation mobile standardisée (bas d'écran) -->
+          <div class="h-14 zone-nav rounded-none border-b-0 border-x-0 flex justify-around items-center px-2">
+            <span class="zone-box text-[9px] py-1 px-2 bg-white font-bold">Ma tournée</span>
+            <span class="text-[9px]">Historique</span>
+            <span class="text-[9px]">Mon profil</span>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-2 space-y-1">
+          <p><strong>Objectif principal :</strong> Donner au technicien son ordre de marche immédiat dès la prise de poste.</p>
+          <p><strong>Justification des zones :</strong> La liste chronologique occupe la quasi-totalité de l'écran pour accéder en un geste au prochain rendez-vous sans distraction.</p>
+        </div>
+      </article>
+
+      <!-- Z07 : DÉTAIL D'UNE INTERVENTION -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4 flex flex-col justify-between">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z07 — Détail d’une intervention</span>
+          <span class="text-xs text-gray-500 font-mono">390 × 844</span>
+        </div>
+
+        <!-- SCHÉMA MOBILE Z07 -->
+        <div class="mobile-frame">
+          <!-- Retour et identification -->
+          <div class="h-14 zone-box solid rounded-none border-t-0 border-x-0 flex justify-between px-3 bg-gray-100">
+            <span class="zone-box text-[9px] py-0.5 px-2 bg-white">← Retour tournée</span>
+            <span class="font-bold text-xs">Identification (#IT-904)</span>
+          </div>
+
+          <!-- Corps déroulant avec les blocs d'information -->
+          <div class="flex-1 p-3 flex flex-col gap-2 overflow-hidden">
+            <!-- Statut et créneau -->
+            <div class="h-11 zone-box dominant text-[10px] flex justify-between px-3">
+              <span>Statut : En cours</span>
+              <span class="font-semibold">Créneau : 08:30 - 10:00</span>
+            </div>
+
+            <!-- Client et coordonnées -->
+            <div class="h-16 zone-box solid flex-col justify-start p-1.5 text-left">
+              <span class="font-bold text-[10px] border-b border-gray-300 pb-0.5 mb-1 w-full">Client et coordonnées</span>
+              <span class="text-[9px] text-gray-500">Nom client & zone d'appel téléphonique rapide</span>
+            </div>
+
+            <!-- Adresse -->
+            <div class="h-16 zone-box solid flex-col justify-start p-1.5 text-left">
+              <span class="font-bold text-[10px] border-b border-gray-300 pb-0.5 mb-1 w-full">Adresse</span>
+              <span class="text-[9px] text-gray-500">Localisation, digicode, étage et consignes d'accès</span>
+            </div>
+
+            <!-- Description de la demande -->
+            <div class="flex-1 zone-box solid flex-col justify-start p-1.5 text-left">
+              <span class="font-bold text-[10px] border-b border-gray-300 pb-0.5 mb-1 w-full">Description de la demande</span>
+              <span class="text-[9px] text-gray-500">Détail du problème signalé par le client / coordinateur</span>
+            </div>
+
+            <!-- Action principale (Fixée au pouce) -->
+            <div class="h-12 zone-action text-xs font-bold shadow-sm">
+              Action principale (Démarrer / Remplir compte rendu)
+            </div>
+          </div>
+
+          <!-- Navigation mobile standardisée (bas d'écran) -->
+          <div class="h-12 zone-nav rounded-none border-b-0 border-x-0 flex justify-around items-center px-2">
+            <span class="text-[9px]">Ma tournée</span>
+            <span class="text-[9px]">Historique</span>
+            <span class="text-[9px]">Mon profil</span>
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-2 space-y-1">
+          <p><strong>Objectif principal :</strong> Fournir au plombier toutes les informations pratiques pour arriver sur place et exécuter le dépannage.</p>
+          <p><strong>Justification des zones :</strong> Priorité à l'adresse et aux coordonnées client en tête, complétée par un bouton d'action principal ancré en bas de viewport.</p>
+        </div>
+      </article>
+
+      <!-- Z08 : COMPTE RENDU -->
+      <article class="bg-white p-5 rounded-lg border border-gray-300 space-y-4 flex flex-col justify-between">
+        <div class="flex justify-between items-baseline border-b border-gray-200 pb-2">
+          <span class="text-sm font-bold tracking-wide text-gray-900">ÉCRAN Z08 — Compte rendu</span>
+          <span class="text-xs text-gray-500 font-mono">390 × 844</span>
+        </div>
+
+        <!-- SCHÉMA MOBILE Z08 -->
+        <div class="mobile-frame">
+          <!-- Retour et rappel de l’intervention -->
+          <div class="h-14 zone-box solid rounded-none border-t-0 border-x-0 flex justify-between px-3 bg-gray-100">
+            <span class="zone-box text-[9px] py-0.5 px-2 bg-white">← Annuler</span>
+            <span class="font-bold text-xs">Rappel intervention #IT-904</span>
+          </div>
+
+          <!-- Corps du formulaire de fin d'intervention -->
+          <div class="flex-1 p-3 flex flex-col gap-2 overflow-hidden">
+            <!-- Saisie du compte rendu (Dominante) -->
+            <div class="flex-1 zone-box dominant flex-col justify-start p-2 text-left">
+              <span class="font-bold text-xs border-b border-gray-400 pb-1 mb-1 w-full">
+                Saisie du compte rendu (Dominante)
+              </span>
+              <div class="flex-1 flex items-center justify-center text-center text-gray-500 text-[10px] px-2">
+                Zone dédiée à la description des actions réalisées et pièces remplacées
+              </div>
+            </div>
+
+            <!-- Observations complémentaires -->
+            <div class="h-28 zone-box solid flex-col justify-start p-2 text-left">
+              <span class="font-bold text-xs border-b border-gray-300 pb-1 mb-1 w-full">
+                Observations complémentaires
+              </span>
+              <div class="flex-1 flex items-center justify-center text-center text-gray-500 text-[10px]">
+                Zone pour remarques sur l'état général de l'installation ou suite à donner
+              </div>
+            </div>
+
+            <!-- Actions d’enregistrement et de clôture -->
+            <div class="space-y-1.5 pt-1">
+              <div class="h-11 zone-action text-xs font-bold">
+                Actions d’enregistrement et de clôture
+              </div>
+              <div class="h-8 zone-box text-[10px] bg-white">
+                Enregistrer en brouillon
+              </div>
+            </div>
+          </div>
+
+          <!-- Pas de barre de navigation basse afin de focaliser l'artisan sur la validation -->
+          <div class="h-6 bg-gray-200 flex items-center justify-center text-[8px] text-gray-500">
+            Espace système sécurisé
+          </div>
+        </div>
+
+        <!-- JUSTIFICATION SOUS L'ÉCRAN -->
+        <div class="text-xs text-gray-600 pt-2 space-y-1">
+          <p><strong>Objectif principal :</strong> Permettre une clôture rapide et exhaustive de l'intervention directement depuis le véhicule ou chez le client.</p>
+          <p><strong>Justification des zones :</strong> Focalisation maximale sur la zone de saisie textuelle et verrouillage de l'action de clôture pour éviter toute perte de traçabilité.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- PIED DE PAGE FORMEL DE LIVRABLE -->
+  <footer class="max-w-7xl mx-auto border-t border-gray-300 pt-4 pb-8 flex flex-col md:flex-row justify-between text-xs text-gray-500">
+    <div>Plumbly — Architecture de l'information • Étape 1 : Zoning validé</div>
+    <div class="mt-2 md:mt-0 font-medium">Prochaine étape programmée : Wireframes structurels détaillés (Étape 2)</div>
+  </footer>
+
+</body>
+</html>

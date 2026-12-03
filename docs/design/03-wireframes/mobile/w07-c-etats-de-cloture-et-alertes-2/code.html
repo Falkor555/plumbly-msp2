@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style></head><body class="bg-neutral-100 font-['Inter'] text-[14px] leading-5 text-neutral-900 antialiased"><header class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-md border-b border-neutral-300 pt-safe"><div class="h-14 px-4 flex items-center justify-between"><div class="flex items-center gap-2"><button aria-label="Retour" class="w-10 h-10 -ml-1 flex items-center justify-center text-neutral-800 hover:text-neutral-950 transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back</span></button><div><h1 class="font-['Plus_Jakarta_Sans'] font-semibold text-[16px] leading-tight text-neutral-900">Rapport Clôture</h1><p class="text-[11px] font-medium text-neutral-500 font-mono">#IT-904 • État Wireframe</p></div></div><div class="w-8 h-8 rounded-full bg-neutral-900 flex items-center justify-center text-white text-[12px] font-medium font-mono">OP</div></div></header><main class="flex flex-col relative w-full px-4 pt-16 pb-safe bg-neutral-100 min-h-screen"><div class="flex flex-col w-full pb-10 gap-5">
+<!-- 1. Entête de référence spécifiée -->
+<section class="flex flex-col gap-1.5 pt-3">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-600 bg-neutral-200/80 px-2 py-0.5 rounded border border-neutral-300">Wireframe Spécification UX</span>
+<span class="text-[11px] font-mono text-neutral-500">390×844px • Strict N&amp;B</span>
+</div>
+<div class="flex flex-col mt-0.5">
+<h2 class="font-['Plus_Jakarta_Sans'] text-[18px] leading-snug font-bold text-neutral-950">W07-C — États de clôture &amp; Alerte de départ</h2>
+<p class="text-[12px] text-neutral-600 leading-normal">Validation technique, gestion des erreurs et protection contre la perte de données.</p>
+</div>
+<!-- Switcher interactif d'onglets pour parcourir les 4 modules -->
+<div class="grid grid-cols-4 gap-1 p-1 bg-neutral-200 rounded-lg mt-2 border border-neutral-300" role="tablist">
+<button class="py-1.5 text-center text-[11px] rounded bg-white text-neutral-950 shadow-sm font-semibold transition-all border border-neutral-300/80" id="tab-state-1" onclick="switchState('state-1')">
+  1. Transit
+</button>
+<button class="py-1.5 text-center text-[11px] rounded text-neutral-600 hover:text-neutral-900 font-medium transition-all" id="tab-state-2" onclick="switchState('state-2')">
+  2. Succès
+</button>
+<button class="py-1.5 text-center text-[11px] rounded text-neutral-600 hover:text-neutral-900 font-medium transition-all" id="tab-state-3" onclick="switchState('state-3')">
+  3. Échec
+</button>
+<button class="py-1.5 text-center text-[11px] rounded text-neutral-600 hover:text-neutral-900 font-medium transition-all" id="tab-state-4" onclick="switchState('state-4')">
+  4. Départ
+</button>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- 2. PREMIER ÉTAT : ENREGISTREMENT EN COURS (Anti-rebond) -->
+<!-- ======================================================== -->
+<section class="flex flex-col gap-3" id="state-1">
+<div class="flex items-center justify-between bg-neutral-200 px-3 py-2 rounded border border-neutral-300">
+<span class="text-[11px] font-mono uppercase tracking-wider text-neutral-900 font-bold">1. ENREGISTREMENT EN COURS (Anti-rebond)</span>
+<span class="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-900 text-white rounded">BLOQUANT</span>
+</div>
+<!-- Simulation mobile fil de fer neutre -->
+<div class="relative w-full rounded-xl bg-neutral-50 border-2 border-neutral-300 p-4 min-h-[460px] flex flex-col justify-between overflow-hidden shadow-sm">
+<!-- Arrière-plan estompé simulant le rapport sous la modale -->
+<div aria-hidden="true" class="opacity-20 pointer-events-none flex flex-col gap-2.5 select-none filter blur-[0.5px]">
+<div class="flex justify-between items-center bg-white p-2.5 rounded border border-neutral-300">
+<span class="text-[12px] font-semibold text-neutral-900">Intervention #IT-904</span>
+<span class="text-[10px] bg-neutral-200 px-2 py-0.5 rounded text-neutral-700 font-mono">STATUT : EN COURS</span>
+</div>
+<div class="bg-white p-3 rounded border border-neutral-300 flex flex-col gap-2">
+<div class="h-3 w-1/3 bg-neutral-300 rounded"></div>
+<div class="h-16 w-full bg-neutral-200 rounded"></div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div class="h-12 bg-white rounded border border-neutral-300"></div>
+<div class="h-12 bg-white rounded border border-neutral-300"></div>
+</div>
+<div class="h-10 bg-neutral-300 rounded mt-1"></div>
+</div>
+<!-- Boîte / vue modale de transmission avec indicateur neutre -->
+<div class="absolute inset-0 bg-neutral-900/60 flex items-center justify-center p-4 backdrop-blur-[2px]">
+<div class="w-full bg-white p-5 rounded-xl border border-neutral-400 shadow-xl flex flex-col items-center text-center gap-3.5">
+<!-- Indicateur neutre (sablier / loader neutre) -->
+<div class="w-14 h-14 rounded-full bg-neutral-100 border border-neutral-300 flex items-center justify-center text-neutral-900">
+<span class="material-symbols-outlined text-[30px] animate-spin">progress_activity</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-['Plus_Jakarta_Sans'] font-bold text-[16px] text-neutral-950">Transmission en cours...</h3>
+<p class="text-[12px] text-neutral-600 leading-relaxed">Chiffrement du compte rendu et synchronisation avec le serveur central.</p>
+</div>
+<!-- Barre d'avancement neutre -->
+<div class="w-full bg-neutral-200 rounded-full h-1.5 overflow-hidden border border-neutral-300">
+<div class="bg-neutral-900 h-full w-2/3 rounded-full animate-pulse"></div>
+</div>
+<!-- Bouton principal désactivé -->
+<button class="w-full h-11 bg-neutral-200 border border-neutral-300 text-neutral-500 font-semibold text-[13px] rounded flex items-center justify-center gap-2 cursor-not-allowed select-none" disabled="">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+Enregistrement en cours...
+</button>
+<div class="flex flex-col gap-0.5 pt-0.5">
+<p class="text-[11px] font-semibold text-neutral-700">Action temporairement indisponible • Aucune seconde confirmation possible</p>
+<span class="text-[10px] text-neutral-500">Empêche les clics multiples ou les soumissions concurrentes.</span>
+</div>
+</div>
+</div>
+<!-- Note bas de composant -->
+<div class="mt-auto bg-white border border-neutral-300 p-2.5 rounded">
+<p class="text-[11px] text-neutral-600 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-neutral-900">shield</span>
+Sécurité : thread verrouillé et protection contre les requêtes multiples (anti-rebond).
+</p>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- 3. DEUXIÈME ÉTAT : SUCCÈS -->
+<!-- ======================================================== -->
+<section class="hidden flex flex-col gap-3" id="state-2">
+<div class="flex items-center justify-between bg-neutral-200 px-3 py-2 rounded border border-neutral-300">
+<span class="text-[11px] font-mono uppercase tracking-wider text-neutral-900 font-bold">2. SUCCÈS DE CLÔTURE</span>
+<span class="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-800 text-white rounded">VALIDÉ</span>
+</div>
+<div class="bg-white p-5 rounded-xl border-2 border-neutral-300 flex flex-col items-center text-center gap-4 shadow-sm">
+<!-- Icône de validation neutre (coche) -->
+<div class="w-16 h-16 rounded-full bg-neutral-100 border-2 border-neutral-900 flex items-center justify-center text-neutral-900">
+<span class="material-symbols-outlined text-[36px]">check</span>
+</div>
+<div class="flex flex-col gap-1.5 max-w-xs">
+<div class="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 bg-neutral-100 border border-neutral-300 rounded self-center">
+<span class="w-2 h-2 rounded-full bg-neutral-900"></span>
+<span class="text-[10px] font-mono font-bold tracking-wider text-neutral-800 uppercase">STATUT : CLÔTURÉE</span>
+</div>
+<h3 class="font-['Plus_Jakarta_Sans'] font-bold text-[18px] text-neutral-950 mt-1">Intervention terminée</h3>
+<p class="text-[13px] text-neutral-600 leading-relaxed">
+Le compte rendu d'intervention #IT-904 a été transmis avec succès.
+</p>
+</div>
+<!-- Récapitulatif neutre en fil de fer -->
+<div class="w-full bg-neutral-50 p-3 rounded-lg border border-neutral-300 flex flex-col gap-2 text-left font-mono text-[11px]">
+<div class="flex justify-between items-center border-b border-neutral-200 pb-1.5">
+<span class="text-neutral-500 uppercase">Intervention</span>
+<span class="text-neutral-900 font-semibold">#IT-904</span>
+</div>
+<div class="flex justify-between items-center border-b border-neutral-200 pb-1.5">
+<span class="text-neutral-500 uppercase">Horodatage clôture</span>
+<span class="text-neutral-900">Aujourd'hui, 10:14:22</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-neutral-500 uppercase">Accusé régie</span>
+<span class="text-neutral-900 font-semibold">ACK-200 OK</span>
+</div>
+</div>
+<!-- Action principale : accès tournée actualisée W05-B -->
+<div class="w-full pt-1 flex flex-col gap-2">
+<button class="w-full h-11 bg-neutral-900 text-white font-semibold text-[13px] rounded flex items-center justify-center gap-2 hover:bg-neutral-800 active:bg-neutral-950 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">route</span>
+Accéder à la tournée actualisée
+</button>
+<span class="text-[11px] text-neutral-500 font-mono">Redirection automatique vers l'écran W05-B</span>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- 4. TROISIÈME ÉTAT : ÉCHEC D'ENREGISTREMENT -->
+<!-- ======================================================== -->
+<section class="hidden flex flex-col gap-3" id="state-3">
+<div class="flex items-center justify-between bg-neutral-200 px-3 py-2 rounded border border-neutral-300">
+<span class="text-[11px] font-mono uppercase tracking-wider text-neutral-900 font-bold">3. ÉCHEC D'ENREGISTREMENT</span>
+<span class="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-700 text-white rounded">EN COURS</span>
+</div>
+<div class="flex flex-col gap-3.5 bg-white p-4 rounded-xl border-2 border-neutral-300 shadow-sm">
+<!-- Statut toujours « EN COURS » -->
+<div class="flex items-center justify-between bg-neutral-100 p-2.5 rounded border border-neutral-300">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-neutral-700">description</span>
+<span class="text-[12px] font-semibold text-neutral-900">Intervention #IT-904</span>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-0.5 bg-neutral-200 border border-neutral-300 rounded">
+<span class="w-2 h-2 rounded-full bg-neutral-900"></span>
+<span class="text-[10px] font-mono font-bold text-neutral-900 uppercase">STATUT : EN COURS</span>
+</div>
+</div>
+<!-- Message d'alerte strict en fil de fer -->
+<div class="p-3.5 bg-neutral-100 border-2 border-neutral-900 rounded-lg flex flex-col gap-1.5">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-neutral-950 shrink-0 mt-0.5">error_outline</span>
+<div class="flex flex-col gap-1">
+<h4 class="text-[13px] font-bold text-neutral-950">L’enregistrement a échoué.</h4>
+<p class="text-[12px] text-neutral-800 leading-snug">
+Votre saisie est conservée dans cette page. Réessayez avant de la quitter.
+</p>
+</div>
+</div>
+</div>
+<!-- Contenu préservé visualisé -->
+<div class="flex flex-col gap-1 bg-neutral-50 p-2.5 rounded border border-neutral-200">
+<div class="flex justify-between items-center text-[10px] text-neutral-500 font-mono">
+<span>DONNÉES EN MÉMOIRE LOCALE ACTIVE</span>
+<span>284 CARACTÈRES SAUVEGARDÉS</span>
+</div>
+<p class="p-2 bg-white rounded border border-neutral-300 text-[12px] text-neutral-800 italic leading-snug">
+« Remplacement du joint de culasse sur la colonne montante effectué. Test de pression nominal à 3.4 bars validé. Aucune fuite constatée. »
+</p>
+</div>
+<!-- Mention explicite réglementaire -->
+<div class="p-2.5 bg-neutral-100 border border-neutral-300 rounded flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-neutral-800 shrink-0 mt-0.5">warning</span>
+<p class="text-[11px] text-neutral-700 leading-tight">
+<strong>Ne ferme pas l'application •</strong> Aucune conservation promise après fermeture ou rechargement de page.
+</p>
+</div>
+<!-- Actions : Réessayer + Revenir à la saisie -->
+<div class="flex flex-col gap-2 pt-1">
+<button class="w-full h-11 bg-neutral-900 text-white font-semibold text-[13px] rounded flex items-center justify-center gap-2 hover:bg-neutral-800 active:bg-neutral-950 transition-colors">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+Réessayer
+</button>
+<button class="w-full h-11 bg-white text-neutral-900 border-2 border-neutral-900 font-semibold text-[13px] rounded flex items-center justify-center gap-2 hover:bg-neutral-100 transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+Revenir à la saisie
+</button>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- 5. QUATRIÈME ENCADRÉ : CONFIRMATION DE DÉPART SANS SAUVEGARDE -->
+<!-- ======================================================== -->
+<section class="hidden flex flex-col gap-3" id="state-4">
+<div class="flex items-center justify-between bg-neutral-200 px-3 py-2 rounded border border-neutral-300">
+<span class="text-[11px] font-mono uppercase tracking-wider text-neutral-900 font-bold">4. CONFIRMATION DE DÉPART SANS SAUVEGARDE</span>
+<span class="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-900 text-white rounded">GARDE-FOU</span>
+</div>
+<!-- Boîte d'interception modale -->
+<div class="bg-white p-5 rounded-xl border-2 border-neutral-900 shadow-md flex flex-col gap-4">
+<!-- Titre d'alerte et message strict -->
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-neutral-100 border border-neutral-400 flex items-center justify-center shrink-0 text-neutral-900">
+<span class="material-symbols-outlined text-[24px]">priority_high</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-['Plus_Jakarta_Sans'] font-bold text-[16px] text-neutral-950">Quitter le compte rendu ?</h3>
+<p class="text-[13px] text-neutral-700 leading-snug">
+Vous avez des modifications non enregistrées.
+</p>
+</div>
+</div>
+<!-- Détail des modifications qui seront perdues -->
+<div class="bg-neutral-50 p-3 rounded-lg border border-neutral-300 flex flex-col gap-2">
+<span class="text-[10px] font-mono uppercase font-bold text-neutral-500">Données non persistées</span>
+<ul class="flex flex-col gap-1.5 text-neutral-800 text-[12px]">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-neutral-500">cancel</span>
+Rapport de clôture technique (saisi non validé)
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-neutral-500">cancel</span>
+Horodatage de fin d'opération
+</li>
+</ul>
+</div>
+<!-- Deux boutons d'action exclusifs -->
+<div class="flex flex-col gap-2 pt-1">
+<!-- Bouton secondaire : Continuer la saisie -->
+<button class="w-full h-11 bg-neutral-900 text-white font-semibold text-[13px] rounded flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+Continuer la saisie
+</button>
+<!-- Bouton d'alerte : Quitter sans enregistrer -->
+<button class="w-full h-11 bg-white text-neutral-900 border-2 border-neutral-400 hover:border-neutral-900 font-semibold text-[13px] rounded flex items-center justify-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+Quitter sans enregistrer
+</button>
+</div>
+<div class="text-center pt-1 border-t border-neutral-200">
+<span class="text-[11px] text-neutral-500 font-mono">Déclenchement : bouton retour en-tête ou swipe arrière système</span>
+</div>
+</div>
+</section>
+<!-- Matrice récapitulative neutre des règles de conception -->
+<section class="flex flex-col gap-2 p-3.5 bg-white border border-neutral-300 rounded-xl">
+<div class="flex items-center gap-2 border-b border-neutral-200 pb-2">
+<span class="material-symbols-outlined text-[18px] text-neutral-900">checklist</span>
+<h4 class="font-['Plus_Jakarta_Sans'] font-bold text-[13px] text-neutral-900">Synthèse technique du parcours de clôture</h4>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+<div class="p-2 bg-neutral-50 rounded border border-neutral-200 flex flex-col gap-0.5">
+<span class="font-bold text-neutral-900 font-mono">1. Verrouillage</span>
+<p class="text-neutral-600">Désactivation immédiate des boutons dès le premier clic.</p>
+</div>
+<div class="p-2 bg-neutral-50 rounded border border-neutral-200 flex flex-col gap-0.5">
+<span class="font-bold text-neutral-900 font-mono">2. Succès</span>
+<p class="text-neutral-600">Confirmation explicite + lien direct vers la tournée W05-B.</p>
+</div>
+<div class="p-2 bg-neutral-50 rounded border border-neutral-200 flex flex-col gap-0.5">
+<span class="font-bold text-neutral-900 font-mono">3. Échec</span>
+<p class="text-neutral-600">Statut conservé à EN COURS, saisie intacte, interdiction de fermer.</p>
+</div>
+<div class="p-2 bg-neutral-50 rounded border border-neutral-200 flex flex-col gap-0.5">
+<span class="font-bold text-neutral-900 font-mono">4. Alerte</span>
+<p class="text-neutral-600">Dialogue bloquant lors d'une tentative de navigation retour.</p>
+</div>
+</div>
+</section>
+</div>
+<!-- Script de bascule des 4 modules de spécification -->
+<script>
+  function switchState(targetStateId) {
+    const states = ['state-1', 'state-2', 'state-3', 'state-4'];
+    
+    states.forEach(stateId => {
+      const el = document.getElementById(stateId);
+      const tab = document.getElementById('tab-' + stateId);
+      
+      if (stateId === targetStateId) {
+        el.classList.remove('hidden');
+        tab.className = 'py-1.5 text-center text-[11px] rounded bg-white text-neutral-950 shadow-sm font-semibold transition-all border border-neutral-300/80';
+      } else {
+        el.classList.add('hidden');
+        tab.className = 'py-1.5 text-center text-[11px] rounded text-neutral-600 hover:text-neutral-900 font-medium transition-all';
+      }
+    });
+  }
+</script>
+</main></body></html>

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Plumbly — Planche de Zoning Épuré (Z01 à Z08 + Z01-B)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f3f5;
+      color: #1e293b;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .zone-box {
+      border: 1px solid #94a3b8;
+      background-color: #ffffff;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      box-sizing: border-box;
+      transition: all 0.15s ease;
+    }
+    .zone-dominant {
+      background-color: #e2e8f0;
+      border: 2px solid #475569;
+      font-weight: 600;
+    }
+    .zone-nav {
+      background-color: #f8fafc;
+      border: 1px dashed #64748b;
+    }
+    .zone-action {
+      background-color: #f1f5f9;
+      border: 1.5px solid #334155;
+    }
+    .zone-drawer {
+      background-color: #f8fafc;
+      border: 2px solid #0f172a;
+    }
+  </style>
+</head>
+<body class="p-6 md:p-10 max-w-[1600px] mx-auto">
+<!-- EN-TÊTE DE LA PLANCHE -->
+<header class="bg-white rounded-lg border border-slate-300 p-6 mb-8 shadow-sm">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5 mb-5">
+<div>
+<div class="flex items-center gap-3">
+<span class="text-xs uppercase tracking-wider font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded border border-slate-300">Étape 01 — Conception Fonctionnelle</span>
+<span class="text-xs text-slate-500">Niveau d'Abstraction Macro V3</span>
+</div>
+<h1 class="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 mt-2">Plumbly — Planche de Zoning Épuré (Z01 à Z08 + Z01-B)</h1>
+<p class="text-sm text-slate-600 mt-1 max-w-3xl">
+          Découpage spatial macro des écrans de l'application (Coordinateur sur ordinateur 1440×900 et Plombier sur smartphone 390×844). Schématisation stricte en niveaux de gris sans composants graphiques, sans faux formulaires ni détails de dossiers individuels.
+        </p>
+</div>
+<div class="text-right flex md:flex-col justify-between items-end gap-1">
+<span class="text-xs text-slate-500">Périmètre :</span>
+<span class="text-sm font-semibold text-slate-800">9 Écrans (Z01 à Z08 + Z01-B)</span>
+<span class="text-xs text-slate-400">Sans devis, facturation, stock ni géoloc live</span>
+</div>
+</div>
+<!-- CONVENTIONS & LÉGENDE -->
+<div class="flex flex-wrap items-center gap-6 text-xs text-slate-600">
+<span class="font-bold text-slate-800 uppercase tracking-wide">Conventions de zonage :</span>
+<div class="flex items-center gap-2">
+<div class="w-4 h-4 bg-[#e2e8f0] border-2 border-[#475569] rounded"></div>
+<span>Zone de travail dominante (cœur de la tâche)</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-4 h-4 bg-[#f8fafc] border border-dashed border-[#64748b] rounded"></div>
+<span>Navigation &amp; repères stables</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-4 h-4 bg-white border border-[#94a3b8] rounded"></div>
+<span>Contexte / Métadonnées / Filtres</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-4 h-4 bg-[#f1f5f9] border border-slate-700 rounded"></div>
+<span>Zone d'actions principales</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-4 h-4 bg-[#f8fafc] border-2 border-slate-900 rounded"></div>
+<span>Volet contextuel (Drawer)</span>
+</div>
+</div>
+</header>
+<!-- SECTION 1 : ARBORESCENCE & PARCOURS -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+<!-- ARBORESCENCE PROPOSÉE -->
+<div class="bg-white rounded-lg border border-slate-300 p-6 shadow-sm">
+<div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+<h2 class="text-base font-bold text-slate-900 uppercase tracking-wider">1. Proposition d'Arborescence par Rôle</h2>
+<span class="text-xs text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-300 font-medium">À valider</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+<div class="border border-slate-200 rounded p-4 bg-slate-50">
+<div class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            Coordinateur / Gérant (Desktop)
+          </div>
+<p class="text-slate-500 mb-3 text-[11px]">Objectif : arbitrage rapide et réaffectation continue.</p>
+<ul class="space-y-1.5 font-medium text-slate-700 pl-2">
+<li class="flex items-center gap-1.5"><span class="text-slate-400">1.</span> <strong class="text-slate-900">Planning</strong> <span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 rounded">Accueil opérationnel</span></li>
+<li class="flex items-center gap-1.5"><span class="text-slate-400">2.</span> Interventions (liste, filtres, statuts)</li>
+<li class="flex items-center gap-1.5"><span class="text-slate-400">3.</span> Historique (dossiers clôturés)</li>
+<li class="flex items-center gap-1.5"><span class="text-slate-400">4.</span> Équipe <span class="text-[10px] text-slate-500">(Réservé au gérant)</span></li>
+<li class="flex items-center gap-1.5"><span class="text-slate-400">5.</span> Synthèse <span class="text-[10px] text-slate-500">(Destination secondaire)</span></li>
+</ul>
+</div>
+<div class="border border-slate-200 rounded p-4 bg-slate-50">
+<div class="font-bold text-slate-900 text-sm mb-2 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            Plombier en intervention (Mobile)
+          </div>
+<p class="text-slate-500 mb-3 text-[11px]">Objectif : exécution sur chantier sans surcharge cognitive.</p>
+<ul class="space-y-1.5 font-medium text-slate-700 pl-2">
+<li class="flex items-center gap-1.5"><span class="text-slate-400">1.</span> <strong class="text-slate-900">Ma tournée</strong> <span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 rounded">Accueil du technicien</span></li>
+<li class="flex items-center gap-1.5"><span class="text-slate-400">2.</span> Historique personnel (mes chantiers terminés)</li>
+<li class="flex items-center gap-1.5"><span class="text-slate-400">3.</span> Mon compte (profil, disponibilité)</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- SCHÉMAS DES PARCOURS CLÉS -->
+<div class="bg-white rounded-lg border border-slate-300 p-6 shadow-sm">
+<h2 class="text-base font-bold text-slate-900 uppercase tracking-wider border-b border-slate-200 pb-3 mb-4">2. Schémas Fonctionnels des Parcours</h2>
+<div class="space-y-4 text-xs">
+<div>
+<div class="font-semibold text-slate-800 mb-1.5 flex items-center gap-2">
+<span class="text-[11px] font-bold bg-slate-200 px-2 py-0.5 rounded text-slate-700">Flux Bureau</span>
+            Coordinateur : de l'appel client à l'archivage
+          </div>
+<div class="flex items-center gap-1.5 flex-wrap text-slate-700 font-medium">
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Création demande (Z03)</span>
+<span class="text-slate-400 font-bold">→</span>
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Planning &amp; Affectation (Z01)</span>
+<span class="text-slate-400 font-bold">→</span>
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Suivi opérationnel (Z01-B / Z02)</span>
+<span class="text-slate-400 font-bold">→</span>
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Contrôle &amp; Validation (Z04)</span>
+</div>
+</div>
+<div>
+<div class="font-semibold text-slate-800 mb-1.5 flex items-center gap-2">
+<span class="text-[11px] font-bold bg-slate-200 px-2 py-0.5 rounded text-slate-700">Flux Terrain</span>
+            Plombier : de l'étape du jour au départ du chantier
+          </div>
+<div class="flex items-center gap-1.5 flex-wrap text-slate-700 font-medium">
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Ma tournée du jour (Z05)</span>
+<span class="text-slate-400 font-bold">→</span>
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Détail intervention &amp; Trajet (Z06)</span>
+<span class="text-slate-400 font-bold">→</span>
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Rédaction Compte rendu (Z07)</span>
+<span class="text-slate-400 font-bold">→</span>
+<span class="px-2.5 py-1.5 bg-slate-100 border border-slate-300 rounded text-center">Clôture &amp; Retour tournée</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ======================================================== -->
+<!-- GROUPE A : ORDINATEUR (1440 x 900) -->
+<!-- ======================================================== -->
+<div class="mb-6 flex items-center justify-between">
+<div>
+<h2 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+<span class="px-2 py-0.5 bg-slate-900 text-white rounded text-xs font-mono">GROUPE A</span>
+        Coordinateur et Gérant — Écrans Ordinateur (1440 × 900 px)
+      </h2>
+<p class="text-xs text-slate-600 mt-0.5">Structure modulaire à navigation latérale stable, planning en accueil direct et maintien continu du contexte de travail.</p>
+</div>
+<span class="text-xs text-slate-500 hidden sm:inline">Ratio d'affichage normalisé 16:10</span>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-12">
+<!-- Z01 : PLANNING OPÉRATIONNEL -->
+<div class="bg-white rounded-lg border border-slate-300 p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z01</span>
+<h3 class="font-bold text-slate-800 text-sm">Planning opérationnel (Accueil coordinateur)</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">1440 × 900</span>
+</div>
+<!-- CADRE DE SIMULATION 1440x900 -->
+<div class="w-full bg-[#f8fafc] border border-slate-400 rounded p-2 text-xs flex gap-2 h-[340px]">
+<!-- Navigation latérale stable -->
+<div class="w-28 zone-box zone-nav shrink-0 flex flex-col justify-between py-2">
+<span class="text-[10px] font-bold text-slate-700">[Identité / Logo]</span>
+<div class="text-[10px] text-slate-600 font-medium space-y-1">
+<span class="block">[Navigation principale]</span>
+<span class="block font-bold bg-slate-200 py-1 rounded">Planning</span>
+<span class="block">Interventions</span>
+<span class="block">Historique</span>
+</div>
+<span class="text-[9px] text-slate-400">[Session / Profil]</span>
+</div>
+<!-- Conteneur droit -->
+<div class="flex-1 flex flex-col gap-2 min-w-0">
+<!-- En-tête compact & zone d'actions -->
+<div class="h-10 zone-box flex flex-row justify-between px-3">
+<span class="font-medium text-slate-700 text-[11px]">[Date active &amp; En-tête de contexte]</span>
+<div class="px-2 py-1 bg-slate-200 border border-slate-300 rounded text-[10px] font-semibold">
+                [Zone d'action : + Créer intervention]
+              </div>
+</div>
+<!-- Filtres et sélection temporelle -->
+<div class="h-9 zone-box flex flex-row justify-between px-3 text-[10px] text-slate-600">
+<span>[Sélecteur temporel : Jour / Semaine]</span>
+<span>[Zone de filtres : Équipes, Statuts de tournée, Disponibilités]</span>
+</div>
+<!-- Espace de travail en deux parties -->
+<div class="flex-1 flex gap-2 min-h-0">
+<!-- Demandes à planifier (~25%) -->
+<div class="w-1/4 zone-box flex flex-col justify-between text-center bg-slate-50 p-2">
+<span class="font-bold text-[10px] text-slate-800 border-b border-slate-200 pb-1 w-full">
+                  [Demandes à planifier (~25%)]
+                </span>
+<div class="flex-1 flex items-center justify-center my-1 w-full border border-dashed border-slate-300 rounded bg-white p-2">
+<span class="text-[9px] text-slate-500 leading-tight">
+                    [Réserve des demandes en attente de programmation]
+                  </span>
+</div>
+<span class="text-[8px] text-slate-400 border-t border-slate-200 pt-1 w-full">
+                  Affectation par Drag &amp; Drop ou action explicite
+                </span>
+</div>
+<!-- Planning des plombiers (75% Dominant) -->
+<div class="w-3/4 zone-box zone-dominant flex flex-col justify-between text-center p-3">
+<div class="flex justify-between items-center w-full border-b border-slate-400 pb-1">
+<span class="font-bold text-[11px] text-slate-900">[Planning des techniciens (~75% Dominant)]</span>
+<span class="text-[9px] font-normal text-slate-600">[Axe temporel horizontal 08h00 - 18h00]</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center my-2 w-full border border-slate-300 rounded bg-white p-3 space-y-1">
+<span class="text-[10px] font-semibold text-slate-700 leading-tight">
+                    [Grille spatio-temporelle : Lignes techniciens (2 à 20) × Plages horaires]
+                  </span>
+<span class="text-[9px] text-slate-500">
+                    Défilement vertical avec figeage des repères techniciens &amp; temps
+                  </span>
+</div>
+<div class="w-full text-[9px] text-slate-600 border-t border-slate-300 pt-1 flex justify-between">
+<span>[Repères techniciens stables]</span>
+<span>[Repères horaires fixes]</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Fiche explicative -->
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Identifier immédiatement les demandes à planifier et arbitrer l'attribution des tournées de la journée sans rupture d'information.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> La grille temporelle du planning occupe 75% pour permettre une vision spatio-temporelle claire des 2 à 20 techniciens, alimentée par la réserve latérale de 25%.</p>
+</div>
+</div>
+<!-- Z01-B : PLANNING AVEC PANNEAU D'APERÇU -->
+<div class="bg-white rounded-lg border border-slate-300 p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z01-B</span>
+<h3 class="font-bold text-slate-800 text-sm">Planning avec Panneau d'aperçu latéral</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">1440 × 900 (Drawer actif)</span>
+</div>
+<!-- CADRE DE SIMULATION 1440x900 AVEC DRAWER -->
+<div class="w-full bg-[#f8fafc] border border-slate-400 rounded p-2 text-xs flex gap-2 h-[340px]">
+<!-- Navigation latérale compacte -->
+<div class="w-20 zone-box zone-nav shrink-0 flex flex-col justify-between py-2 text-[10px]">
+<span class="font-bold text-slate-700">[Logo]</span>
+<div class="text-[9px] text-slate-600 space-y-1">
+<span class="block font-bold bg-slate-200 rounded py-0.5">Plan.</span>
+<span class="block">Interv.</span>
+</div>
+<span class="text-[8px] text-slate-400">[Profil]</span>
+</div>
+<!-- Zone centrale : Planning préservé (Demandes repliées) -->
+<div class="flex-1 flex flex-col gap-2 min-w-0">
+<!-- En-tête avec mention réserve repliée -->
+<div class="h-10 zone-box flex flex-row justify-between px-3 text-[10px]">
+<span class="font-medium text-slate-700">[En-tête contexte : Planning actif]</span>
+<span class="bg-slate-200 border border-slate-300 px-2 py-0.5 rounded font-semibold text-slate-700">
+                [Réserve des demandes : Repliée]
+              </span>
+</div>
+<!-- Planning avec repères conservés -->
+<div class="flex-1 zone-box zone-dominant flex flex-col justify-between p-3 text-center">
+<div class="flex justify-between items-center w-full border-b border-slate-400 pb-1">
+<span class="font-bold text-[11px] text-slate-900">[Planning des techniciens (Maintien du contexte)]</span>
+<span class="text-[9px] text-slate-600">[Repères horaires et techniciens conservés]</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center my-2 border border-slate-300 rounded bg-white p-3 space-y-1">
+<span class="text-[10px] font-semibold text-slate-700">
+                  [Grille de planning active — Consultation sans quitter le contexte]
+                </span>
+<span class="text-[9px] text-slate-500">
+                  La réserve de gauche est masquée pour préserver la largeur de lecture du planning
+                </span>
+</div>
+<div class="text-[9px] text-slate-500 border-t border-slate-300 pt-1">
+                Pas de rechargement de page complète : interaction en volet contextuel
+              </div>
+</div>
+</div>
+<!-- Panneau latéral d'aperçu d'intervention (Drawer) -->
+<div class="w-64 zone-box zone-drawer shrink-0 flex flex-col justify-between text-center p-3">
+<div class="w-full">
+<!-- En-tête du volet avec bouton fermeture explicite [X] -->
+<div class="flex justify-between items-center border-b border-slate-300 pb-1.5 mb-2">
+<span class="font-bold text-[10px] text-slate-900 text-left">[Volet d'aperçu intervention]</span>
+<span class="px-1.5 py-0.5 bg-slate-200 border border-slate-400 rounded text-[9px] font-bold cursor-pointer hover:bg-slate-300">
+                  [X] Fermer
+                </span>
+</div>
+<span class="text-[8px] text-slate-500 block mb-2 text-left italic">
+                (Fermeture pour retrouver la disposition initiale avec réserve)
+              </span>
+<!-- Blocs fonctionnels de l'aperçu macro -->
+<div class="space-y-1.5 w-full text-[9px]">
+<div class="p-2 bg-white border border-slate-300 rounded text-center">
+<span class="font-semibold text-slate-700 block">[Statut, Urgence &amp; Créneau horaire]</span>
+</div>
+<div class="p-2 bg-white border border-slate-300 rounded text-center">
+<span class="font-semibold text-slate-700 block">[Synthèse Client &amp; Adresse chantier]</span>
+</div>
+<div class="p-2 bg-white border border-slate-300 rounded text-center">
+<span class="font-semibold text-slate-700 block">[Technicien actuellement affecté]</span>
+</div>
+</div>
+</div>
+<!-- Actions du volet -->
+<div class="w-full space-y-1 border-t border-slate-300 pt-2">
+<div class="p-1 bg-slate-200 border border-slate-300 rounded text-[9px] font-semibold">
+                [Zone d'action : Réassigner / Déplacer créneau]
+              </div>
+<div class="p-1 bg-slate-100 border border-slate-300 rounded text-[9px] text-slate-600">
+                [Zone d'action : Ouvrir la fiche complète (Z04)]
+              </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Fiche explicative -->
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Permettre au coordinateur de vérifier les détails d'un dossier et réajuster un horaire sans perdre la vue d'ensemble du planning de l'équipe.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> Le panneau d'aperçu se superpose à la réserve des demandes en préservant le planning principal, évitant ainsi le rechargement d'une page complète.</p>
+</div>
+</div>
+<!-- Z02 : LISTE DES INTERVENTIONS -->
+<div class="bg-white rounded-lg border border-slate-300 p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z02</span>
+<h3 class="font-bold text-slate-800 text-sm">Liste des interventions</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">1440 × 900</span>
+</div>
+<!-- CADRE DE SIMULATION -->
+<div class="w-full bg-[#f8fafc] border border-slate-400 rounded p-2 text-xs flex gap-2 h-[340px]">
+<!-- Navigation -->
+<div class="w-28 zone-box zone-nav shrink-0 flex flex-col justify-between py-2 text-[10px]">
+<span class="font-bold text-slate-700">[Logo]</span>
+<div class="space-y-1 w-full">
+<span class="block text-slate-600">Planning</span>
+<span class="block bg-slate-200 rounded font-semibold py-0.5">Interventions</span>
+<span class="block text-slate-600">Historique</span>
+</div>
+<span class="text-[9px] text-slate-400">[Profil]</span>
+</div>
+<!-- Contenu -->
+<div class="flex-1 flex flex-col gap-2 min-w-0">
+<!-- Titre & Action de création -->
+<div class="h-10 zone-box flex flex-row justify-between px-3">
+<span class="font-bold text-slate-800 text-[11px]">[Toutes les interventions — Gestion globale]</span>
+<div class="px-2 py-1 bg-slate-200 border border-slate-300 rounded font-semibold text-[10px]">
+                [Zone d'action : + Créer une intervention]
+              </div>
+</div>
+<!-- Vues groupées structurelles & Filtres -->
+<div class="h-10 zone-box flex flex-row justify-between px-3 text-[10px]">
+<span class="font-semibold text-slate-700">
+                [Vues de tri par statut : À planifier / Affectées / Terminées]
+              </span>
+<span class="text-slate-500">
+                [Zone de recherche &amp; filtres multi-critères]
+              </span>
+</div>
+<!-- Liste principale (Zone Dominante > 70%) -->
+<div class="flex-1 zone-box zone-dominant flex flex-col justify-between p-3 text-center">
+<div class="font-bold text-xs border-b border-slate-400 pb-1 flex justify-between w-full">
+<span>[Zone dominante (&gt; 70%) : Tableau de consultation des interventions]</span>
+<span class="text-[10px] font-normal text-slate-600">Pas de tableau de bord superflu au-dessus</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center my-2 border border-slate-300 rounded bg-white p-3 space-y-1 w-full">
+<span class="text-[10px] font-semibold text-slate-700">
+                  [Lignes d'interventions avec repères : Identifiant, Client, Lieu, Technicien, Statut]
+                </span>
+<span class="text-[9px] text-slate-500">
+                  Affichage paginé et filtrable en continu
+                </span>
+</div>
+<!-- Pagination & navigation résultats -->
+<div class="border-t border-slate-300 pt-1 flex justify-between text-[9px] text-slate-600 w-full">
+<span>[Compteur global des dossiers correspondants]</span>
+<span>[Zone de pagination &amp; navigation de liste]</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Consulter, filtrer et trier rapidement l'ensemble des dossiers de l'entreprise par statut d'avancement.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> La liste occupe plus de 70% de l'espace sans écran d'indicateurs superflus, surmontée de filtres structurels clairs (à planifier / affectées / terminées).</p>
+</div>
+</div>
+<!-- Z03 : CRÉATION D'UNE INTERVENTION -->
+<div class="bg-white rounded-lg border border-slate-300 p-5 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z03</span>
+<h3 class="font-bold text-slate-800 text-sm">Création d'une intervention</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">1440 × 900</span>
+</div>
+<!-- CADRE DE SIMULATION -->
+<div class="w-full bg-[#f8fafc] border border-slate-400 rounded p-2 text-xs flex gap-2 h-[340px]">
+<!-- Navigation -->
+<div class="w-28 zone-box zone-nav shrink-0 flex flex-col justify-between py-2 text-[10px]">
+<span class="font-bold text-slate-700">[Logo]</span>
+<div class="space-y-1 w-full">
+<span class="block text-slate-600">Planning</span>
+<span class="block bg-slate-200 rounded font-semibold py-0.5">Interventions</span>
+<span class="block text-slate-600">Historique</span>
+</div>
+<span class="text-[9px] text-slate-400">[Profil]</span>
+</div>
+<!-- Formulaire structuré en 2 zones principales + zone d'actions -->
+<div class="flex-1 flex flex-col gap-2 min-w-0">
+<!-- Barre de titre & retour -->
+<div class="h-10 zone-box flex flex-row justify-between px-3">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 bg-slate-200 rounded text-[9px] font-semibold">[← Retour liste]</span>
+<span class="font-bold text-slate-800 text-[11px]">[Création d'une nouvelle demande d'intervention]</span>
+</div>
+<span class="text-[9px] text-slate-500 italic">Page directe sans assistant multi-étapes</span>
+</div>
+<!-- DEUX ZONES PRINCIPALES -->
+<div class="flex-1 grid grid-cols-12 gap-2 min-h-0">
+<!-- Zone principale gauche dominante (7/12) -->
+<div class="col-span-7 zone-box zone-dominant flex flex-col justify-between text-center p-3">
+<div class="font-bold text-[11px] text-slate-900 border-b border-slate-400 pb-1 w-full text-left">
+                  [Zone principale : Informations client, lieu et description de la demande]
+                </div>
+<div class="flex-1 flex flex-col justify-center items-center my-2 border border-slate-300 rounded bg-white p-3 space-y-1 w-full">
+<span class="text-[10px] font-semibold text-slate-800">
+                    [Bloc regroupé de recueil de la demande]
+                  </span>
+<span class="text-[9px] text-slate-600">
+                    • Identité &amp; coordonnées du demandeur<br/>
+                    • Localisation du chantier, accès &amp; contraintes sur place<br/>
+                    • Motif d'intervention, symptômes constatés &amp; urgence
+                  </span>
+</div>
+<span class="text-[8px] text-slate-500 text-left w-full border-t border-slate-300 pt-1">
+                  Données prioritaires collectées au fil de l'appel téléphonique
+                </span>
+</div>
+<!-- Zone secondaire droite (5/12) -->
+<div class="col-span-5 zone-box flex flex-col justify-between text-center p-3 bg-slate-50">
+<div class="font-bold text-[11px] text-slate-800 border-b border-slate-200 pb-1 w-full text-left flex justify-between">
+<span>[Planification &amp; Affectation]</span>
+<span class="text-[9px] font-normal text-slate-600 bg-slate-200 px-1.5 rounded">Optionnelle</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center my-2 border border-slate-300 rounded bg-white p-3 space-y-1 w-full">
+<span class="text-[10px] font-semibold text-slate-700">
+                    [Zone de créneau horaire &amp; choix du technicien]
+                  </span>
+<span class="text-[9px] text-slate-500 text-center leading-tight">
+                    « Enregistrement possible sans affectation immédiate »
+                  </span>
+</div>
+<span class="text-[8px] text-slate-400 text-left w-full border-t border-slate-200 pt-1">
+                  Permet de différer la planification à l'arbitrage planning
+                </span>
+</div>
+</div>
+<!-- Actions de validation communes en bas -->
+<div class="h-10 zone-box zone-action flex flex-row justify-between px-4">
+<span class="text-slate-500 text-[10px]">[Zone d'action : Annulation de la saisie]</span>
+<div class="flex gap-2">
+<div class="px-3 py-1 bg-slate-200 border border-slate-300 rounded text-[10px] font-medium">
+                  [Enregistrer en attente]
+                </div>
+<div class="px-3 py-1 bg-slate-800 text-white rounded text-[10px] font-bold">
+                  [Valider et planifier]
+                </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Permettre au secrétariat d'enregistrer une intervention rapidement au fil d'un appel téléphonique.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> Découpage en 2 zones principales (Informations demande &amp; lieu prioritaires à gauche vs Planification optionnelle à droite), garantissant l'enregistrement immédiat même sans artisan affecté.</p>
+</div>
+</div>
+<!-- Z04 : DÉTAIL D'UNE INTERVENTION (ORDINATEUR) -->
+<div class="bg-white rounded-lg border border-slate-300 p-5 shadow-sm flex flex-col justify-between xl:col-span-2">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z04</span>
+<h3 class="font-bold text-slate-800 text-sm">Détail d'une intervention (Consultation complète ordinateur)</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">1440 × 900</span>
+</div>
+<!-- CADRE DE SIMULATION -->
+<div class="w-full bg-[#f8fafc] border border-slate-400 rounded p-2 text-xs flex gap-2 h-[340px]">
+<!-- Navigation -->
+<div class="w-28 zone-box zone-nav shrink-0 flex flex-col justify-between py-2 text-[10px]">
+<span class="font-bold text-slate-700">[Logo]</span>
+<div class="space-y-1 w-full">
+<span class="block text-slate-600">Planning</span>
+<span class="block bg-slate-200 rounded font-semibold py-0.5">Interventions</span>
+<span class="block text-slate-600">Historique</span>
+</div>
+<span class="text-[9px] text-slate-400">[Profil]</span>
+</div>
+<!-- Contenu structuré -->
+<div class="flex-1 flex flex-col gap-2 min-w-0">
+<!-- Barre d'identification, statut et actions -->
+<div class="h-10 zone-box flex flex-row justify-between px-3">
+<div class="flex items-center gap-2 text-[10px]">
+<span class="px-2 py-0.5 bg-slate-200 rounded font-semibold">[← Retour]</span>
+<span class="font-bold text-slate-900">[Référence &amp; Objet principal de l'intervention]</span>
+<span class="px-2 py-0.5 bg-slate-200 border border-slate-300 rounded font-semibold">[Statut opérationnel &amp; badges]</span>
+</div>
+<div class="flex gap-2">
+<div class="px-2.5 py-1 bg-slate-100 border border-slate-300 rounded text-[10px]">[Réassigner / Déplacer]</div>
+<div class="px-2.5 py-1 bg-slate-200 border border-slate-400 rounded text-[10px] font-bold">[Modifier dossier]</div>
+</div>
+</div>
+<!-- Grille d'action opérationnelle vs traçabilité -->
+<div class="flex-1 grid grid-cols-12 gap-2 min-h-0">
+<!-- Colonne gauche (7/12) : Informations nécessaires pour agir immédiatement -->
+<div class="col-span-7 flex flex-col gap-2">
+<!-- Client et lieu -->
+<div class="h-24 zone-box text-center p-2.5 flex flex-col justify-between">
+<span class="font-bold text-[10px] text-slate-800 border-b border-slate-200 pb-1 w-full text-left">
+                    [Zone Informations Client &amp; Coordonnées sur place]
+                  </span>
+<div class="text-[9px] text-slate-600 my-auto">
+                    [Contact client / gardien, adresse postale complète, étage, instructions d'accès &amp; vannes]
+                  </div>
+<span class="text-[8px] text-slate-400 text-left w-full">Données de repérage terrain</span>
+</div>
+<!-- Description de la demande -->
+<div class="flex-1 zone-box text-center p-2.5 flex flex-col justify-between">
+<span class="font-bold text-[10px] text-slate-800 border-b border-slate-200 pb-1 w-full text-left">
+                    [Zone Description de la demande &amp; Consignes initiales]
+                  </span>
+<div class="text-[9px] text-slate-600 my-auto">
+                    [Diagnostic initial, nature de la panne déclarée, matériel préconisé par le bureau]
+                  </div>
+<span class="text-[8px] text-slate-400 text-left w-full">Saisi à l'appel initial</span>
+</div>
+</div>
+<!-- Colonne droite (5/12) : Affectation, Compte rendu terrain et Historique -->
+<div class="col-span-5 flex flex-col gap-2">
+<!-- Affectation & Créneau -->
+<div class="h-16 zone-box text-center p-2 flex flex-col justify-between bg-slate-50">
+<span class="font-bold text-[10px] text-slate-800 border-b border-slate-200 pb-0.5 w-full text-left">
+                    [Zone Affectation Technicien &amp; Plage horaire]
+                  </span>
+<div class="text-[9px] text-slate-700 my-auto">
+                    [Artisan assigné + horaire d'intervention prévu]
+                  </div>
+</div>
+<!-- Compte rendu technique terrain (Zone Dominante de suivi) -->
+<div class="flex-1 zone-box zone-dominant text-center p-2 flex flex-col justify-between">
+<span class="font-bold text-[10px] border-b border-slate-400 pb-0.5 w-full text-left">
+                    [Zone Compte rendu technique terrain (Remontée artisan)]
+                  </span>
+<div class="text-[9px] text-slate-700 my-auto">
+                    [Travaux effectués, fournitures utilisées, pièces jointes &amp; signature client]
+                  </div>
+<span class="text-[8px] text-slate-500 text-left w-full">Remontée directe depuis le smartphone</span>
+</div>
+<!-- Historique administratif (relégué en bas) -->
+<div class="h-14 zone-box text-center p-1.5 flex flex-col justify-between text-[8px] text-slate-500">
+<span class="font-semibold text-[9px] text-slate-700 border-b border-slate-200 pb-0.5 w-full text-left">
+                    [Zone Historique administratif &amp; Traçabilité]
+                  </span>
+<div class="my-auto">[Chronologie des changements de statut et d'affectation]</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Centraliser sur une page unique la vision 360° du dossier pour permettre au coordinateur de piloter l'intervention.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> Priorité absolue accordée aux informations pour agir (Client, Lieu, Description et Compte rendu terrain) positionnées avant l'historique administratif secondaire.</p>
+</div>
+</div>
+</div>
+<!-- ======================================================== -->
+<!-- GROUPE B : PLOMBIER SUR MOBILE (390 x 844) -->
+<!-- ======================================================== -->
+<div class="mb-6 flex items-center justify-between">
+<div>
+<h2 class="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+<span class="px-2 py-0.5 bg-slate-900 text-white rounded text-xs font-mono">GROUPE B</span>
+        Plombier — Écrans Mobile Smartphone (390 × 844 px)
+      </h2>
+<p class="text-xs text-slate-600 mt-0.5">Structure verticale optimisée pour manipulation à une main, zones tactiles dégagées et persistance de l'action principale sans masquage.</p>
+</div>
+<span class="text-xs text-slate-500 hidden sm:inline">Format standard 390 × 844 px (Défilement vertical indiqué)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+<!-- Z05 : MA TOURNÉE -->
+<div class="bg-white rounded-lg border border-slate-300 p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z05</span>
+<h3 class="font-bold text-slate-800 text-sm">Ma tournée</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">390 × 844</span>
+</div>
+<!-- SIMULATEUR SMARTPHONE 390x844 -->
+<div class="w-full max-w-[280px] mx-auto bg-[#f8fafc] border-2 border-slate-700 rounded-2xl p-2 text-xs flex flex-col justify-between h-[480px] shadow-inner">
+<!-- En-tête & Date compacte -->
+<div class="h-9 zone-box zone-nav shrink-0 flex flex-row justify-between px-2 text-[10px]">
+<span class="font-bold text-slate-900">[Plumbly]</span>
+<span class="font-semibold text-slate-700">[Date du jour]</span>
+</div>
+<!-- Résumé macro de la journée -->
+<div class="h-9 zone-box shrink-0 flex flex-row justify-between px-2 text-[9px] my-1 bg-slate-100">
+<span class="font-semibold text-slate-700">[Synthèse macro de la tournée]</span>
+<span class="text-slate-500">[Avancement du jour]</span>
+</div>
+<!-- Zone dominante : Liste chronologique continue -->
+<div class="flex-1 zone-box zone-dominant flex flex-col justify-between p-2 text-center min-h-0">
+<div class="font-bold text-[10px] border-b border-slate-400 pb-1 flex justify-between w-full">
+<span>[Tournée du jour (Zone dominante)]</span>
+<span class="text-[8px] text-slate-500">Pas de carte</span>
+</div>
+<!-- Blocs ordonnés sans répétition -->
+<div class="flex-1 flex flex-col justify-center items-center my-2 space-y-2 w-full">
+<div class="p-2 border-2 border-slate-800 rounded bg-white w-full text-center">
+<span class="font-bold text-[9px] text-slate-900 block">
+                  [Étape courante : En cours / Prochaine intervention]
+                </span>
+<span class="text-[8px] text-slate-500">
+                  Horaires, client et motif mis en valeur dans le flux
+                </span>
+</div>
+<div class="p-2 border border-slate-300 rounded bg-slate-50 w-full text-center">
+<span class="font-semibold text-[9px] text-slate-700 block">
+                  [Étapes suivantes de la journée]
+                </span>
+<span class="text-[8px] text-slate-500">
+                  Ordre chronologique naturel des rendez-vous
+                </span>
+</div>
+</div>
+<div class="text-[8px] text-slate-500 text-center border-t border-slate-300 pt-0.5 w-full">
+              ↕ Défilement vertical pour l'ensemble des rendez-vous
+            </div>
+</div>
+<!-- Navigation mobile au pouce (3 onglets) -->
+<div class="h-10 zone-box zone-nav shrink-0 flex flex-row justify-around items-center px-1 text-[9px] mt-1">
+<span class="font-bold text-slate-900 bg-slate-200 px-2 py-1 rounded">Ma tournée</span>
+<span class="text-slate-500">Historique</span>
+<span class="text-slate-500">Mon compte</span>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Donner à l'artisan son ordre de mission chronologique immédiat dès l'ouverture de l'application.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> La liste continue des étapes occupe plus de 75% du viewport. L'intervention active est mise en valeur dans son ordre naturel sans redondance.</p>
+</div>
+</div>
+<!-- Z06 : DÉTAIL MOBILE D'INTERVENTION -->
+<div class="bg-white rounded-lg border border-slate-300 p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z06</span>
+<h3 class="font-bold text-slate-800 text-sm">Détail intervention mobile</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">390 × 844</span>
+</div>
+<!-- SIMULATEUR SMARTPHONE 390x844 -->
+<div class="w-full max-w-[280px] mx-auto bg-[#f8fafc] border-2 border-slate-700 rounded-2xl p-2 text-xs flex flex-col justify-between h-[480px] shadow-inner">
+<!-- 1. En-tête / Retour et Statut -->
+<div class="h-9 zone-box zone-nav shrink-0 flex flex-row justify-between px-2 text-[10px]">
+<span class="font-semibold text-slate-700">[← Retour tournée]</span>
+<span class="font-bold text-slate-900">[Réf. Dossier]</span>
+<span class="px-1.5 py-0.5 bg-slate-200 rounded text-[8px] font-semibold">[Statut actif]</span>
+</div>
+<!-- Zone de contenu vertical scrollable -->
+<div class="flex-1 overflow-y-auto space-y-1.5 my-1 pr-0.5">
+<!-- 2. Statut & Créneau -->
+<div class="zone-box text-center p-1.5 bg-white">
+<span class="font-bold text-[9px] text-slate-800 block">
+                [Zone Statut &amp; Plage horaire prévue]
+              </span>
+<span class="text-[8px] text-slate-500">Repère horaire et position dans la tournée</span>
+</div>
+<!-- 3. Localisation & Accès -->
+<div class="zone-box text-center p-1.5 bg-white">
+<span class="font-bold text-[9px] text-slate-800 block">
+                [Zone Localisation, Adresse &amp; Accès]
+              </span>
+<span class="text-[8px] text-slate-500">Adresse complète, digicodes et consignes d'entrée</span>
+</div>
+<!-- 4. Client & Coordonnées -->
+<div class="zone-box text-center p-1.5 bg-white">
+<span class="font-bold text-[9px] text-slate-800 block">
+                [Zone Client &amp; Contact téléphonique direct]
+              </span>
+<span class="text-[8px] text-slate-500">Action d'appel direct en un tap</span>
+</div>
+<!-- 5. Description de la demande -->
+<div class="zone-box zone-dominant text-center p-2">
+<span class="font-bold text-[9px] text-slate-900 block border-b border-slate-400 pb-0.5">
+                [Zone Description de la panne &amp; Consignes]
+              </span>
+<span class="text-[8px] text-slate-600 block mt-1">
+                Diagnostic préliminaire et matériel renseignés par le coordinateur
+              </span>
+</div>
+<div class="text-[8px] text-slate-400 text-center italic">
+              ↕ Espace de sécurité pour défilement tactile
+            </div>
+</div>
+<!-- 6. Action principale ancrée et adaptative selon le statut -->
+<div class="shrink-0 pt-1 border-t border-slate-300">
+<div class="zone-box zone-action bg-slate-900 text-white p-1.5 flex flex-col justify-center text-center">
+<span class="font-bold text-[10px] block">
+                [Bouton d'action principale ancrée]
+              </span>
+<span class="text-[7.5px] font-normal text-slate-300 leading-tight block mt-0.5">
+                • Si Planifiée : « Démarrer »<br/>
+                • Si En cours : « Rédiger le compte rendu »<br/>
+                • Si Terminée : « Consulter le compte rendu »
+              </span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Fournir au technicien les informations indispensables pour se rendre sur place et exécuter le dépannage.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> Ordre de lecture strict (Lieu/Créneau → Client/Appel → Diagnostic) avec bouton d'action primaire ancré sans chevauchement sur les coordonnées.</p>
+</div>
+</div>
+<!-- Z07 : COMPTE RENDU ET CLÔTURE -->
+<div class="bg-white rounded-lg border border-slate-300 p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z07</span>
+<h3 class="font-bold text-slate-800 text-sm">Compte rendu &amp; Clôture</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">390 × 844</span>
+</div>
+<!-- SIMULATEUR SMARTPHONE 390x844 -->
+<div class="w-full max-w-[280px] mx-auto bg-[#f8fafc] border-2 border-slate-700 rounded-2xl p-2 text-xs flex flex-col justify-between h-[480px] shadow-inner">
+<!-- 1. En-tête / Rappel de l'intervention -->
+<div class="h-9 zone-box zone-nav shrink-0 flex flex-row justify-between px-2 text-[10px]">
+<span class="font-semibold text-slate-700">[← Annuler]</span>
+<span class="font-bold text-slate-900">[Rappel intervention]</span>
+<span class="text-slate-500 text-[9px]">[Client]</span>
+</div>
+<!-- Zone de saisie principale prioritaire -->
+<div class="flex-1 flex flex-col gap-1.5 my-1 min-h-0">
+<!-- 2. Travaux réalisés (Dominant) -->
+<div class="flex-1 zone-box zone-dominant text-center p-2 flex flex-col justify-between">
+<span class="font-bold text-[9px] border-b border-slate-400 pb-0.5 w-full text-left">
+                [Zone dominante : Saisie des travaux réalisés &amp; pièces]
+              </span>
+<div class="text-[8px] text-slate-600 my-auto">
+                [Espace prioritaire pour la description de l'intervention, fournitures et temps passé]
+              </div>
+<span class="text-[7.5px] text-slate-500 border-t border-slate-300 pt-0.5 w-full">
+                Support saisie clavier tactile &amp; dictée vocale
+              </span>
+</div>
+<!-- 3. Observations complémentaires & Photos -->
+<div class="h-16 zone-box text-center p-1.5 flex flex-col justify-between bg-white">
+<span class="font-semibold text-[8.5px] text-slate-800 border-b border-slate-200 pb-0.5 w-full text-left">
+                [Zone Observations complémentaires &amp; Justificatifs photos]
+              </span>
+<div class="text-[8px] text-slate-500 my-auto">
+                [Remarques vétusté ou travaux à prévoir + Ajout photos]
+              </div>
+</div>
+<!-- 4. Précision résilience réseau -->
+<div class="h-7 zone-box bg-slate-100 border-slate-300 text-[7.5px] flex items-center justify-center text-slate-600">
+              Conservation locale continue de la saisie en cas de perte réseau
+            </div>
+</div>
+<!-- 5. Zone d'actions d'enregistrement et clôture (Adaptée au clavier virtuel) -->
+<div class="shrink-0 pt-1 border-t border-slate-300 space-y-1">
+<div class="grid grid-cols-2 gap-1.5">
+<div class="zone-box bg-slate-200 border-slate-300 text-slate-800 font-semibold text-[8px] py-1">
+                [Enregistrer brouillon]
+              </div>
+<div class="zone-box zone-action bg-slate-900 text-white font-bold text-[8px] py-1">
+                [Clôturer l'intervention]
+              </div>
+</div>
+<div class="text-[7px] text-slate-500 text-center leading-tight">
+              Compte rendu obligatoire pour clôturer • Zone surélevée au-dessus du clavier virtuel
+            </div>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Permettre une saisie rapide et sans friction du rapport de fin de chantier directement depuis le véhicule ou chez le client.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> Priorité maximale accordée au bloc de texte des travaux réalisés, avec ancrage dynamique de l'action de clôture restant accessible même lorsque le clavier est déplié.</p>
+</div>
+</div>
+<!-- Z08 : HISTORIQUE PERSONNEL MOBILE -->
+<div class="bg-white rounded-lg border border-slate-300 p-4 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="font-bold text-slate-900 text-sm mono">Z08</span>
+<h3 class="font-bold text-slate-800 text-sm">Historique personnel</h3>
+</div>
+<span class="text-[11px] text-slate-500 font-mono">390 × 844</span>
+</div>
+<!-- SIMULATEUR SMARTPHONE 390x844 -->
+<div class="w-full max-w-[280px] mx-auto bg-[#f8fafc] border-2 border-slate-700 rounded-2xl p-2 text-xs flex flex-col justify-between h-[480px] shadow-inner">
+<!-- En-tête -->
+<div class="h-9 zone-box zone-nav shrink-0 flex flex-row justify-between px-2 text-[10px]">
+<span class="font-bold text-slate-900">[Mes chantiers terminés]</span>
+<span class="text-[8px] text-slate-500">[Profil connecté]</span>
+</div>
+<!-- Recherche et filtres simples -->
+<div class="h-8 zone-box shrink-0 flex flex-row justify-between px-2 text-[8.5px] my-1 bg-white">
+<span class="text-slate-600">[Recherche rapide : Client, Réf]</span>
+<span class="text-slate-500">[Filtre période]</span>
+</div>
+<!-- Zone dominante : Liste des interventions terminées de l'artisan uniquement -->
+<div class="flex-1 zone-box zone-dominant flex flex-col justify-between p-2 text-center min-h-0">
+<div class="font-bold text-[9.5px] border-b border-slate-400 pb-1 flex justify-between w-full">
+<span>[Chantiers clôturés (Mes interventions seules)]</span>
+<span class="text-[8px] text-slate-600">Lecture seule</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center my-2 border border-slate-300 rounded bg-white p-2.5 space-y-1 w-full">
+<span class="text-[9px] font-semibold text-slate-700">
+                [Liste chronologique des rapports validés de l'artisan]
+              </span>
+<span class="text-[8px] text-slate-500">
+                Détail accessible en consultation pour mémoire technique
+              </span>
+</div>
+<div class="text-[8px] text-slate-500 text-center border-t border-slate-300 pt-0.5 w-full">
+              Historique strictement borné au périmètre du technicien connecté
+            </div>
+</div>
+<!-- Navigation mobile (3 onglets) -->
+<div class="h-10 zone-box zone-nav shrink-0 flex flex-row justify-around items-center px-1 text-[9px] mt-1">
+<span class="text-slate-500">Ma tournée</span>
+<span class="font-bold text-slate-900 bg-slate-200 px-2 py-1 rounded">Historique</span>
+<span class="text-slate-500">Mon compte</span>
+</div>
+</div>
+</div>
+<div class="mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1">
+<p><strong>Objectif principal :</strong> Permettre au plombier de retrouver immédiatement ce qu'il a réalisé lors d'une intervention précédente en cas de question du client ou du bureau.</p>
+<p><strong>Zone dominante &amp; Justification :</strong> Liste chronologique épurée ne contenant que ses propres interventions terminées, sans surcharge d'indicateurs de gestion globale.</p>
+</div>
+</div>
+</div>
+<!-- SECTION 3 : HYPOTHÈSES MÉTIER À VALIDER -->
+<section class="bg-white rounded-lg border border-slate-300 p-6 shadow-sm mb-6">
+<div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+<h2 class="text-base font-bold text-slate-900 uppercase tracking-wider">3. Hypothèses Métier &amp; Règles Transversales Identifiées</h2>
+<span class="text-xs text-slate-500 font-mono">À vérifier avant l'Étape 2 (Wireframes)</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs text-slate-700">
+<div class="border border-slate-200 rounded p-3 bg-slate-50">
+<strong class="text-slate-900 block mb-1">1. Planning comme Accueil du Coordinateur</strong>
+<p class="text-slate-600">Nous supposons que le coordinateur ouvre directement la grille des tournées pour arbitrer le matin, plutôt qu'un tableau de bord avec graphiques d'activité.</p>
+</div>
+<div class="border border-slate-200 rounded p-3 bg-slate-50">
+<strong class="text-slate-900 block mb-1">2. Panneau latéral (Drawer) Z01-B vs Page complète</strong>
+<p class="text-slate-600">L'aperçu rapide sans quitter le planning réduit la fatigue visuelle lors des réaffectations d'urgence. Le bouton [X] permet de restaurer la vue initiale avec réserve.</p>
+</div>
+<div class="border border-slate-200 rounded p-3 bg-slate-50">
+<strong class="text-slate-900 block mb-1">3. Double mode d'affectation (Drag &amp; Drop + Action)</strong>
+<p class="text-slate-600">L'accessibilité exige de ne pas dépendre du glisser-déposer seul : un menu explicite « Affecter à... » est garanti sur chaque fiche non affectée.</p>
+</div>
+<div class="border border-slate-200 rounded p-3 bg-slate-50">
+<strong class="text-slate-900 block mb-1">4. Action adaptative selon statut (Z06)</strong>
+<p class="text-slate-600">L'action principale ancrée en bas du mobile adapte son libellé et sa finalité opérationnelle : Démarrer (Planifiée), Rédiger compte rendu (En cours), Consulter (Terminée).</p>
+</div>
+<div class="border border-slate-200 rounded p-3 bg-slate-50">
+<strong class="text-slate-900 block mb-1">5. Résilience et comportement clavier (Z07)</strong>
+<p class="text-slate-600">Distinguer brouillon vs clôture avec compte rendu obligatoire. La saisie locale est préservée hors ligne et l'action reste surélevée au-dessus du clavier virtuel.</p>
+</div>
+<div class="border border-slate-200 rounded p-3 bg-slate-50">
+<strong class="text-slate-900 block mb-1">6. Indépendance de la création sans technicien (Z03)</strong>
+<p class="text-slate-600">Dans Z03, la zone de planification est optionnelle : une urgence peut être enregistrée immédiatement à l'état brut pour affectation différée sur le planning.</p>
+</div>
+</div>
+</section>
+<!-- PIED DE PAGE FORMEL -->
+<footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-300">
+    Plumbly — Conception Étape 1 : Zoning Fonctionnel Épuré • En attente de validation pour passage aux Wireframes Détaillés (Étape 2)
+  </footer>
+</body></html>

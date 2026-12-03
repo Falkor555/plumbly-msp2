@@ -5,7 +5,7 @@ import { Icone, type NomIcone } from './Icone';
 
 /*
  * US35 : page publique de présentation, affichée à la racine sans session (#78). Refaite d'après
- * la référence docs/design/references-stitch/desktop/page-vitrine.html avec les jetons de la
+ * la référence docs/design/04-maquettes/ordinateur/page-vitrine/code.html avec les jetons de la
  * charte. Sans appel réseau ni formulaire : la demande de démonstration de la maquette n'a ni
  * route ni user story, elle est remplacée par l'accès à la connexion.
  */

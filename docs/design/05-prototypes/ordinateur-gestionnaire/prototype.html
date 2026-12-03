@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plumbly — Prototype Ordinateur Coordinateur (Haute Fidélité)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            plumbly: {
+              teal: '#0F766E',
+              'teal-dark': '#0B4F4A',
+              'teal-light': '#F0FDFA',
+              'teal-hover': '#115E59',
+              orange: '#F97316',
+              'orange-light': '#FFF7ED',
+              anthracite: '#1F2937',
+              gray: '#64748B',
+              'gray-light': '#94A3B8',
+              bg: '#F6F8F8',
+              surface: '#FFFFFF',
+              border: '#E2E8F0',
+              'border-subtle': '#EEF2F6',
+              success: '#059669',
+              'success-bg': '#ECFDF5',
+              warning: '#D97706',
+              'warning-bg': '#FFFBEB',
+              danger: '#DC2626',
+              'danger-bg': '#FEF2F2'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    
+    .timeline-col { min-width: 95px; }
+  </style>
+</head>
+<body class="bg-slate-900 text-plumbly-anthracite font-sans min-h-screen flex flex-col justify-start items-center p-3 sm:p-6 select-none overflow-x-hidden">
+
+  <!-- ========================================== -->
+  <!-- BARRE DE COMMANDE DU PROTOTYPE (HORS INTERFACE) -->
+  <!-- ========================================== -->
+  <header class="w-full max-w-[1440px] mb-4 bg-slate-800 text-slate-100 rounded-xl p-3 px-4 shadow-xl border border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-plumbly-teal/30 text-teal-300 font-semibold border border-teal-500/40">
+        <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+        Prototype Coordinateur (Desktop 1440 × 900)
+      </span>
+      <span class="text-slate-400 hidden md:inline">Simulation haute fidélité des flux Jean R. • Jeu de données du 24/10/2024</span>
+    </div>
+
+    <!-- Scénarios d'accès rapide -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-slate-400 mr-1 font-medium">Parcours :</span>
+      <button onclick="switchView('planning')" id="btn-nav-planning" class="scenario-btn px-2.5 py-1 rounded bg-teal-700 text-white font-medium hover:bg-teal-600 transition">1. Planning (W01)</button>
+      <button onclick="openDrawer('IT-904')" id="btn-nav-drawer" class="scenario-btn px-2.5 py-1 rounded bg-slate-700 text-slate-200 hover:bg-slate-600 transition">2. Aperçu #IT-904 (W01-B)</button>
+      <button onclick="switchView('detail')" id="btn-nav-detail" class="scenario-btn px-2.5 py-1 rounded bg-slate-700 text-slate-200 hover:bg-slate-600 transition">3. Fiche détaillée (W04)</button>
+      <button onclick="switchView('liste')" id="btn-nav-liste" class="scenario-btn px-2.5 py-1 rounded bg-slate-700 text-slate-200 hover:bg-slate-600 transition">4. Liste & filtres (W02)</button>
+      <button onclick="openCreate('normal')" id="btn-nav-create" class="scenario-btn px-2.5 py-1 rounded bg-slate-700 text-slate-200 hover:bg-slate-600 transition">5. Créer (W03-A)</button>
+      <button onclick="openCreate('error')" class="scenario-btn px-2 py-1 rounded bg-rose-950 text-rose-200 border border-rose-800 hover:bg-rose-900 transition" title="Erreur téléphone manquant">Test Erreur (W03-B)</button>
+      <button onclick="openCreate('conflict')" class="scenario-btn px-2 py-1 rounded bg-amber-950 text-amber-200 border border-amber-800 hover:bg-amber-900 transition" title="Conflit de créneau Alexandre V.">Test Conflit (W03-C)</button>
+      <button onclick="resetDemoData()" class="scenario-btn px-2 py-1 rounded bg-slate-700 text-slate-300 hover:text-white hover:bg-slate-600 transition ml-2 border border-slate-600" title="Réinitialiser le jeu de données initial">↺ Réinitialiser</button>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- CADRE APPLICATION DESKTOP (1440 × 900) -->
+  <!-- ========================================== -->
+  <main class="w-full max-w-[1440px] h-[860px] bg-plumbly-bg rounded-xl shadow-2xl border border-slate-700 flex overflow-hidden relative">
+
+    <!-- BARRE LATÉRALE FIXE (PERSISTENT LEFT SIDEBAR) -->
+    <aside class="w-64 bg-white border-r border-plumbly-border flex flex-col justify-between flex-shrink-0 z-20">
+      <div>
+        <!-- En-tête marque avec logo officiel exact -->
+        <div class="h-16 border-b border-plumbly-border px-5 flex items-center gap-3">
+          <!-- Monogramme P officiel (Tige x:26, y:18->84, boucle C70, point orange cx:44 cy:54 r:6) -->
+          <svg class="w-8 h-8 flex-shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 26 18 V 84" stroke="#0F766E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 26 18 H 54 C 70 18, 70 54, 54 54 H 42" stroke="#0F766E" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="44" cy="54" r="6" fill="#F97316"/>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-display font-extrabold text-xl text-plumbly-anthracite tracking-tight leading-none">Plumbly</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider text-plumbly-teal mt-0.5">Coordination</span>
+          </div>
+        </div>
+
+        <!-- Navigation principale -->
+        <nav class="p-3 space-y-1">
+          <button onclick="switchView('planning')" id="nav-item-planning" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition bg-plumbly-teal text-white shadow-sm">
+            <!-- Calendar Icon -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Planning
+          </button>
+
+          <button onclick="switchView('liste')" id="nav-item-liste" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-plumbly-anthracite">
+            <!-- Interventions Icon -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+            Interventions
+          </button>
+
+          <button onclick="showNonCovered('Historique')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-500 hover:bg-slate-50">
+            <div class="flex items-center gap-3">
+              <!-- History Icon -->
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Historique
+            </div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 font-semibold">Bientôt</span>
+          </button>
+
+          <button onclick="showNonCovered('Synthèse')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition text-slate-500 hover:bg-slate-50">
+            <div class="flex items-center gap-3">
+              <!-- Chart Icon -->
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              Synthèse
+            </div>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 font-semibold">Bientôt</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Profil Utilisateur & Rôle Jean R. -->
+      <div class="p-4 border-t border-plumbly-border bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-plumbly-teal/15 text-plumbly-teal font-bold flex items-center justify-center text-sm border border-plumbly-teal/30">
+            JR
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs font-bold text-plumbly-anthracite truncate">Jean R.</span>
+            <span class="text-[11px] text-slate-500 truncate">Coordinateur</span>
+          </div>
+        </div>
+        <div class="mt-2 pt-2 border-t border-slate-200/80 text-[10px] text-slate-400 flex items-center justify-between">
+          <span>Antenne Nord</span>
+          <span class="inline-flex items-center gap-1 text-emerald-600 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> En ligne
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ZONE PRINCIPALE DE CONTENU -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+
+      <!-- TOP BAR COMMUNE (1440x900) -->
+      <header class="h-16 bg-white border-b border-plumbly-border px-6 flex items-center justify-between flex-shrink-0 z-10">
+        <!-- Date fictive & Heure fictive de démonstration -->
+        <div class="flex items-center gap-4 text-sm">
+          <div class="flex items-center gap-2 text-plumbly-anthracite font-bold font-display">
+            <svg class="w-4 h-4 text-plumbly-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>Jeudi 24 octobre 2024</span>
+          </div>
+          <span class="text-slate-300">|</span>
+          <div class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            Heure d'observation : <span class="font-bold">10:00</span>
+          </div>
+        </div>
+
+        <!-- Action principale globale : Créer une intervention -->
+        <div class="flex items-center gap-3">
+          <button onclick="openCreate('normal')" class="px-4 py-2 rounded-lg bg-plumbly-teal text-white text-xs font-bold hover:bg-plumbly-teal-hover transition flex items-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Créer une intervention
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENEUR DES VUES APPLICATIVES -->
+      <div class="flex-1 overflow-hidden relative">
+
+        <!-- ============================================================== -->
+        <!-- VUE 1 : PLANNING OPÉRATIONNEL (W01 & W01-B avec aperçu latéral) -->
+        <!-- ============================================================== -->
+        <div id="view-planning" class="view-panel h-full flex flex-col overflow-hidden">
+          
+          <!-- Barre d'outils du planning -->
+          <div class="bg-white border-b border-plumbly-border px-6 py-2.5 flex items-center justify-between text-xs flex-shrink-0">
+            <div class="flex items-center gap-3">
+              <!-- Sélecteur de date journalier -->
+              <div class="inline-flex items-center border border-plumbly-border rounded-lg bg-white overflow-hidden shadow-sm">
+                <button class="px-2.5 py-1.5 hover:bg-slate-50 border-r border-plumbly-border text-slate-500">‹</button>
+                <span class="px-3 py-1.5 font-bold text-plumbly-anthracite">24 oct. 2024</span>
+                <button class="px-2.5 py-1.5 hover:bg-slate-50 border-l border-plumbly-border text-slate-500">›</button>
+              </div>
+              <button class="px-2.5 py-1.5 rounded-lg border border-plumbly-border bg-slate-50 font-medium hover:bg-slate-100 text-slate-700">Aujourd'hui</button>
+
+              <div class="h-4 w-[1px] bg-slate-200 mx-1"></div>
+
+              <!-- Bascule Jour / Semaine -->
+              <div class="inline-flex rounded-lg border border-plumbly-border bg-slate-100 p-0.5">
+                <span class="px-3 py-1 rounded-md bg-white font-bold text-plumbly-teal shadow-xs">Jour</span>
+                <span class="px-3 py-1 text-slate-500 font-medium cursor-not-allowed" title="Vue semaine réservée au gérant">Semaine</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <!-- Filtre technicien -->
+              <div class="flex items-center gap-2">
+                <span class="text-slate-500 font-medium">Technicien :</span>
+                <select id="planning-tech-filter" onchange="filterPlanningTech(this.value)" class="border border-plumbly-border rounded-lg px-2.5 py-1 bg-white text-xs font-medium focus:ring-1 focus:ring-plumbly-teal outline-none">
+                  <option value="all">Tous (4 plombiers affichés)</option>
+                  <option value="Marc L.">Marc L. (Plombier qualifié)</option>
+                  <option value="Alexandre V.">Alexandre V. (Plombier qualifié)</option>
+                  <option value="Thomas D.">Thomas D. (Plombier qualifié)</option>
+                  <option value="Julien B.">Julien B. (Plombier qualifié)</option>
+                </select>
+              </div>
+
+              <!-- Légende des statuts -->
+              <div class="hidden xl:flex items-center gap-3 text-[11px] text-slate-600">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-400"></span> Planifiée
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-teal-600"></span> En cours
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-400"></span> Terminée
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Corps du planning : Réserve à gauche (25%) + Grille chronologique (75%) -->
+          <div class="flex-1 flex overflow-hidden relative">
+
+            <!-- COLONNE GAUCHE : DEMANDES À PLANIFIER (RÉSERVE) -->
+            <div id="reserve-panel" class="w-72 bg-white border-r border-plumbly-border flex flex-col flex-shrink-0 transition-all duration-300">
+              <div class="p-3 border-b border-plumbly-border flex items-center justify-between bg-slate-50/50">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-xs uppercase tracking-wide text-slate-700">À planifier</span>
+                  <span id="reserve-count" class="px-2 py-0.5 rounded-full bg-plumbly-teal/10 text-plumbly-teal font-extrabold text-[11px]">3</span>
+                </div>
+                <span class="text-[10px] text-slate-400 font-medium">Non affectées</span>
+              </div>
+
+              <div id="reserve-list" class="flex-1 p-3 space-y-2.5 overflow-y-auto">
+                <!-- Cartes injectées par JS -->
+              </div>
+            </div>
+
+            <!-- BOUTON REPLIER/DÉPLIER RÉSERVE (UTILISÉ LORS DE L'APERÇU) -->
+            <button onclick="toggleReserve()" id="btn-toggle-reserve" class="hidden absolute top-3 left-3 z-20 px-2 py-1 rounded bg-white border border-plumbly-border shadow text-xs font-semibold text-slate-600 hover:bg-slate-50 items-center gap-1">
+              <span>☰ Demandes à planifier</span>
+              <span id="badge-reserve-count-collapsed" class="px-1.5 py-0.2 rounded-full bg-teal-100 text-teal-800 text-[10px]">3</span>
+            </button>
+
+            <!-- COLONNE DROITE : GRILLE DU PLANNING DES PLOMBIERS -->
+            <div class="flex-1 flex flex-col overflow-hidden bg-plumbly-bg">
+              
+              <!-- Grille avec scroll vertical et horizontal -->
+              <div class="flex-1 overflow-auto relative" id="planning-scroll-container">
+                <div class="min-w-[1050px] bg-white border-b border-plumbly-border">
+                  
+                  <!-- En-tête des horaires (08:00 à 17:00) -->
+                  <div class="flex border-b border-plumbly-border sticky top-0 bg-slate-50 z-10 text-[11px] font-semibold text-slate-500">
+                    <div class="w-48 p-2.5 border-r border-plumbly-border bg-slate-100 sticky left-0 z-20 text-slate-700">
+                      Artisan & Réf.
+                    </div>
+                    <!-- Colonnes d'heures (1h = 100px) -->
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">08:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">09:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center bg-amber-50/40 text-amber-800 font-bold">10:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">11:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">12:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">13:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">14:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">15:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">16:00</div>
+                    <div class="timeline-col flex-1 p-2.5 border-r border-slate-200 text-center">17:00</div>
+                  </div>
+
+                  <!-- Ligne rouge de l'heure actuelle fictive (10:00) -->
+                  <div class="absolute top-0 bottom-0 pointer-events-none z-10 flex flex-col items-center" style="left: calc(12rem + (100% - 12rem) * 2 / 10);">
+                    <span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[9px] font-extrabold shadow-sm -mt-2">10:00 (Fictif)</span>
+                    <div class="w-[2px] flex-1 bg-amber-500/80 dashed"></div>
+                  </div>
+
+                  <!-- LIGNES DES 4 PLOMBIERS -->
+                  <div id="tech-rows-container" class="divide-y divide-plumbly-border">
+                    <!-- Généré dynamiquement pour respecter la cohérence des créneaux -->
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Note de bas de planning : capacité & dimensionnement -->
+              <div class="p-2 px-6 bg-white border-t border-plumbly-border flex items-center justify-between text-[11px] text-slate-500 flex-shrink-0">
+                <span>Gestion jusqu'à 20 plombiers avec en-têtes figés et filtres rapides.</span>
+                <span class="text-slate-400">Échelle proportionnelle aux créneaux réels (08:00 - 18:00)</span>
+              </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- APERÇU LATÉRAL (DRAWER W01-B) -->
+            <!-- ============================================================== -->
+            <div id="side-drawer" class="hidden w-[420px] bg-white border-l border-plumbly-border flex-col flex-shrink-0 z-30 shadow-2xl transition-all duration-300">
+              <!-- En-tête du volet -->
+              <div class="p-4 border-b border-plumbly-border flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                  <span id="drawer-ref" class="font-display font-extrabold text-sm text-plumbly-anthracite">Dossier #IT-904</span>
+                  <span id="drawer-status-badge" class="px-2 py-0.5 rounded text-[11px] font-bold">En cours</span>
+                </div>
+                <button onclick="closeDrawer()" class="text-slate-400 hover:text-slate-700 text-lg font-bold p-1 hover:bg-slate-200 rounded">✕</button>
+              </div>
+
+              <!-- Corps défilant du volet -->
+              <div class="flex-1 p-5 overflow-y-auto space-y-4 text-xs">
+
+                <!-- Avis de retard / Heure réelle -->
+                <div id="drawer-alert-retard" class="p-3 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-amber-900">
+                  <span class="text-base leading-none">⚠️</span>
+                  <div>
+                    <span class="font-bold">Démarrage réel : 08:35</span>
+                    <p class="text-[11px] text-amber-800 mt-0.5">Démarrage avec 5 min de retard par rapport à la plage prévue.</p>
+                  </div>
+                </div>
+
+                <!-- Coordonnées Client & Contact -->
+                <div class="p-3.5 rounded-lg border border-plumbly-border bg-white space-y-2">
+                  <div class="flex justify-between items-center text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                    <span>Client & Contact</span>
+                    <button class="text-plumbly-teal hover:underline text-[10px]">Copier</button>
+                  </div>
+                  <div>
+                    <h4 id="drawer-client" class="font-bold text-sm text-plumbly-anthracite">Syndic Les Alizés</h4>
+                    <p id="drawer-contact" class="text-slate-600 mt-0.5">M. Payet (Gardien d'immeuble)</p>
+                    <p id="drawer-phone" class="font-mono text-slate-800 mt-1 font-semibold">0692 84 19 20</p>
+                  </div>
+                </div>
+
+                <!-- Adresse & Instructions d'accès -->
+                <div class="p-3.5 rounded-lg border border-plumbly-border bg-white space-y-1.5">
+                  <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Adresse & Accès</span>
+                  <p id="drawer-address" class="font-medium text-slate-800">14 rue de Paris, 97400 Saint-Denis</p>
+                  <p id="drawer-instructions" class="text-slate-500 bg-slate-50 p-2 rounded border border-slate-100 text-[11px]">
+                    Bâtiment C, 2e étage, digicode 4589B, clé de vanne générale au sous-sol (-1).
+                  </p>
+                </div>
+
+                <!-- Objet de la demande -->
+                <div class="p-3.5 rounded-lg border border-plumbly-border bg-white space-y-1">
+                  <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Objet</span>
+                  <p id="drawer-objet" class="font-bold text-slate-800 text-sm">Fuite d'eau colonne montante</p>
+                  <p id="drawer-desc" class="text-slate-600 text-[11px]">Fuite importante constatée entre le 1er et 2e étage. Vanne coupée temporairement par le gardien.</p>
+                </div>
+
+                <!-- Affectation & Créneau -->
+                <div class="p-3.5 rounded-lg border border-plumbly-border bg-white space-y-1.5">
+                  <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Créneau & Plombier</span>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-600">Créneau prévu :</span>
+                    <span id="drawer-creneau" class="font-bold text-slate-800">08:30 – 10:30 (2h00)</span>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <span class="text-slate-600">Plombier affecté :</span>
+                    <span id="drawer-plombier" class="font-bold text-plumbly-teal">Alexandre V.</span>
+                  </div>
+                </div>
+
+                <!-- Remontée du compte rendu (Brouillon à 09:40) -->
+                <div id="drawer-brouillon-box" class="p-3 rounded-lg bg-teal-50/60 border border-teal-200 space-y-1">
+                  <div class="flex justify-between items-center text-teal-800 font-bold text-[11px]">
+                    <span>Brouillon enregistré</span>
+                    <span class="font-mono text-[10px]">09:40</span>
+                  </div>
+                  <p class="text-slate-700 italic text-[11px]">
+                    « Perce sur raccord coudé 28mm dû à la corrosion. Tronçonnage de la partie endommagée, mise en place d'un manchon cuivre et brasure argent... »
+                  </p>
+                </div>
+
+              </div>
+
+              <!-- Actions du volet (Voir le détail & Replanifier) -->
+              <div class="p-4 border-t border-plumbly-border bg-slate-50 flex flex-col gap-2">
+                <button onclick="goToDetailFromDrawer()" class="w-full py-2.5 rounded-lg bg-plumbly-teal text-white font-bold text-xs hover:bg-plumbly-teal-hover transition flex items-center justify-center gap-2 shadow-sm">
+                  <span>Voir la fiche complète (W04)</span>
+                  <span>→</span>
+                </button>
+                <button onclick="replanifierFromDrawer()" class="w-full py-2 rounded-lg border border-plumbly-border bg-white text-slate-700 font-semibold text-xs hover:bg-slate-50 transition">
+                  Replanifier / Réaffecter
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ============================================================== -->
+        <!-- VUE 2 : LISTE DES INTERVENTIONS (W02) -->
+        <!-- ============================================================== -->
+        <div id="view-liste" class="view-panel hidden h-full flex flex-col overflow-hidden bg-white">
+          
+          <!-- Filtres et recherche de la liste -->
+          <div class="p-5 border-b border-plumbly-border space-y-3 bg-white flex-shrink-0">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-extrabold text-lg text-plumbly-anthracite">Liste des interventions</h2>
+                <p class="text-xs text-slate-500">Toutes les interventions du secteur nord • 24 octobre 2024</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openCreate('normal')" class="px-3.5 py-1.5 rounded-lg bg-plumbly-teal text-white text-xs font-bold hover:bg-plumbly-teal-hover transition flex items-center gap-1.5">
+                  <span>+ Nouvelle demande</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barre de recherche et sélecteurs -->
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <!-- Champ recherche textuelle -->
+              <div class="relative flex-1 min-w-[260px]">
+                <input type="text" id="search-input" oninput="applyFilters()" placeholder="Rechercher par référence, client, objet ou adresse..." class="w-full pl-9 pr-4 py-2 border border-plumbly-border rounded-lg text-xs outline-none focus:ring-1 focus:ring-plumbly-teal">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </div>
+
+              <!-- Filtre statut -->
+              <select id="filter-status" onchange="applyFilters()" class="border border-plumbly-border rounded-lg px-3 py-2 bg-white text-xs outline-none font-medium">
+                <option value="all">Tous les statuts</option>
+                <option value="À planifier">À planifier</option>
+                <option value="Planifiée">Planifiée</option>
+                <option value="En cours">En cours</option>
+                <option value="Terminée">Terminée</option>
+              </select>
+
+              <!-- Filtre plombier -->
+              <select id="filter-plumber" onchange="applyFilters()" class="border border-plumbly-border rounded-lg px-3 py-2 bg-white text-xs outline-none font-medium">
+                <option value="all">Tous les plombiers</option>
+                <option value="Marc L.">Marc L.</option>
+                <option value="Alexandre V.">Alexandre V.</option>
+                <option value="Thomas D.">Thomas D.</option>
+                <option value="Julien B.">Julien B.</option>
+                <option value="Non affecté">Non affecté</option>
+              </select>
+
+              <!-- Réinitialiser les filtres -->
+              <button onclick="resetFilters()" class="px-3 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-medium">
+                Réinitialiser
+              </button>
+            </div>
+          </div>
+
+          <!-- Tableau de données (Colonnes: Réf, Client, Objet, Créneau, Plombier, Statut, Action) -->
+          <div class="flex-1 overflow-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-slate-50 border-b border-plumbly-border sticky top-0 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                <tr>
+                  <th class="p-3.5 pl-6">Réf.</th>
+                  <th class="p-3.5">Client & Contact</th>
+                  <th class="p-3.5">Objet de la panne</th>
+                  <th class="p-3.5">Date & Créneau</th>
+                  <th class="p-3.5">Plombier</th>
+                  <th class="p-3.5">Statut</th>
+                  <th class="p-3.5 pr-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="interventions-table-body" class="divide-y divide-plumbly-border">
+                <!-- Lignes injectées par JS -->
+              </tbody>
+            </table>
+
+            <!-- Écran Aucun Résultat -->
+            <div id="no-results-state" class="hidden p-12 text-center flex-col items-center justify-center space-y-3">
+              <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mx-auto">
+                🔍
+              </div>
+              <h3 class="font-bold text-sm text-plumbly-anthracite">Aucune intervention ne correspond à votre recherche</h3>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto">Modifiez vos mots-clés ou réinitialisez les filtres pour afficher l'ensemble des interventions.</p>
+              <button onclick="resetFilters()" class="px-4 py-2 rounded-lg bg-plumbly-teal text-white text-xs font-semibold hover:bg-plumbly-teal-hover">Réinitialiser les filtres</button>
+            </div>
+          </div>
+
+          <!-- Pagination -->
+          <div class="p-3.5 px-6 border-t border-plumbly-border bg-slate-50 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
+            <span id="pagination-info">Affichage de 8 interventions</span>
+            <div class="flex items-center gap-1">
+              <button class="px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-400 cursor-not-allowed">Précédent</button>
+              <span class="px-3 py-1 rounded bg-plumbly-teal text-white font-bold">1</span>
+              <button class="px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-400 cursor-not-allowed">Suivant</button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ============================================================== -->
+        <!-- VUE 3 : DÉTAIL D'UNE INTERVENTION (W04 - FICHE COMPLÈTE) -->
+        <!-- ============================================================== -->
+        <div id="view-detail" class="view-panel hidden h-full flex flex-col overflow-y-auto bg-plumbly-bg">
+          
+          <!-- Fil d'Ariane & Actions d'en-tête -->
+          <div class="bg-white border-b border-plumbly-border px-8 py-3.5 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center gap-3">
+              <button onclick="switchView('planning')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-plumbly-border hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                ← Retour au planning
+              </button>
+              <span class="text-slate-300">/</span>
+              <span class="text-xs font-medium text-slate-500">Dossier #IT-904</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="replanifierFromDrawer()" class="px-3 py-1.5 rounded-lg border border-plumbly-border bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                Replanifier
+              </button>
+              <button onclick="openCreate('normal')" class="px-3.5 py-1.5 rounded-lg bg-plumbly-teal text-white text-xs font-bold hover:bg-plumbly-teal-hover">
+                Modifier la demande
+              </button>
+            </div>
+          </div>
+
+          <!-- Contenu de la fiche d'intervention -->
+          <div class="max-w-6xl w-full mx-auto p-8 space-y-6">
+
+            <!-- Carte En-tête Dossier -->
+            <div class="bg-white rounded-xl border border-plumbly-border p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-3">
+                  <h1 class="font-display font-extrabold text-2xl text-plumbly-anthracite">Dossier #IT-904</h1>
+                  <span class="px-2.5 py-1 rounded bg-teal-600 text-white font-bold text-xs">En cours</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[11px]">Démarrage avec 5 min de retard</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-600 mt-1">Fuite d'eau colonne montante</p>
+              </div>
+
+              <div class="text-right text-xs text-slate-500">
+                <span>Créée le 24/10/2024 à 07:45</span><br>
+                <span class="font-medium">Par Jean R. (Coordinateur)</span>
+              </div>
+            </div>
+
+            <!-- Grille 2 colonnes : Données Bureau vs Données Terrain -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+              <!-- Colonne Gauche : Données initiales & Chantier (2 colonnes) -->
+              <div class="lg:col-span-2 space-y-6">
+                
+                <!-- Coordonnées et accès -->
+                <div class="bg-white rounded-xl border border-plumbly-border p-6 shadow-sm space-y-4">
+                  <h3 class="font-display font-bold text-sm text-plumbly-anthracite border-b border-plumbly-border pb-2.5">
+                    Informations Client & Accès chantier
+                  </h3>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div>
+                      <span class="text-slate-400 font-bold uppercase text-[10px]">Client donneur d'ordre</span>
+                      <p class="font-bold text-sm text-slate-800 mt-0.5">Syndic Les Alizés</p>
+                      <p class="text-slate-600 mt-1">Contact sur place : <span class="font-medium text-slate-800">M. Payet (Gardien)</span></p>
+                      <p class="text-slate-600">Téléphone : <span class="font-mono font-bold text-plumbly-teal">0692 84 19 20</span></p>
+                    </div>
+
+                    <div>
+                      <span class="text-slate-400 font-bold uppercase text-[10px]">Adresse d'intervention</span>
+                      <p class="font-bold text-slate-800 mt-0.5">14 rue de Paris, 97400 Saint-Denis</p>
+                      <p class="text-slate-600 mt-1">Bâtiment C, 2e étage</p>
+                    </div>
+                  </div>
+
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">Instructions d'accès :</span>
+                    <p class="text-slate-600 mt-0.5">Digicode 4589B. Clé vanne d'arrêt générale située au sous-sol (-1, local chaufferie).</p>
+                  </div>
+                </div>
+
+                <!-- Description initiale de la demande -->
+                <div class="bg-white rounded-xl border border-plumbly-border p-6 shadow-sm space-y-3">
+                  <h3 class="font-display font-bold text-sm text-plumbly-anthracite border-b border-plumbly-border pb-2.5">
+                    Description initiale de la panne (Saisie bureau)
+                  </h3>
+                  <p class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+                    « Fuite d'eau importante constatée sur la colonne montante eau froide entre le 1er et 2ème étage. Ruissellement le long de la gaine technique. Vanne pied de colonne coupée temporairement par le gardien. »
+                  </p>
+                </div>
+
+                <!-- Remontée du compte rendu terrain (Lecture seule Coordinateur) -->
+                <div class="bg-white rounded-xl border-2 border-teal-600/30 p-6 shadow-sm space-y-3">
+                  <div class="flex items-center justify-between border-b border-plumbly-border pb-2.5">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-plumbly-teal animate-pulse"></span>
+                      <h3 class="font-display font-bold text-sm text-plumbly-teal">
+                        Compte rendu terrain du plombier
+                      </h3>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-500 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                      Brouillon synchronisé à 09:40
+                    </span>
+                  </div>
+
+                  <div class="space-y-3 text-xs">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase text-slate-400">Texte brut saisi par Alexandre V. :</span>
+                      <div class="mt-1 p-3.5 rounded-lg bg-teal-50/40 border border-teal-100 text-slate-800 leading-relaxed font-sans">
+                        « Perce sur raccord coudé 28mm dû à la corrosion extérieure avancée. Tronçonnage de la partie endommagée sur 15cm, ébavurage, mise en place d'un manchon cuivre à souder et brasure argent haute résistance. Remise en eau progressive sous pression. Contrôle d'étanchéité satisfaisant. Reste à surveiller. »
+                      </div>
+                    </div>
+
+                    <div>
+                      <span class="text-[10px] font-bold uppercase text-slate-400">Observations complémentaires :</span>
+                      <p class="text-slate-600 italic mt-0.5">« Prévoir un contrôle de la colonne montante lors du prochain passage d'entretien annuel. »</p>
+                    </div>
+
+                    <p class="text-[11px] text-slate-400 pt-2 border-t border-slate-100 italic">
+                      Note : Saisie en consultation seule. Le coordinateur ne modifie pas les comptes rendus rédigés par les artisans sur le terrain.
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Colonne Droite : Planification & Journal d'audit (1 colonne) -->
+              <div class="space-y-6">
+
+                <!-- Carte Planification & Plombier -->
+                <div class="bg-white rounded-xl border border-plumbly-border p-5 shadow-sm space-y-3.5 text-xs">
+                  <h3 class="font-display font-bold text-sm text-plumbly-anthracite border-b border-plumbly-border pb-2">
+                    Affectation & Horaires
+                  </h3>
+
+                  <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="w-10 h-10 rounded-full bg-teal-700 text-white font-bold flex items-center justify-center text-sm shadow-sm">
+                      AV
+                    </div>
+                    <div>
+                      <span class="font-bold text-slate-800">Alexandre V.</span>
+                      <p class="text-[11px] text-slate-500">Plombier qualifié • En intervention</p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 pt-1">
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                      <span class="text-slate-500">Date prévue :</span>
+                      <span class="font-bold text-slate-800">24/10/2024</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                      <span class="text-slate-500">Créneau prévu :</span>
+                      <span class="font-bold text-slate-800">08:30 – 10:30 (2h00)</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-100">
+                      <span class="text-slate-500">Démarrage réel :</span>
+                      <span class="font-bold text-amber-700">08:35 (+5 min)</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                      <span class="text-slate-500">Statut actuel :</span>
+                      <span class="font-bold text-teal-700">En cours</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Journal des actions (Audit Trail) -->
+                <div class="bg-white rounded-xl border border-plumbly-border p-5 shadow-sm space-y-3 text-xs">
+                  <h3 class="font-display font-bold text-sm text-plumbly-anthracite border-b border-plumbly-border pb-2">
+                    Historique des actions
+                  </h3>
+
+                  <div class="space-y-3 relative before:absolute before:top-2 before:bottom-2 before:left-2 before:w-[2px] before:bg-slate-200">
+                    <!-- Événement 1 -->
+                    <div class="flex items-start gap-3 relative pl-6">
+                      <span class="w-2.5 h-2.5 rounded-full bg-plumbly-teal absolute left-1 top-1"></span>
+                      <div>
+                        <span class="font-mono text-[10px] text-slate-400">24/10/2024 à 07:45</span>
+                        <p class="font-bold text-slate-800 text-[11px]">Demande créée par Jean R.</p>
+                        <p class="text-slate-500 text-[10px]">Suite à appel d'urgence du syndic.</p>
+                      </div>
+                    </div>
+
+                    <!-- Événement 2 -->
+                    <div class="flex items-start gap-3 relative pl-6">
+                      <span class="w-2.5 h-2.5 rounded-full bg-plumbly-teal absolute left-1 top-1"></span>
+                      <div>
+                        <span class="font-mono text-[10px] text-slate-400">24/10/2024 à 08:00</span>
+                        <p class="font-bold text-slate-800 text-[11px]">Planifiée et affectée à Alexandre V.</p>
+                        <p class="text-slate-500 text-[10px]">Créneau réservé : 08:30 – 10:30.</p>
+                      </div>
+                    </div>
+
+                    <!-- Événement 3 -->
+                    <div class="flex items-start gap-3 relative pl-6">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-500 absolute left-1 top-1"></span>
+                      <div>
+                        <span class="font-mono text-[10px] text-slate-400">24/10/2024 à 08:35</span>
+                        <p class="font-bold text-slate-800 text-[11px]">Démarrage terrain pointé</p>
+                        <p class="text-slate-500 text-[10px]">Statut passé à « En cours » (5 min retard).</p>
+                      </div>
+                    </div>
+
+                    <!-- Événement 4 -->
+                    <div class="flex items-start gap-3 relative pl-6">
+                      <span class="w-2.5 h-2.5 rounded-full bg-teal-600 absolute left-1 top-1"></span>
+                      <div>
+                        <span class="font-mono text-[10px] text-slate-400">24/10/2024 à 09:40</span>
+                        <p class="font-bold text-slate-800 text-[11px]">Brouillon enregistré par Alexandre V.</p>
+                        <p class="text-slate-500 text-[10px]">Transmission des travaux en cours.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODALE COMMUNE : CRÉATION D'UNE INTERVENTION (W03-A, B, C) -->
+    <!-- ============================================================== -->
+    <div id="modal-create" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-2xl border border-plumbly-border w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+        
+        <!-- En-tête de la modale -->
+        <div class="px-6 py-4 border-b border-plumbly-border flex items-center justify-between bg-slate-50">
+          <div>
+            <h3 id="modal-title" class="font-display font-extrabold text-base text-plumbly-anthracite">
+              Créer une nouvelle intervention
+            </h3>
+            <p class="text-xs text-slate-500">Renseignez les éléments obligatoires pour créer le dossier</p>
+          </div>
+          <button onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold p-1 rounded hover:bg-slate-200">✕</button>
+        </div>
+
+        <!-- Corps du formulaire découpé en 2 zones -->
+        <div class="p-6 overflow-y-auto space-y-6 text-xs flex-1">
+          
+          <!-- BANNIÈRE D'ERREUR W03-B (TÉLÉPHONE MANQUANT) -->
+          <div id="banner-error-w03b" class="hidden p-3.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-900 flex items-start gap-3">
+            <span class="text-base">⚠️</span>
+            <div>
+              <span class="font-bold">Informations obligatoires incomplètes</span>
+              <p class="text-[11px] text-rose-700 mt-0.5">Le numéro de téléphone de contact est obligatoire pour joindre le contact sur place avant tout enregistrement.</p>
+            </div>
+          </div>
+
+          <!-- BANNIÈRE DE CONFLIT W03-C (CHEVANCHEMENT HORAIRE) -->
+          <div id="banner-conflict-w03c" class="hidden p-3.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 space-y-2">
+            <div class="flex items-start gap-3">
+              <span class="text-base">⚠️</span>
+              <div>
+                <span class="font-bold">Conflit de créneau détecté</span>
+                <p class="text-[11px] text-amber-800 mt-0.5">Alexandre V. est déjà engagé sur ce créneau (08:30 – 10:30 sur #IT-904). Une réservation effective simultanée est impossible.</p>
+              </div>
+            </div>
+            <div class="p-2.5 rounded bg-white border border-amber-200 text-[11px] space-y-1">
+              <span class="font-semibold text-slate-700">Options d'arbitrage :</span>
+              <div class="flex gap-2 mt-1">
+                <button type="button" onclick="resolveConflict('change-tech')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium">Choisir un autre plombier</button>
+                <button type="button" onclick="resolveConflict('change-slot')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-900 hover:bg-amber-200 font-medium">Modifier le créneau</button>
+              </div>
+              <p class="text-[10px] text-slate-500 pt-1 italic">Note : Marc L. est déjà occupé de 08:30 à 10:00 sur #IT-905.</p>
+            </div>
+          </div>
+
+          <!-- GRILLE DES 2 ZONES DU FORMULAIRE -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- ZONE 1 : INFORMATIONS CLIENT, LIEU ET PANNE (OBLIGATOIRE) -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between border-b border-plumbly-border pb-1.5">
+                <h4 class="font-display font-bold text-slate-800 text-xs">1. Informations de la demande</h4>
+                <span class="text-[10px] font-bold text-plumbly-teal bg-teal-50 px-2 py-0.5 rounded">Obligatoire</span>
+              </div>
+
+              <!-- Nom client -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nom du client ou Syndic *</label>
+                <input type="text" id="form-client" value="Syndic Les Alizés" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+              </div>
+
+              <!-- Contact sur place -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Contact sur place</label>
+                <input type="text" id="form-contact" value="M. Payet (Gardien)" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+              </div>
+
+              <!-- Téléphone contact (Champ test W03-B) -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Téléphone de contact *</label>
+                <input type="text" id="form-phone" value="0692 84 19 20" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+                <span id="field-phone-error" class="hidden text-[10px] text-rose-600 font-medium mt-1">Ce champ est requis</span>
+              </div>
+
+              <!-- Adresse -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Adresse complète d'intervention *</label>
+                <input type="text" id="form-address" value="14 rue de Paris, 97400 Saint-Denis" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+              </div>
+
+              <!-- Objet -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Objet de la demande *</label>
+                <input type="text" id="form-objet" value="Fuite d'eau colonne montante" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+              </div>
+
+              <!-- Description -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Description de la panne</label>
+                <textarea id="form-desc" rows="2" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">Fuite d'eau importante sur colonne montante alimentant les étages.</textarea>
+              </div>
+            </div>
+
+            <!-- ZONE 2 : PLANIFICATION ET AFFECTATION (OPTIONNELLE À LA CRÉATION) -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between border-b border-plumbly-border pb-1.5">
+                <h4 class="font-display font-bold text-slate-800 text-xs">2. Planification & Affectation</h4>
+                <span class="text-[10px] font-medium text-slate-400 bg-slate-100 px-2 py-0.5 rounded">Optionnelle</span>
+              </div>
+
+              <p class="text-[11px] text-slate-500">
+                Vous pouvez laisser ces champs vides pour enregistrer la demande dans la réserve « À planifier ».
+              </p>
+
+              <!-- Date -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Date d'intervention</label>
+                <input type="date" id="form-date" value="2024-10-24" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+              </div>
+
+              <!-- Heure début et fin -->
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Heure de début</label>
+                  <input type="time" id="form-start" value="08:30" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Heure de fin prévue</label>
+                  <input type="time" id="form-end" value="10:30" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+                </div>
+              </div>
+
+              <!-- Plombier affecté -->
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Plombier affecté</label>
+                <select id="form-plumber" class="w-full p-2 border border-plumbly-border rounded-lg outline-none focus:ring-1 focus:ring-plumbly-teal">
+                  <option value="">-- Laisser non affecté --</option>
+                  <option value="Alexandre V." selected>Alexandre V.</option>
+                  <option value="Marc L.">Marc L.</option>
+                  <option value="Thomas D.">Thomas D.</option>
+                  <option value="Julien B.">Julien B.</option>
+                </select>
+              </div>
+
+              <!-- Note de disponibilité -->
+              <div id="plumber-availability-note" class="p-3 rounded bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                <span>Sélectionnez un plombier et un horaire pour vérifier les disponibilités en direct.</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Pied de formulaire avec les actions distinctes -->
+        <div class="px-6 py-4 border-t border-plumbly-border bg-slate-50 flex items-center justify-between">
+          <button onclick="closeCreateModal()" class="px-4 py-2 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700 hover:bg-slate-100 text-xs">
+            Annuler
+          </button>
+
+          <div class="flex items-center gap-3">
+            <!-- Action 1 : Enregistrer sans planifier (Parcours C & Règle W03-C) -->
+            <button onclick="saveDemandOnly()" id="btn-save-demand" class="px-4 py-2 rounded-lg border border-plumbly-teal text-plumbly-teal bg-white font-bold text-xs hover:bg-teal-50 transition">
+              Enregistrer la demande
+            </button>
+
+            <!-- Action 2 : Enregistrer et planifier (Parcours D) -->
+            <button onclick="saveAndPlan()" id="btn-save-plan" class="px-4 py-2 rounded-lg bg-plumbly-teal text-white font-bold text-xs hover:bg-plumbly-teal-hover transition shadow-sm">
+              Valider et planifier
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ============================================================== -->
+    <!-- MODALE COMMUNE : AFFECTATION RAPIDE D'UNE DEMANDE (PARCOURS E) -->
+    <!-- ============================================================== -->
+    <div id="modal-affect" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-xl shadow-2xl border border-plumbly-border w-full max-w-md overflow-hidden">
+        <div class="p-4 border-b border-plumbly-border flex items-center justify-between bg-slate-50">
+          <h3 class="font-display font-extrabold text-sm text-plumbly-anthracite">Affecter l'intervention <span id="affect-target-ref" class="text-plumbly-teal">#IT-908</span></h3>
+          <button onclick="closeAffectModal()" class="text-slate-400 hover:text-slate-700 text-base font-bold">✕</button>
+        </div>
+
+        <div class="p-5 space-y-4 text-xs">
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <h4 id="affect-target-objet" class="font-bold text-slate-800">Fuite ballon eau chaude</h4>
+            <p id="affect-target-client" class="text-slate-600 mt-0.5">Syndic Les Alizés • Priorité URGENTE</p>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Choisir le plombier disponible</label>
+            <select id="affect-select-tech" class="w-full p-2 border border-plumbly-border rounded-lg outline-none font-medium">
+              <option value="Marc L.">Marc L. (Disponible à partir de 10:30)</option>
+              <option value="Thomas D.">Thomas D. (Disponible à partir de 11:30)</option>
+              <option value="Julien B.">Julien B. (Disponible à partir de 10:00)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Heure de début</label>
+              <input type="time" id="affect-start" value="10:30" class="w-full p-2 border border-plumbly-border rounded-lg">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Heure de fin</label>
+              <input type="time" id="affect-end" value="11:30" class="w-full p-2 border border-plumbly-border rounded-lg">
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex items-center gap-2">
+            <span>✓ Aucun conflit détecté sur ce créneau (Marc L. 10:30 – 11:30).</span>
+          </div>
+        </div>
+
+        <div class="p-4 border-t border-plumbly-border bg-slate-50 flex justify-end gap-2">
+          <button onclick="closeAffectModal()" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold">Annuler</button>
+          <button onclick="confirmAffectation()" class="px-4 py-1.5 rounded-lg bg-plumbly-teal text-white text-xs font-bold hover:bg-plumbly-teal-hover">Confirmer l'affectation</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST / NOTIFICATION DE SUCCÈS OU AVERTISSEMENT -->
+    <div id="toast-notification" class="hidden fixed bottom-6 right-6 z-50 px-4 py-3 rounded-lg shadow-xl text-xs font-medium flex items-center gap-3 transition-all">
+      <span id="toast-icon">✓</span>
+      <span id="toast-message">Action effectuée</span>
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- DOCUMENTATION SÉPARÉE DES PARCOURS & RÈGLES -->
+  <!-- ========================================== -->
+  <footer class="w-full max-w-[1440px] mt-6 bg-slate-800 text-slate-300 rounded-xl p-6 shadow-xl border border-slate-700 space-y-4 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+      <h3 class="font-display font-bold text-sm text-white">Documentation technique du prototype — Parcours Coordinateur</h3>
+      <span class="text-[11px] text-teal-400">Plumbly Precision Field System (#0F766E / #F97316)</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-[11px]">
+      <div>
+        <h4 class="font-bold text-slate-100 mb-1.5">1. Interactions fonctionnelles</h4>
+        <ul class="space-y-1 text-slate-400 list-disc list-inside">
+          <li>Consultation du planning 10:00 avec 4 techniciens.</li>
+          <li>Ouverture et fermeture du volet latéral (W01-B).</li>
+          <li>Bascule vers la fiche détaillée (W04).</li>
+          <li>Recherche, filtres combinés et réinitialisation (W02).</li>
+          <li>Affectation sans conflit de #IT-908 (Parcours E).</li>
+          <li>Enregistrement d'une nouvelle demande (Parcours C & D).</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-slate-100 mb-1.5">2. Règles de gestion intégrées</h4>
+        <ul class="space-y-1 text-slate-400 list-disc list-inside">
+          <li><strong>W03-B :</strong> Téléphone obligatoire manquant bloque les 2 actions de validation.</li>
+          <li><strong>W03-C :</strong> En cas de conflit, « Enregistrer la demande » reste possible sans affectation (À planifier).</li>
+          <li>Échelle proportionnelle exacte pour tous les blocs de créneau.</li>
+          <li>Saisie du compte rendu mobile consultée en lecture seule.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-slate-100 mb-1.5">3. Destinations non couvertes</h4>
+        <ul class="space-y-1 text-slate-400 list-disc list-inside">
+          <li><strong>Historique & Synthèse :</strong> Hors scénario (en cours de conception).</li>
+          <li><strong>Équipe :</strong> Réservé au rôle Gérant (masqué pour le profil Coordinateur).</li>
+          <li>Aucun glisser-déposer factice prétendu : boutons explicites d'affectation garantis.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-slate-100 mb-1.5">4. Indépendance des prototypes</h4>
+        <ul class="space-y-1 text-slate-400 list-disc list-inside">
+          <li>Jeu de données et règles temporelles 100 % alignés avec le prototype mobile.</li>
+          <li>Chaque prototype dispose de son propre état en mémoire pour garantir la réactivité sans latence réseau.</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- LOGIQUE APPLICATIVE DU PROTOTYPE (JS PUR)  -->
+  <!-- ========================================== -->
+  <script>
+    // --- JEU DE DONNÉES INITIAL FIGÉ (24 OCTOBRE 2024 - 10:00) ---
+    const INITIAL_INTERVENTIONS = [
+      {
+        id: 'IT-904',
+        client: 'Syndic Les Alizés',
+        contact: 'M. Payet (Gardien d\'immeuble)',
+        phone: '0692 84 19 20',
+        address: '14 rue de Paris, 97400 Saint-Denis',
+        instructions: 'Bâtiment C, 2e étage, digicode 4589B, clé de vanne au sous-sol (-1).',
+        objet: 'Fuite d\'eau colonne montante',
+        desc: 'Fuite importante constatée entre le 1er et 2e étage.',
+        date: '2024-10-24',
+        start: '08:30',
+        end: '10:30',
+        plumber: 'Alexandre V.',
+        status: 'En cours',
+        retard: 'Démarrage avec 5 min de retard',
+        realStart: '08:35',
+        hasDraft: true,
+        draftTime: '09:40'
+      },
+      {
+        id: 'IT-905',
+        client: 'M. Rivière',
+        contact: 'M. Rivière',
+        phone: '0692 11 22 33',
+        address: '28 rue Jean Chatel, Saint-Denis',
+        instructions: 'Sonner interphone Rivière.',
+        objet: 'Remplacement robinetterie',
+        desc: 'Mitigeur lavabo fuyard.',
+        date: '2024-10-24',
+        start: '08:30',
+        end: '10:00',
+        plumber: 'Marc L.',
+        status: 'Planifiée',
+        retard: null
+      },
+      {
+        id: 'IT-907',
+        client: 'M. Payet',
+        contact: 'M. Payet',
+        phone: '0692 84 19 20',
+        address: '14 rue de Paris, Saint-Denis (Apt 14)',
+        instructions: '2e étage.',
+        objet: 'Débouchage canalisation',
+        desc: 'Écoulement très lent évier cuisine.',
+        date: '2024-10-24',
+        start: '11:30',
+        end: '13:00',
+        plumber: 'Alexandre V.',
+        status: 'Planifiée',
+        retard: null
+      },
+      {
+        id: 'IT-901',
+        client: 'Clinique Ste-Marie',
+        contact: 'Accueil technique',
+        phone: '0262 40 50 60',
+        address: 'Route de la Clinique, Sainte-Marie',
+        instructions: 'Présentation badge accueil.',
+        objet: 'Réparation chauffe-eau',
+        desc: 'Groupe de sécurité fuyard.',
+        date: '2024-10-24',
+        start: '09:00',
+        end: '11:30',
+        plumber: 'Thomas D.',
+        status: 'Terminée',
+        retard: null
+      },
+      {
+        id: 'IT-897',
+        client: 'Résidence Flamboyants',
+        contact: 'M. Hoarau',
+        phone: '0692 55 66 77',
+        address: '5 rue des Flamboyants, Sainte-Clotilde',
+        instructions: 'Sous-sol local technique.',
+        objet: 'Contrôle réducteur de pression',
+        desc: 'Bruit de claquement sur le réseau.',
+        date: '2024-10-24',
+        start: '08:00',
+        end: '09:30',
+        plumber: 'Julien B.',
+        status: 'Terminée',
+        retard: null
+      }
+    ];
+
+    const INITIAL_RESERVE = [
+      {
+        id: 'IT-908',
+        client: 'Syndic Les Alizés',
+        contact: 'M. Payet (Gardien)',
+        phone: '0692 84 19 20',
+        address: '14 rue de Paris, Saint-Denis',
+        objet: 'Fuite ballon eau chaude',
+        priority: 'Urgente',
+        priorityClass: 'bg-rose-100 text-rose-800 border-rose-300'
+      },
+      {
+        id: 'IT-909',
+        client: 'M. Payet',
+        contact: 'M. Payet',
+        phone: '0692 84 19 20',
+        address: '14 rue de Paris, Saint-Denis',
+        objet: 'Remplacement mitigeur cuisine',
+        priority: 'Standard',
+        priorityClass: 'bg-slate-100 text-slate-700 border-slate-200'
+      },
+      {
+        id: 'IT-910',
+        client: 'Clinique Ste-Marie',
+        contact: 'Accueil technique',
+        phone: '0262 40 50 60',
+        address: 'Route de la Clinique',
+        objet: 'Engorgement évacuation',
+        priority: 'Standard',
+        priorityClass: 'bg-slate-100 text-slate-700 border-slate-200'
+      }
+    ];
+
+    // État courant de l'application
+    let currentInterventions = JSON.parse(JSON.stringify(INITIAL_INTERVENTIONS));
+    let currentReserve = JSON.parse(JSON.stringify(INITIAL_RESERVE));
+    let selectedInterventionId = 'IT-904';
+    let currentView = 'planning';
+    let isReserveCollapsed = false;
+
+    // --- NAVIGATION ENTRE VUES ---
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-link').forEach(el => {
+        el.className = "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:bg-slate-100 hover:text-plumbly-anthracite";
+      });
+
+      if (viewName === 'planning') {
+        document.getElementById('view-planning').classList.remove('hidden');
+        document.getElementById('nav-item-planning').className = "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition bg-plumbly-teal text-white shadow-sm";
+        renderPlanning();
+      } else if (viewName === 'liste') {
+        document.getElementById('view-liste').classList.remove('hidden');
+        document.getElementById('nav-item-liste').className = "nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition bg-plumbly-teal text-white shadow-sm";
+        renderTable();
+      } else if (viewName === 'detail') {
+        document.getElementById('view-detail').classList.remove('hidden');
+      }
+    }
+
+    // --- RENDU DU PLANNING CHRONOLOGIQUE ---
+    function renderPlanning() {
+      // 1. Rendu de la réserve à gauche
+      const reserveListEl = document.getElementById('reserve-list');
+      const reserveCountEl = document.getElementById('reserve-count');
+      const reserveCountBadge = document.getElementById('badge-reserve-count-collapsed');
+      
+      reserveCountEl.textContent = currentReserve.length;
+      if (reserveCountBadge) reserveCountBadge.textContent = currentReserve.length;
+
+      reserveListEl.innerHTML = '';
+      currentReserve.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "p-3 rounded-lg border border-plumbly-border bg-white shadow-xs hover:border-plumbly-teal transition space-y-2";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-display font-extrabold text-xs text-plumbly-anthracite">#${item.id}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${item.priorityClass}">${item.priority}</span>
+          </div>
+          <div>
+            <h4 class="font-bold text-xs text-slate-800 leading-snug">${item.objet}</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">${item.client}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-[10px] text-slate-400">Créneau souple</span>
+            <button onclick="openAffectModal('${item.id}')" class="px-2.5 py-1 rounded bg-plumbly-teal text-white text-[11px] font-bold hover:bg-plumbly-teal-hover transition">
+              Affecter...
+            </button>
+          </div>
+        `;
+        reserveListEl.appendChild(card);
+      });
+
+      // 2. Rendu des lignes des techniciens
+      const techs = ['Marc L.', 'Alexandre V.', 'Thomas D.', 'Julien B.'];
+      const techFilterVal = document.getElementById('planning-tech-filter').value;
+      const container = document.getElementById('tech-rows-container');
+      container.innerHTML = '';
+
+      techs.forEach(tech => {
+        if (techFilterVal !== 'all' && techFilterVal !== tech) return;
+
+        const row = document.createElement('div');
+        row.className = "flex relative h-28 border-b border-plumbly-border hover:bg-slate-50/50 transition";
+
+        // En-tête technicien à gauche (fixe)
+        row.innerHTML = `
+          <div class="w-48 p-3 border-r border-plumbly-border bg-white sticky left-0 z-10 flex flex-col justify-center">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center border border-slate-200">${tech.substring(0, 2)}</span>
+              <div>
+                <span class="font-bold text-xs text-plumbly-anthracite">${tech}</span>
+                <p class="text-[10px] text-slate-400">Plombier qualifié</p>
+              </div>
+            </div>
+          </div>
+          <!-- Colonne temporelle 08:00 à 18:00 (10 colonnes) -->
+          <div class="flex-1 flex relative" id="tech-slots-${tech.replace(/\s+/g, '')}">
+            ${Array(10).fill(0).map(() => '<div class="timeline-col flex-1 border-r border-slate-100 h-full pointer-events-none"></div>').join('')}
+          </div>
+        `;
+
+        container.appendChild(row);
+
+        // Positionnement des blocs d'intervention pour ce technicien
+        const slotsContainer = row.querySelector(`#tech-slots-${tech.replace(/\s+/g, '')}`);
+        const techInterventions = currentInterventions.filter(it => it.plumber === tech);
+
+        techInterventions.forEach(it => {
+          const block = createTimelineBlock(it);
+          slotsContainer.appendChild(block);
+        });
+      });
+    }
+
+    // Calcul de la position et de la largeur selon les heures (08:00 = 0%, 18:00 = 100%)
+    function createTimelineBlock(it) {
+      const [sh, sm] = it.start.split(':').map(Number);
+      const [eh, em] = it.end.split(':').map(Number);
+
+      const startMinutes = (sh - 8) * 60 + sm;
+      const endMinutes = (eh - 8) * 60 + em;
+      const totalDayMinutes = 10 * 60; // 08:00 à 18:00 = 600 min
+
+      const leftPercent = Math.max(0, (startMinutes / totalDayMinutes) * 100);
+      const widthPercent = Math.min(100 - leftPercent, ((endMinutes - startMinutes) / totalDayMinutes) * 100);
+
+      const el = document.createElement('div');
+      el.className = `absolute top-2 bottom-2 rounded-lg p-2.5 shadow-sm border text-xs cursor-pointer transition flex flex-col justify-between overflow-hidden ${getStatusStyle(it.status, it.id === selectedInterventionId)}`;
+      el.style.left = `${leftPercent}%`;
+      el.style.width = `${widthPercent}%`;
+      el.onclick = () => openDrawer(it.id);
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-1 leading-tight">
+          <span class="font-display font-extrabold text-[11px]">#${it.id}</span>
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${it.status === 'En cours' ? 'bg-teal-800 text-teal-100' : 'bg-white/80 text-slate-800'}">${it.status}</span>
+        </div>
+        <div class="min-w-0">
+          <h4 class="font-bold text-xs truncate leading-snug">${it.objet}</h4>
+          <p class="text-[10px] opacity-90 truncate">${it.client}</p>
+        </div>
+        <div class="flex items-center justify-between text-[10px] font-mono opacity-90">
+          <span>${it.start} – ${it.end}</span>
+          ${it.retard ? '<span class="text-amber-200 font-sans font-bold text-[9px] truncate">⚠️ +5m</span>' : ''}
+        </div>
+      `;
+
+      return el;
+    }
+
+    function getStatusStyle(status, isSelected) {
+      let base = '';
+      if (status === 'En cours') {
+        base = 'bg-plumbly-teal text-white border-teal-700';
+      } else if (status === 'Planifiée') {
+        base = 'bg-blue-50 text-blue-900 border-blue-200 hover:bg-blue-100';
+      } else if (status === 'Terminée') {
+        base = 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100 opacity-90';
+      } else {
+        base = 'bg-slate-100 text-slate-800 border-slate-300';
+      }
+      if (isSelected) {
+        base += ' ring-2 ring-plumbly-orange ring-offset-1';
+      }
+      return base;
+    }
+
+    function filterPlanningTech(val) {
+      renderPlanning();
+    }
+
+    // --- TIROIR LATÉRAL (DRAWER W01-B) ---
+    function openDrawer(itId) {
+      selectedInterventionId = itId;
+      const it = currentInterventions.find(i => i.id === itId);
+      if (!it) return;
+
+      const drawer = document.getElementById('side-drawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+
+      // Si l'écran est compact, replier la réserve pour faire de la place
+      const reservePanel = document.getElementById('reserve-panel');
+      const btnToggle = document.getElementById('btn-toggle-reserve');
+      reservePanel.classList.add('hidden');
+      btnToggle.classList.remove('hidden');
+      btnToggle.classList.add('flex');
+      isReserveCollapsed = true;
+
+      // Données du volet
+      document.getElementById('drawer-ref').textContent = `Dossier #${it.id}`;
+      document.getElementById('drawer-client').textContent = it.client;
+      document.getElementById('drawer-contact').textContent = it.contact || 'Non spécifié';
+      document.getElementById('drawer-phone').textContent = it.phone || 'Non renseigné';
+      document.getElementById('drawer-address').textContent = it.address || 'Non spécifiée';
+      document.getElementById('drawer-instructions').textContent = it.instructions || 'Aucune consigne particulière.';
+      document.getElementById('drawer-objet').textContent = it.objet;
+      document.getElementById('drawer-desc').textContent = it.desc || 'Pas de description.';
+      document.getElementById('drawer-creneau').textContent = `${it.start} – ${it.end}`;
+      document.getElementById('drawer-plombier').textContent = it.plumber;
+
+      // Statut badge
+      const statusBadge = document.getElementById('drawer-status-badge');
+      statusBadge.textContent = it.status;
+      if (it.status === 'En cours') {
+        statusBadge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-teal-600 text-white";
+      } else if (it.status === 'Planifiée') {
+        statusBadge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800";
+      } else if (it.status === 'Terminée') {
+        statusBadge.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800";
+      }
+
+      // Alerte retard
+      const alertRetard = document.getElementById('drawer-alert-retard');
+      if (it.retard) {
+        alertRetard.classList.remove('hidden');
+      } else {
+        alertRetard.classList.add('hidden');
+      }
+
+      // Brouillon
+      const brouillonBox = document.getElementById('drawer-brouillon-box');
+      if (it.hasDraft) {
+        brouillonBox.classList.remove('hidden');
+      } else {
+        brouillonBox.classList.add('hidden');
+      }
+
+      renderPlanning();
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('side-drawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+
+      // Déplier la réserve
+      const reservePanel = document.getElementById('reserve-panel');
+      const btnToggle = document.getElementById('btn-toggle-reserve');
+      reservePanel.classList.remove('hidden');
+      btnToggle.classList.add('hidden');
+      btnToggle.classList.remove('flex');
+      isReserveCollapsed = false;
+
+      renderPlanning();
+    }
+
+    function toggleReserve() {
+      const reservePanel = document.getElementById('reserve-panel');
+      const btnToggle = document.getElementById('btn-toggle-reserve');
+      if (reservePanel.classList.contains('hidden')) {
+        reservePanel.classList.remove('hidden');
+        btnToggle.classList.add('hidden');
+      } else {
+        reservePanel.classList.add('hidden');
+        btnToggle.classList.remove('hidden');
+      }
+    }
+
+    function goToDetailFromDrawer() {
+      switchView('detail');
+    }
+
+    function replanifierFromDrawer() {
+      openCreate('normal');
+    }
+
+    // --- TABLEAU DE LA LISTE DES INTERVENTIONS (W02) ---
+    function renderTable() {
+      const tbody = document.getElementById('interventions-table-body');
+      const noResults = document.getElementById('no-results-state');
+      const countInfo = document.getElementById('pagination-info');
+
+      // Combine planifiées et réserve pour la liste globale
+      let allItems = [
+        ...currentInterventions,
+        ...currentReserve.map(r => ({
+          ...r,
+          start: 'Non planifiée',
+          end: '',
+          plumber: 'Non affecté',
+          status: 'À planifier',
+          retard: null
+        }))
+      ];
+
+      // Filtre texte
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      if (q) {
+        allItems = allItems.filter(item => 
+          item.id.toLowerCase().includes(q) ||
+          item.client.toLowerCase().includes(q) ||
+          item.objet.toLowerCase().includes(q) ||
+          (item.address && item.address.toLowerCase().includes(q))
+        );
+      }
+
+      // Filtre statut
+      const sFilter = document.getElementById('filter-status').value;
+      if (sFilter !== 'all') {
+        allItems = allItems.filter(item => item.status === sFilter);
+      }
+
+      // Filtre plombier
+      const pFilter = document.getElementById('filter-plumber').value;
+      if (pFilter !== 'all') {
+        allItems = allItems.filter(item => item.plumber === pFilter);
+      }
+
+      tbody.innerHTML = '';
+      countInfo.textContent = `Affichage de ${allItems.length} intervention(s)`;
+
+      if (allItems.length === 0) {
+        noResults.classList.remove('hidden');
+        noResults.classList.add('flex');
+        return;
+      } else {
+        noResults.classList.add('hidden');
+        noResults.classList.remove('flex');
+      }
+
+      allItems.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition";
+
+        let statusBadge = '';
+        if (item.status === 'En cours') {
+          statusBadge = '<span class="px-2 py-0.5 rounded font-bold bg-teal-600 text-white">En cours</span>';
+        } else if (item.status === 'Planifiée') {
+          statusBadge = '<span class="px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800">Planifiée</span>';
+        } else if (item.status === 'Terminée') {
+          statusBadge = '<span class="px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800">Terminée</span>';
+        } else {
+          statusBadge = '<span class="px-2 py-0.5 rounded font-bold bg-slate-100 text-slate-700">À planifier</span>';
+        }
+
+        const creneauDisplay = item.status === 'À planifier' 
+          ? '<span class="italic text-slate-400 font-medium">Non planifiée</span>'
+          : `<span class="font-mono font-medium">${item.start} – ${item.end}</span>`;
+
+        const plumberDisplay = item.status === 'À planifier' || item.plumber === 'Non affecté'
+          ? '<span class="italic text-slate-400 font-medium">Non affecté</span>'
+          : `<span class="font-semibold text-slate-700">${item.plumber}</span>`;
+
+        tr.innerHTML = `
+          <td class="p-3.5 pl-6 font-display font-extrabold text-slate-800">#${item.id}</td>
+          <td class="p-3.5">
+            <div class="font-bold text-slate-800">${item.client}</div>
+            <div class="text-[11px] text-slate-500">${item.contact || ''}</div>
+          </td>
+          <td class="p-3.5 font-medium text-slate-800">${item.objet}</td>
+          <td class="p-3.5">${creneauDisplay}</td>
+          <td class="p-3.5">${plumberDisplay}</td>
+          <td class="p-3.5">
+            ${statusBadge}
+            ${item.retard ? `<div class="text-[10px] text-amber-700 font-medium mt-0.5">${item.retard}</div>` : ''}
+          </td>
+          <td class="p-3.5 pr-6 text-right">
+            <button onclick="handleTableAction('${item.id}', '${item.status}')" class="px-3 py-1 rounded border border-plumbly-border hover:bg-slate-100 font-semibold text-slate-700 text-xs">
+              ${item.status === 'À planifier' ? 'Affecter' : 'Consulter'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyFilters() {
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-status').value = 'all';
+      document.getElementById('filter-plumber').value = 'all';
+      renderTable();
+    }
+
+    function handleTableAction(id, status) {
+      if (status === 'À planifier') {
+        openAffectModal(id);
+      } else {
+        openDrawer(id);
+        switchView('planning');
+      }
+    }
+
+    // --- MODALE CRÉATION (W03-A, W03-B, W03-C) ---
+    function openCreate(mode = 'normal') {
+      const modal = document.getElementById('modal-create');
+      modal.classList.remove('hidden');
+
+      const bannerError = document.getElementById('banner-error-w03b');
+      const bannerConflict = document.getElementById('banner-conflict-w03c');
+      const phoneInput = document.getElementById('form-phone');
+      const phoneError = document.getElementById('field-phone-error');
+
+      // Réinitialiser les alertes
+      bannerError.classList.add('hidden');
+      bannerConflict.classList.add('hidden');
+      phoneError.classList.add('hidden');
+      phoneInput.classList.remove('border-rose-500');
+
+      if (mode === 'error') {
+        // État W03-B : Téléphone manquant
+        document.getElementById('modal-title').textContent = "Création d'intervention — Erreur de validation (W03-B)";
+        phoneInput.value = '';
+        phoneInput.classList.add('border-rose-500');
+        phoneError.classList.remove('hidden');
+        bannerError.classList.remove('hidden');
+      } else if (mode === 'conflict') {
+        // État W03-C : Conflit de créneau
+        document.getElementById('modal-title').textContent = "Création d'intervention — Conflit de créneau (W03-C)";
+        phoneInput.value = '0692 84 19 20';
+        document.getElementById('form-plumber').value = 'Alexandre V.';
+        document.getElementById('form-start').value = '08:30';
+        document.getElementById('form-end').value = '10:30';
+        bannerConflict.classList.remove('hidden');
+      } else {
+        // État normal W03-A
+        document.getElementById('modal-title').textContent = "Créer une nouvelle intervention";
+        phoneInput.value = '0692 84 19 20';
+      }
+    }
+
+    function closeCreateModal() {
+      document.getElementById('modal-create').classList.add('hidden');
+    }
+
+    // Parcours C & Règle W03-C : Enregistrer la demande seule
+    function saveDemandOnly() {
+      const phone = document.getElementById('form-phone').value.trim();
+      if (!phone) {
+        openCreate('error');
+        showToast('Erreur : Téléphone de contact obligatoire manquant', 'warning');
+        return;
+      }
+
+      // Création d'une nouvelle référence de démonstration
+      const newRef = 'IT-' + (911 + Math.floor(Math.random() * 50));
+      const newClient = document.getElementById('form-client').value || 'Syndic Les Alizés';
+      const newObjet = document.getElementById('form-objet').value || 'Nouvelle fuite constatée';
+
+      currentReserve.unshift({
+        id: newRef,
+        client: newClient,
+        contact: document.getElementById('form-contact').value || 'Gardien',
+        phone: phone,
+        address: document.getElementById('form-address').value || 'Saint-Denis',
+        objet: newObjet,
+        priority: 'Standard',
+        priorityClass: 'bg-slate-100 text-slate-700 border-slate-200'
+      });
+
+      closeCreateModal();
+      showToast(`Demande #${newRef} enregistrée au statut « À planifier » (sans affectation).`, 'success');
+      renderPlanning();
+      renderTable();
+    }
+
+    // Parcours D : Créer et planifier
+    function saveAndPlan() {
+      const phone = document.getElementById('form-phone').value.trim();
+      if (!phone) {
+        openCreate('error');
+        showToast('Erreur : Informations obligatoires manquantes', 'warning');
+        return;
+      }
+
+      const plumber = document.getElementById('form-plumber').value;
+      const start = document.getElementById('form-start').value;
+      const end = document.getElementById('form-end').value;
+
+      // Détection de conflit avec Alexandre V. sur 08:30–10:30
+      if (plumber === 'Alexandre V.' && start === '08:30') {
+        openCreate('conflict');
+        showToast('Conflit détecté : Alexandre V. est déjà engagé sur ce créneau', 'warning');
+        return;
+      }
+
+      const newRef = 'IT-' + (920 + Math.floor(Math.random() * 30));
+      currentInterventions.push({
+        id: newRef,
+        client: document.getElementById('form-client').value || 'Client démo',
+        contact: document.getElementById('form-contact').value || 'Contact sur place',
+        phone: phone,
+        address: document.getElementById('form-address').value || 'Saint-Denis',
+        objet: document.getElementById('form-objet').value || 'Nouvelle intervention',
+        desc: document.getElementById('form-desc').value || '',
+        date: document.getElementById('form-date').value || '2024-10-24',
+        start: start || '14:00',
+        end: end || '16:00',
+        plumber: plumber || 'Marc L.',
+        status: 'Planifiée',
+        retard: null
+      });
+
+      closeCreateModal();
+      showToast(`Intervention #${newRef} créée et planifiée avec succès !`, 'success');
+      renderPlanning();
+      renderTable();
+    }
+
+    function resolveConflict(type) {
+      if (type === 'change-tech') {
+        document.getElementById('form-plumber').value = 'Julien B.';
+        document.getElementById('banner-conflict-w03c').classList.add('hidden');
+        showToast('Plombier remplacé par Julien B. (disponible)', 'success');
+      } else if (type === 'change-slot') {
+        document.getElementById('form-start').value = '14:00';
+        document.getElementById('form-end').value = '16:00';
+        document.getElementById('banner-conflict-w03c').classList.add('hidden');
+        showToast('Créneau décalé à 14:00 – 16:00', 'success');
+      }
+    }
+
+    // --- PARCOURS E : AFFECTATION RAPIDE D'UNE DEMANDE EXISTANTE ---
+    let targetAffectId = 'IT-908';
+
+    function openAffectModal(refId) {
+      targetAffectId = refId;
+      const item = currentReserve.find(r => r.id === refId) || currentReserve[0];
+      if (!item) return;
+
+      document.getElementById('affect-target-ref').textContent = `#${item.id}`;
+      document.getElementById('affect-target-objet').textContent = item.objet;
+      document.getElementById('affect-target-client').textContent = `${item.client} • Priorité ${item.priority}`;
+      document.getElementById('modal-affect').classList.remove('hidden');
+    }
+
+    function closeAffectModal() {
+      document.getElementById('modal-affect').classList.add('hidden');
+    }
+
+    function confirmAffectation() {
+      const idx = currentReserve.findIndex(r => r.id === targetAffectId);
+      if (idx === -1) return;
+
+      const item = currentReserve[idx];
+      const tech = document.getElementById('affect-select-tech').value;
+      const start = document.getElementById('affect-start').value;
+      const end = document.getElementById('affect-end').value;
+
+      // Retrait de la réserve
+      currentReserve.splice(idx, 1);
+
+      // Ajout aux interventions planifiées
+      currentInterventions.push({
+        id: item.id,
+        client: item.client,
+        contact: item.contact,
+        phone: item.phone,
+        address: item.address,
+        objet: item.objet,
+        desc: 'Intervention planifiée depuis la réserve des demandes.',
+        date: '2024-10-24',
+        start: start,
+        end: end,
+        plumber: tech,
+        status: 'Planifiée',
+        retard: null
+      });
+
+      closeAffectModal();
+      showToast(`Demande #${item.id} affectée à ${tech} (${start} – ${end})`, 'success');
+      renderPlanning();
+      renderTable();
+    }
+
+    // --- NOTIFICATIONS TOAST ---
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast-notification');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+
+      text.textContent = msg;
+      if (type === 'success') {
+        toast.className = "fixed bottom-6 right-6 z-50 px-4 py-3 rounded-lg shadow-xl text-xs font-semibold flex items-center gap-2 bg-emerald-600 text-white transition-all";
+        icon.textContent = '✓';
+      } else if (type === 'warning') {
+        toast.className = "fixed bottom-6 right-6 z-50 px-4 py-3 rounded-lg shadow-xl text-xs font-semibold flex items-center gap-2 bg-amber-600 text-white transition-all";
+        icon.textContent = '⚠️';
+      }
+
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4000);
+    }
+
+    function showNonCovered(name) {
+      showToast(`La section « ${name} » sera disponible dans le prochain lot de conception.`, 'warning');
+    }
+
+    function resetDemoData() {
+      currentInterventions = JSON.parse(JSON.stringify(INITIAL_INTERVENTIONS));
+      currentReserve = JSON.parse(JSON.stringify(INITIAL_RESERVE));
+      selectedInterventionId = 'IT-904';
+      closeDrawer();
+      switchView('planning');
+      showToast('Jeu de données initial réinitialisé avec succès.', 'success');
+    }
+
+    // --- INITIALISATION AU CHARGEMENT ---
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPlanning();
+      renderTable();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+
+<html lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Plumbly — Création d'une intervention</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900 antialiased text-sm">
+<!-- Sidebar Wireframe Neutre -->
+<aside class="fixed left-0 top-0 h-full w-56 bg-white border-r border-gray-300 z-50 flex flex-col justify-between select-none">
+<div class="flex flex-col">
+<div class="h-14 px-4 border-b border-gray-300 flex items-center justify-between">
+<span class="text-base font-bold tracking-tight text-gray-900">Plumbly</span>
+<span class="text-xs text-gray-500 font-mono">W03-C</span>
+</div>
+<nav class="flex flex-col py-3 px-2 gap-1">
+<a class="flex items-center gap-2.5 px-3 py-2 rounded text-gray-700 hover:bg-gray-100" href="#">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span>Planning</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded bg-gray-200 text-gray-900 font-semibold" href="#">
+<span class="material-symbols-outlined text-[18px]">build</span>
+<span>Interventions</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded text-gray-700 hover:bg-gray-100" href="#">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span>Historique</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded text-gray-700 hover:bg-gray-100" href="#">
+<span class="material-symbols-outlined text-[18px]">bar_chart</span>
+<span>Synthèse</span>
+</a>
+</nav>
+</div>
+<div class="border-t border-gray-300 p-3 bg-gray-50 flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-gray-900">Jean R.</span>
+<span class="text-xs text-gray-500">Coordinateur</span>
+</div>
+<span class="material-symbols-outlined text-gray-500 text-[18px]">account_circle</span>
+</div>
+</div>
+</aside>
+<!-- Zone Principale -->
+<div class="pl-56 min-h-screen flex flex-col bg-gray-100">
+<!-- Barre supérieure neutre -->
+<header class="h-14 bg-white border-b border-gray-300 flex items-center justify-between px-6 sticky top-0 z-40">
+<div class="flex items-center gap-2 text-xs text-gray-600">
+<span>Plumbly</span>
+<span>/</span>
+<span class="text-gray-900 font-medium">Interventions</span>
+<span>/</span>
+<span>Enregistrement de la demande</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5 px-2.5 py-1 border border-gray-300 rounded bg-gray-50 text-xs text-gray-700 font-medium"><span class="material-symbols-outlined text-[16px]">calendar_today</span><span>Date fictive de démonstration : <strong>Jeudi 24 octobre 2024</strong></span></div>
+</div>
+</header>
+<!-- En-tête de page -->
+<section class="bg-white border-b border-gray-300 px-6 py-4">
+<div class="max-w-6xl mx-auto flex flex-col gap-2"><div class="flex items-center justify-between"><a class="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 font-medium" href="#"><span class="material-symbols-outlined text-[16px]">arrow_back</span><span>Retour aux interventions</span></a><span class="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-0.5 rounded border border-gray-200">Dossier en cours : IT-904</span></div><div><h1 class="text-xl font-bold text-gray-900">W03-C — Création d’une intervention (Conflit de créneau)</h1><p class="text-xs text-gray-600 mt-0.5">Formulaire avec détection d'un conflit de créneau lors de l'affectation.</p></div></div>
+</section>
+<!-- Contenu Principal : Grille 2 Zones -->
+<main class="flex-1 px-6 py-6"><div class="max-w-6xl mx-auto flex flex-col gap-8 pb-10"><div class="bg-white border border-gray-300 rounded shadow-sm overflow-hidden"><div class="bg-gray-50 border-b border-gray-300 px-5 py-3 flex items-center justify-between"><div class="flex items-center gap-2"><span class="font-bold text-xs uppercase px-2 py-0.5 bg-gray-900 text-white rounded font-mono">Formulaire d'intervention</span><span class="font-semibold text-sm text-gray-900">Dossier IT-904 — Détection de conflit d'horaire</span></div><span class="text-xs bg-gray-200 text-gray-800 px-2 py-0.5 rounded font-mono">Conflit détecté</span></div><div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"><div class="lg:col-span-7 flex flex-col gap-4"><div class="border-b border-gray-200 pb-2 flex items-center justify-between"><div><h2 class="text-xs font-bold text-gray-900 uppercase tracking-wide">Informations client, lieu et description de la panne</h2><p class="text-xs text-gray-500 mt-0.5">Données complètes et conformes pour le dossier IT-904.</p></div><span class="text-xs bg-gray-100 text-gray-600 border border-gray-300 px-2 py-0.5 rounded font-mono">Complet</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Nom du client ou Syndic <span class="text-gray-900 font-bold">*</span></label><input class="w-full h-8 px-2.5 border border-gray-400 rounded bg-white text-xs text-gray-900" readonly="" type="text" value="Syndic Les Alizés"/></div><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Contact sur place</label><input class="w-full h-8 px-2.5 border border-gray-400 rounded bg-white text-xs text-gray-900" readonly="" type="text" value="M. Payet (Gardien)"/></div></div><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Téléphone de contact <span class="text-gray-900 font-bold">*</span></label><input class="w-full h-8 px-2.5 border border-gray-400 rounded bg-white text-xs text-gray-900" readonly="" type="tel" value="0692 84 19 20"/></div><div class="flex flex-col gap-1 pt-1"><label class="text-xs font-semibold text-gray-800">Adresse complète de l'intervention <span class="text-gray-900 font-bold">*</span></label><input class="w-full h-8 px-2.5 border border-gray-400 rounded bg-white text-xs text-gray-900" readonly="" type="text" value="14 rue de Paris, 97400 Saint-Denis"/></div><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Complément d'accès</label><input class="w-full h-8 px-2.5 border border-gray-300 rounded bg-white text-xs text-gray-800" readonly="" type="text" value="Bâtiment C, 2e étage, digicode 4589B, clé vanne générale au sous-sol"/></div><div class="flex flex-col gap-1 pt-1"><label class="text-xs font-semibold text-gray-800">Objet de la demande <span class="text-gray-900 font-bold">*</span></label><input class="w-full h-8 px-2.5 border border-gray-400 rounded bg-white text-xs text-gray-900" readonly="" type="text" value="Fuite d'eau colonne montante"/></div><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Description de la panne <span class="text-gray-900 font-bold">*</span></label><textarea class="w-full p-2.5 border border-gray-400 rounded bg-white text-xs text-gray-900 leading-relaxed" readonly="" rows="3">Fuite d'eau importante sur colonne montante alimentant les étages supérieurs. Vanne coupée temporairement par le gardien.</textarea></div></div><div class="lg:col-span-5 flex flex-col gap-4"><div class="border-b border-gray-200 pb-2 flex items-center justify-between"><div><h2 class="text-xs font-bold text-gray-900 uppercase tracking-wide">Planification et affectation</h2><p class="text-xs text-gray-500 mt-0.5">Créneau saisi et attribution</p></div><span class="text-xs bg-gray-100 text-gray-600 border border-gray-300 px-2 py-0.5 rounded font-mono">Conflit actif</span></div><div class="flex flex-col gap-3"><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Date d'intervention</label><input class="w-full h-8 px-2.5 border border-gray-300 rounded bg-white text-xs text-gray-900 font-mono" readonly="" type="text" value="24/10/2024"/></div><div class="grid grid-cols-2 gap-3"><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Heure de début</label><input class="w-full h-8 px-2.5 border border-gray-300 rounded bg-white text-xs text-gray-900 font-mono" readonly="" type="text" value="08:30"/></div><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Heure de fin prévue</label><input class="w-full h-8 px-2.5 border border-gray-300 rounded bg-white text-xs text-gray-900 font-mono" readonly="" type="text" value="10:30"/></div></div><div class="flex flex-col gap-1"><label class="text-xs font-semibold text-gray-800">Plombier affecté</label><div class="w-full h-8 px-2.5 border-2 border-gray-900 rounded bg-white text-xs text-gray-900 font-medium flex items-center justify-between"><span>Alexandre V.</span><span class="text-xs text-gray-500 font-mono">Conflit</span></div></div><div class="p-3.5 bg-gray-50 border-2 border-gray-900 rounded flex flex-col gap-3"><div class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[18px] text-gray-900 mt-0.5">warning</span><div class="text-xs text-gray-900 leading-normal"><strong>⚠ Conflit détecté :</strong> Alexandre V. a un chevauchement d'horaire sur ce créneau (08:30 - 10:30).</div></div><div class="flex flex-col gap-2 pt-2 border-t border-gray-300"><span class="text-xs font-semibold text-gray-700 uppercase tracking-wide">Options d'arbitrage :</span><div class="flex items-center gap-2"><button class="flex-1 px-3 py-1.5 border border-gray-400 bg-white hover:bg-gray-100 text-gray-900 text-xs font-semibold rounded shadow-sm text-center" type="button">Modifier le créneau</button><button class="flex-1 px-3 py-1.5 border border-gray-400 bg-white hover:bg-gray-100 text-gray-900 text-xs font-semibold rounded shadow-sm text-center" type="button">Choisir un autre plombier</button></div><p class="text-xs text-gray-500 italic mt-0.5">Note : Marc L. est déjà occupé de 08:30 à 10:00 sur #IT-905.</p></div></div></div></div></div></div></div></main>
+<!-- Pied de page avec barre d'actions -->
+<footer class="sticky bottom-0 z-40 bg-white border-t border-gray-300 px-6 py-3">
+<div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3"><a class="text-xs text-gray-700 hover:text-black font-medium px-3 py-2 border border-gray-300 rounded bg-white hover:bg-gray-50 text-center w-full sm:w-auto" href="#">Annuler</a><div class="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto"><button class="w-full sm:w-auto px-4 py-2 border border-gray-400 bg-white hover:bg-gray-50 text-gray-900 text-xs font-semibold rounded shadow-sm text-center" type="button">Enregistrer la demande</button><button class="w-full sm:w-auto px-4 py-2 bg-gray-200 text-gray-400 border border-gray-300 text-xs font-bold rounded shadow-sm text-center select-none cursor-not-allowed" disabled="" type="button">Valider et planifier</button></div></div>
+</footer>
+</div>
+</body></html>

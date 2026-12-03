@@ -94,7 +94,7 @@ Le lint et le formatage se lancent à la racine du dépôt (`npm run lint`, `npm
 
 La racine du site (`/`) affiche la page de présentation à un visiteur sans session (US35, #78), et l'accueil du rôle à un utilisateur connecté (`src/vitrine/AccueilPublic.tsx`). Une adresse inconnue mène toujours à `/connexion`.
 
-- **Vitrine** : `src/vitrine/`, refaite d'après `docs/design/references-stitch/desktop/page-vitrine.html` avec les jetons de la charte. Ni appel à l'API ni formulaire. Les aperçus du planning et de la tournée sont décoratifs (`aria-hidden`), résumés par un `figcaption` en `sr-only` ; leurs données (`donneesDemo.ts`) sont vérifiées par `PageVitrine.test.tsx`.
+- **Vitrine** : `src/vitrine/`, refaite d'après `docs/design/04-maquettes/ordinateur/page-vitrine/code.html` avec les jetons de la charte. Ni appel à l'API ni formulaire. Les aperçus du planning et de la tournée sont décoratifs (`aria-hidden`), résumés par un `figcaption` en `sr-only` ; leurs données (`donneesDemo.ts`) sont vérifiées par `PageVitrine.test.tsx`.
 - **Logo** : `src/commun/Logo.tsx` reprend à l'identique `docs/design/assets/` ; `Logo.test.tsx` compare les deux (d'où `server.fs.allow` dans `vitest.config.ts`). Le favicon est le symbole. Ne pas redessiner le logo.
 - **Pictogrammes** : SVG en ligne (`src/vitrine/Icone.tsx`), pas de police d'icônes.
 - **Connexion** : écran partagé ; le panneau de marque (`src/connexion/PanneauDeMarque.tsx`) n'apparaît qu'à partir de 1024 px. Ses lignes de tournée se tracent une seule fois en 2,5 s (`.trace-tournee` dans `index.css`), sans mouvement sous `prefers-reduced-motion` : moins de 5 s, elles n'appellent pas de bouton pause (WCAG 2.2.2). Le lien « Mot de passe oublié ? » mène à `/mot-de-passe-oublie` (US04).

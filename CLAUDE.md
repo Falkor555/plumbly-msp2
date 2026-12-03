@@ -92,7 +92,7 @@ Relancer seulement les tests en échec pendant une correction :
 - **Intégration du design** (`docs/design/`) :
   - le logo se reprend tel quel depuis `docs/design/assets/` : ne jamais le redessiner, ni en
     changer les couleurs, les tracés ou les proportions ;
-  - les exports Stitch (`references-stitch/`) sont des **références visuelles**, pas du code à
+  - les exports Stitch (`01-zoning/` à `05-prototypes/`) sont des **références visuelles**, pas du code à
     copier : on refait l'écran avec nos composants, nos jetons Tailwind et nos textes, sans
     Tailwind CDN, ni police d'icônes, ni classes Material (`primary-container`…) ;
   - en cas d'écart, la charte de `index.css` l'emporte sur `DESIGN.md` (orange `#AF4C00`,
