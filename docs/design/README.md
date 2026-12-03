@@ -70,6 +70,8 @@ W07-D clôture avec signature du client (réalisé a posteriori), W08 historique
 | Modification d'une intervention (US16) | — | `mobile/modifier-une-intervention/` |
 | Annulation d'une intervention (US16) | `ordinateur/annulation-d-une-intervention/` | `mobile/annulation-d-une-intervention/` |
 
+**Logo corrigé sur cinq maquettes mobiles** (connexion, liste, détail, modification, annulation) : l'export Stitch appelait le logo par une image hébergée chez Google dont l'adresse ne répond pas (erreurs 400 et 403), et la capture montrait une image cassée. Dans ces cinq `code.html`, la balise `<img>` est remplacée par le symbole de `assets/logo-plumbly-symbole.svg`, repris tel quel. Les `ecran.png` ont été recapturés avec Edge sans fenêtre, à 390 px de large en double densité. Le reste de l'export est inchangé, y compris la police serif de certains titres, déjà présente dans les captures de Stitch.
+
 `04-maquettes/DESIGN.md` est le système de design exporté avec ces maquettes. Il diffère de
 `DESIGN.md` à la racine sur les couleurs secondaires (orange `#9D4400` au lieu d'un vert sarcelle).
 
