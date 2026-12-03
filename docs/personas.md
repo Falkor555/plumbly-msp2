@@ -20,7 +20,7 @@ Sophie et Karim sont les **personas principaux** : l'application doit d'abord le
 | --- | --- |
 | **Âge** | 42 ans |
 | **Poste** | Assistante de gestion, responsable du planning |
-| **Entreprise** | Plomberie Durand, 8 techniciens, Lyon et sa périphérie |
+| **Entreprise** | Plomberie Durand, 8 techniciens, à La Réunion (interventions dans toute l'île) |
 | **Ancienneté** | 6 ans dans l'entreprise |
 | **Aisance numérique** | Moyenne : utilise quotidiennement la messagerie, un tableur et le logiciel de facturation |
 | **Équipement** | Ordinateur de bureau, deux écrans, téléphone fixe avec casque |

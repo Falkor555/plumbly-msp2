@@ -1,13 +1,13 @@
 # Modèle de données — Plumbly
 
-Ce document présente la conception des données de Plumbly. Les données métier sont dans PostgreSQL et suivent la méthode Merise : règles de gestion des données, dictionnaire de données, MCD (modèle conceptuel) puis MLD (modèle logique). Le journal des actions est dans MongoDB (section 8). Le MLD sera traduit en `schema.prisma` dans la card #8, puis en tables PostgreSQL par les migrations Prisma.
+Ce document présente la conception des données de Plumbly. Les données métier sont dans PostgreSQL et suivent la méthode Merise : règles de gestion des données, dictionnaire de données, MCD (modèle conceptuel) puis MLD (modèle logique). Le journal des actions est dans MongoDB (section 8). Le MLD est traduit dans `backend/prisma/schema.prisma` (card #8), puis en tables PostgreSQL par les migrations Prisma (`backend/prisma/migrations/`).
 
 | Partie du modèle | Responsable | Entités |
 | --- | --- | --- |
 | Comptes, interventions et journal | Loïc BOTSY | Utilisateur, jetons, intervention, type d'intervention, collection `journal_actions` |
 | Clients, techniciens et tournées | Arnaud BIDEL | Client, adresse, technicien, indisponibilité, tournée |
 
-La partie d'Arnaud est une première proposition, à valider par lui (voir [section 7](#7-points-à-valider)).
+La partie d'Arnaud a été validée par lui et mise en œuvre dans le schéma Prisma (cards #8, #15 et #19).
 
 ## 1. Règles de gestion des données
 
@@ -29,6 +29,7 @@ Ces règles découlent des [user stories](user-stories.md) et des règles de ges
 | D12 | Clients, adresses et techniciens liés à des interventions ne sont jamais supprimés : ils sont archivés. | Attributs `archive` et `archive_le` |
 | D13 | Chaque action sensible (changement de statut, annulation, connexion, gestion de compte) est enregistrée dans un journal qui n'est jamais modifié. | Collection MongoDB `journal_actions` (section 8) |
 | D14 | Une tournée est créée par un seul utilisateur (gestionnaire ou administrateur). | Association 1,1 / 0,N |
+| D15 | Une intervention a au plus une signature du client, recueillie par un seul utilisateur (le technicien affecté) ; une signature concerne une seule intervention (US33, RG30 à RG35). | Entité Signature d'intervention, associations 0,1 / 1,1 et 0,N / 1,1 |
 
 ## 2. Dictionnaire de données
 
@@ -94,7 +95,7 @@ La fin prévue est une donnée dérivée : elle n'apparaît pas dans le MCD, mai
 
 La table est séparée d'`intervention` pour que les listes ne chargent jamais l'image. Une ligne n'est jamais mise à jour (déclencheur `BEFORE UPDATE`).
 
-### 2.3 Clients, techniciens et tournées (Arnaud, à valider)
+### 2.3 Clients, techniciens et tournées (Arnaud)
 
 | Code | Libellé | Type | Contraintes | Entité |
 | --- | --- | --- | --- | --- |
@@ -140,6 +141,8 @@ La table est séparée d'`intervention` pour que les listes ne chargent jamais l
 | COMPOSER | Intervention | 0,1 | Tournée | 0,N | D09 |
 | EFFECTUER | Tournée | 1,1 | Technicien | 0,N | D10 |
 | PLANIFIER | Tournée | 1,1 | Utilisateur | 0,N | D14 |
+| SIGNER | Signature d'intervention | 1,1 | Intervention | 0,1 | D15 |
+| RECUEILLIR | Signature d'intervention | 1,1 | Utilisateur | 0,N | D15 |
 | ÊTRE INDISPONIBLE | Indisponibilité | 1,1 | Technicien | 0,N | D11 |
 | MAÎTRISER | Technicien | 0,N | Compétence | 0,N | US13 : un technicien a zéro ou plusieurs compétences, une compétence est maîtrisée par zéro ou plusieurs techniciens |
 
@@ -158,6 +161,7 @@ flowchart TB
     TECHNICIEN["<b>TECHNICIEN</b><br/><u>id_technicien</u><br/>telephone<br/>couleur_planning<br/>archive<br/>archive_le"]
     INDISPONIBILITE["<b>INDISPONIBILITE</b><br/><u>id_indisponibilite</u><br/>debut<br/>fin<br/>motif"]
     COMPETENCE["<b>COMPETENCE</b><br/><u>id_competence</u><br/>libelle"]
+    SIGNATURE["<b>SIGNATURE_INTERVENTION</b><br/><u>(id_intervention)</u><br/>image<br/>nom_signataire<br/>signee_le<br/>empreinte"]
     TOURNEE["<b>TOURNEE</b><br/><u>id_tournee</u><br/>date_tournee<br/>cree_le"]
     INTERVENTION["<b>INTERVENTION</b><br/><u>id_intervention</u><br/>description<br/>urgence<br/>statut<br/>duree_estimee_min<br/>debut_prevu<br/>ordre_tournee<br/>compte_rendu<br/>motif_annulation<br/>demarree_le<br/>terminee_le<br/>annulee_le<br/>cree_le<br/>maj_le"]
     TYPE["<b>TYPE_INTERVENTION</b><br/><u>id_type_intervention</u><br/>libelle<br/>duree_defaut_min"]
@@ -177,6 +181,8 @@ flowchart TB
     DEROULER([SE DÉROULER])
     POSSEDER([POSSÉDER])
     PLANIFIER([PLANIFIER])
+    SIGNER([SIGNER])
+    RECUEILLIR([RECUEILLIR])
 
     %% ---------- Liens et cardinalités ----------
     UTILISATEUR ---|"0,N"| OUVRIR ---|"1,1"| JETON_R
@@ -191,6 +197,8 @@ flowchart TB
     ADRESSE ---|"0,N"| DEROULER ---|"1,1"| INTERVENTION
     CLIENT ---|"1,N"| POSSEDER ---|"1,1"| ADRESSE
     UTILISATEUR ---|"0,N"| PLANIFIER ---|"1,1"| TOURNEE
+    INTERVENTION ---|"0,1"| SIGNER ---|"1,1"| SIGNATURE
+    UTILISATEUR ---|"0,N"| RECUEILLIR ---|"1,1"| SIGNATURE
 ```
 
 Lecture d'un lien : la cardinalité est écrite du côté de l'entité qu'elle concerne. Par exemple, `ADRESSE —0,N— SE DÉROULER —1,1— INTERVENTION` se lit « une adresse accueille zéro ou plusieurs interventions ; une intervention se déroule à une et une seule adresse ».
@@ -244,6 +252,8 @@ erDiagram
     CLIENT ||--|{ ADRESSE : "possède"
     ADRESSE ||--o{ INTERVENTION : "accueille"
     TYPE_INTERVENTION ||--o{ INTERVENTION : "catégorise"
+    INTERVENTION ||--o| SIGNATURE_INTERVENTION : "est signée par"
+    UTILISATEUR ||--o{ SIGNATURE_INTERVENTION : "recueille"
 
     UTILISATEUR {
         int id_utilisateur PK
@@ -355,6 +365,14 @@ erDiagram
         int id_createur FK
         int id_tournee FK
     }
+    SIGNATURE_INTERVENTION {
+        int id_intervention PK, FK
+        bytea image
+        varchar nom_signataire
+        timestamp signee_le
+        char empreinte
+        int id_auteur FK
+    }
 ```
 
 ## 5. Contraintes d'intégrité et index
@@ -380,7 +398,7 @@ erDiagram
 | signature_intervention | `octet_length(image) <= 49152` ; `empreinte ~ '^[0-9a-f]{64}$'` ; `btrim(nom_signataire) <> ''` | CHECK | RG35, RG34, RG31 |
 | signature_intervention | Mise à jour refusée | TRIGGER `BEFORE UPDATE` | RG32 : une signature est définitive. La suppression reste permise (anonymisation RGPD) : une suppression suivie d'une nouvelle insertion n'est pas détectée par l'empreinte (ADR 0013) |
 
-Prisma ne gère pas directement les contraintes `CHECK`, les contraintes `DEFERRABLE` ni les colonnes générées : elles seront ajoutées en SQL dans la migration générée par Prisma (card #8).
+Prisma ne gère pas directement les contraintes `CHECK`, les contraintes `DEFERRABLE`, les colonnes générées ni les déclencheurs : ils sont écrits en SQL à la main dans les migrations générées par Prisma (`20261124000000_schema_initial` pour la card #8, `20261125120000_signature_intervention` pour US33, `20261201120000_competences_techniciens` pour US13).
 
 ### 5.2 Règles vérifiées par l'application
 
@@ -413,7 +431,7 @@ Certaines règles portent sur plusieurs lignes ou plusieurs tables. Elles sont v
 | Intervention liée à l'**adresse**, pas directement au client | Le client se retrouve par l'adresse. Un lien direct créerait une redondance et un risque d'incohérence (intervention chez le client A à une adresse du client B) : respect de la 3ᵉ forme normale. |
 | **Technicien** séparé de l'utilisateur | Seuls les techniciens ont un téléphone professionnel, une couleur de planning, des indisponibilités et des tournées. Les autres rôles n'ont pas ces champs vides. |
 | **Fin prévue en colonne générée** | Compromis entre la proposition d'Arnaud (fin stockée) et la mienne (fin calculée) : la valeur est stockée, donc indexable et simple à utiliser dans la règle de chevauchement (RG09), mais c'est PostgreSQL qui la calcule, donc elle ne peut pas contredire le début et la durée. |
-| **Pas de statut de tournée** | Le statut d'une tournée se déduit de celui de ses interventions (aucune démarrée, en cours, toutes terminées). Le stocker créerait une donnée redondante à tenir à jour, avec un risque d'incohérence. Il sera calculé à l'affichage. |
+| **Pas de statut de tournée** | Le statut d'une tournée se déduit de celui de ses interventions (aucune démarrée, en cours, toutes terminées). Le stocker créerait une donnée redondante à tenir à jour, avec un risque d'incohérence. Aucun écran livré n'en a eu besoin ; il se calculerait à la lecture. |
 | **Créateur de la tournée** conservé | Repris de la proposition d'Arnaud, par cohérence avec le créateur de l'intervention ; il permet d'afficher qui a organisé la journée. |
 | **Jetons stockés hachés** | Un vol de la base ne permet pas de réutiliser les jetons, comme pour les mots de passe (ADR 0007). |
 | **Archivage** plutôt que suppression | Les interventions passées gardent leur client, leur adresse et leur technicien (D12). |
@@ -422,9 +440,9 @@ Certaines règles portent sur plusieurs lignes ou plusieurs tables. Elles sont v
 | **Compétences** en table de référence | US13, ajoutée après le MVP (migration `20261201120000_competences_techniciens`) : cinq libellés remplis par la migration, que l'API ne modifie pas. Une table plutôt qu'une énumération, comme les types d'intervention, pour pouvoir en ajouter sans changer le code. |
 | **Historique des statuts** dans MongoDB, pas en table SQL | Le journal ne fait qu'ajouter des documents dont le contenu varie selon l'action ; il n'alourdit pas la base métier (ADR 0006). Les dates `demarree_le`, `terminee_le` et `annulee_le` restent dans `intervention` pour les statistiques SQL du tableau de bord. |
 
-## 7. Points à valider
+## 7. Points validés
 
-- [ ] **Partie d'Arnaud** : client, adresse, technicien, indisponibilité et tournée (sections 2.3 et 3).
+- [x] **Partie d'Arnaud** : client, adresse, technicien, indisponibilité et tournée (sections 2.3 et 3), mise en œuvre dans le schéma Prisma.
 - [x] **Journal des actions** : réintroduit dans MongoDB (ADR 0006 acceptée), comme dans la branche `docs/correction-cahier-des-charges` d'Arnaud.
 - [x] **Statut de tournée** : non stocké, déduit des interventions ; le créateur de la tournée est conservé (section 6).
 - [x] **Fin prévue** : colonne générée par PostgreSQL (section 2.2).

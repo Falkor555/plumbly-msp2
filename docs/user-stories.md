@@ -1,6 +1,6 @@
 # User stories — Plumbly
 
-Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
+Ce document détaille les 35 user stories de Plumbly, regroupées en 7 epics. Chacune suit le format « En tant que…, je veux…, afin de… », porte une priorité MoSCoW et des critères d'acceptation au format « Étant donné / Quand / Alors ». Les acteurs sont décrits dans les [personas](personas.md) et les règles de gestion (RG) dans le [cahier des charges](cahier-des-charges.md#5-règles-de-gestion).
 
 ## Priorisation MoSCoW
 
@@ -8,8 +8,10 @@ Ce document détaille les 34 user stories de Plumbly, regroupées en 7 epics. Ch
 | --- | --- | --- |
 | **M** — Must | Indispensable au MVP, livré en semaine 2 | 19 |
 | **S** — Should | Important, livré si le temps le permet | 12 |
-| **C** — Could | Confort, prévu pour une version suivante | 3 |
+| **C** — Could | Confort, à livrer après les Must et les Should | 4 |
 | **W** — Won't | Hors périmètre de cette version (voir cahier des charges, 3.3) | — |
+
+Les 35 user stories, Must, Should et Could, sont livrées dans la version présentée le 4 décembre 2026.
 
 ## Vue d'ensemble
 

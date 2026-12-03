@@ -1,6 +1,6 @@
 # 0014. Import et export CSV des clients et des interventions
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-11-25
 - **Décideurs** : Loïc BOTSY, Arnaud BIDEL
 

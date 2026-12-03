@@ -1,6 +1,6 @@
 # 0004. Front-end React, Vite et Tailwind CSS
 
-- **Statut** : Acceptée
+- **Statut** : Acceptée, en partie remplacée par [0018](0018-appels-api-sans-bibliotheque-de-donnees.md) (appels à l'API, formulaires, charte, maquettes)
 - **Date** : 2026-11-23
 - **Décideurs** : Loïc BOTSY, Arnaud BIDEL
 

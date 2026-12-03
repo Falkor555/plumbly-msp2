@@ -212,7 +212,7 @@ Chaque route est rattachée à une user story ([user-stories.md](user-stories.md
 
 ## 6. Détail des routes
 
-Pour chaque route : les données envoyées (DTO) et leurs règles de validation, la réponse en cas de succès, les erreurs possibles et les effets. Les corps et les paramètres de requête sont lus par les fonctions de `backend/src/commun/validation.ts` et des fichiers `*.validation.ts` de chaque module, écrites à la main ; les erreurs listées servent de base aux tests d'intégration (card #12).
+Pour chaque route : les données envoyées et leurs règles de validation, la réponse en cas de succès, les erreurs possibles et les effets. Les corps et les paramètres de requête sont lus par les fonctions de `backend/src/commun/validation.ts` et des fichiers `*.validation.ts` de chaque module, écrites à la main ; les erreurs listées servent de base aux tests d'intégration (card #12).
 
 **Politique de mot de passe** (cahier des charges, 6.1) : 12 caractères minimum, avec au moins une majuscule, une minuscule, un chiffre et un caractère spécial.
 
@@ -508,7 +508,7 @@ L'objet **Intervention** renvoyé par l'API contient des résumés des élément
   "creeLe": "2026-11-24T09:12:00.000Z",
   "majLe": "2026-11-24T09:30:00.000Z",
   "type": { "id": 1, "libelle": "Fuite" },
-  "adresse": { "id": 15, "rue": "12 rue des Lilas", "complement": "Bât. B", "codePostal": "69003", "ville": "Lyon", "infosAcces": "Code 4521, 3e étage" },
+  "adresse": { "id": 15, "rue": "12 rue des Lilas", "complement": "Bât. B", "codePostal": "97400", "ville": "Saint-Denis", "infosAcces": "Code 4521, 3e étage" },
   "client": { "id": 8, "typeClient": "PARTICULIER", "nomAffiche": "Jean Dupont", "telephone": "0692123456" },
   "tournee": { "id": 5, "dateTournee": "2026-11-25", "technicien": { "id": 2, "nom": "Benali", "prenom": "Karim" } },
   "createur": { "id": 3, "nom": "Martin", "prenom": "Sophie" }
