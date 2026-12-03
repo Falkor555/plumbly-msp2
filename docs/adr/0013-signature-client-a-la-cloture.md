@@ -1,6 +1,6 @@
 # 0013. Signature du client à la clôture d'une intervention
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-11-25
 - **Décideurs** : Loïc BOTSY, Arnaud BIDEL
 

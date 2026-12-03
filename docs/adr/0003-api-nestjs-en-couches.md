@@ -1,6 +1,6 @@
 # 0003. API REST NestJS organisée en couches
 
-- **Statut** : Acceptée
+- **Statut** : Acceptée, en partie remplacée par [0017](0017-validation-des-entrees-ecrite-a-la-main.md) (validation des entrées)
 - **Date** : 2026-11-23
 - **Décideurs** : Loïc BOTSY, Arnaud BIDEL
 

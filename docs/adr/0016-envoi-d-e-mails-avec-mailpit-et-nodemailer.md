@@ -1,6 +1,6 @@
 # 0016. Envoi d'e-mails avec nodemailer, et Mailpit en développement
 
-- **Statut** : Proposée
+- **Statut** : Acceptée
 - **Date** : 2026-12-01
 - **Décideurs** : Loïc BOTSY, Arnaud BIDEL
 
