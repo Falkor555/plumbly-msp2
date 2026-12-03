@@ -38,6 +38,22 @@ Dans Docker, l'API reçoit `DATABASE_URL` et `MONGODB_URI` depuis `docker-compos
 
 **`MONGODB_URI` est obligatoire, même hors Docker** : sans elle, l'API refuse de démarrer. Copier la ligne `MONGODB_URI=…` de la fin de `.env.example` dans `backend/.env`. Si MongoDB est seulement éteint, l'API démarre avec un avertissement : les actions métier fonctionnent, le journal n'est pas écrit et l'historique des statuts répond `503`.
 
+## Sauvegarde et restauration des bases
+
+Deux scripts, lancés depuis la racine du dépôt pendant que les conteneurs tournent, sauvegardent et restaurent ensemble PostgreSQL (données métier) et MongoDB (journal des actions).
+
+| Commande (à la racine) | Rôle |
+| --- | --- |
+| `npm run base:sauvegarder` | Écrit `postgres.dump` (`pg_dump`, format custom) et `mongo.archive` (`mongodump`, gzip) dans `sauvegardes/<date-heure>/` |
+| `npm run base:restaurer -- sauvegardes\<date-heure>` | Arrête l'API, remplace toutes les données par celles de la sauvegarde, puis redémarre l'API ; demande de taper `OUI` (`-Force` pour s'en passer) |
+
+Points d'attention :
+
+- `sauvegardes/` n'est pas versionné : les fichiers contiennent des données personnelles et des mots de passe hachés. Les conserver hors du dépôt, sur un support chiffré.
+- La restauration PostgreSQL se fait en une seule transaction : en cas d'erreur, rien n'est modifié.
+- La sauvegarde contient la table `_prisma_migrations` : après une restauration, `prisma migrate deploy` (lancé au démarrage de l'API) applique les migrations plus récentes que la sauvegarde.
+- Les outils utilisés sont ceux des conteneurs : rien à installer sur le poste.
+
 ## E-mails (US04, ADR 0016)
 
 Seul `src/emails/envoi-des-emails-smtp.ts` importe nodemailer. Les services injectent `EnvoiDesEmails` ; les tests la remplacent par un faux, aucun ne dépend de Mailpit.

@@ -60,6 +60,9 @@ postgres-data/
 mongo-data/
 docker-compose.override.yml
 
+# Sauvegardes des bases (scripts/sauvegarder-base.ps1) : données personnelles, jamais versionnées
+sauvegardes/
+
 # ---------- Caches ----------
 .cache/
 .eslintcache
