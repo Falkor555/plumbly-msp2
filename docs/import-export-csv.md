@@ -1,6 +1,6 @@
 # Import et export CSV — Plumbly
 
-Spécification fonctionnelle de l'import et de l'export CSV (issue #47). Le contrat des routes (corps, réponses, codes de retour) est dans le [contrat d'API](api.md), sections 6.12 et 6.13 ; les choix techniques sont dans l'[ADR 0014](adr/0014-import-export-csv.md) ; les règles RG25 à RG29 dans le [cahier des charges](cahier-des-charges.md#56-import-et-export).
+Spécification fonctionnelle de l'import et de l'export CSV (issue #47). Le contrat des routes (corps, réponses, codes de retour) est dans le [contrat d'API](api.md), sections 6.12 et 6.13 ; les choix techniques sont dans l'[ADR 0014](adr/0014-import-export-csv.md) ; les règles RG25 à RG29 dans le [cahier des charges](cahier-des-charges.md#55-import-et-export).
 
 ## 1. Périmètre
 

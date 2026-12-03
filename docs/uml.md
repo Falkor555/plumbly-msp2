@@ -9,18 +9,22 @@ Diagrammes de conception (#3, suite #92), écrits en [Mermaid](https://mermaid.j
 
 ## 1. Cas d'utilisation
 
-Trois acteurs, un par rôle (cahier des charges, section 3). L'administrateur fait tout ce que fait le gestionnaire, et gère en plus les comptes et le délai de traitement. Un trait en pointillé entre deux cas marque une extension : le mot de passe oublié part de la connexion, les compétences partent de la fiche technicien.
+Trois acteurs connectés, un par rôle (cahier des charges, section 2), et le visiteur sans compte. L'administrateur fait tout ce que fait le gestionnaire, et gère en plus les comptes, les types d'intervention et le délai de traitement. Un trait en pointillé entre deux cas marque une extension : le mot de passe oublié part de la connexion, les compétences partent de la fiche technicien.
 
 ```mermaid
 flowchart LR
   admin(["👤 Administrateur"])
   gest(["👤 Gestionnaire"])
   tech(["👤 Technicien"])
+  visiteur(["👤 Visiteur"])
 
   subgraph Plumbly
     direction TB
-    connexion(["Se connecter, se déconnecter<br/>US01, US02, US34"])
+    vitrine(["Découvrir Plumbly<br/>US35"])
+    connexion(["Se connecter, se déconnecter<br/>US01, US02"])
+    profil(["Consulter et modifier son profil, suivre le guide<br/>US05, US34"])
     comptes(["Gérer les comptes<br/>US03"])
+    types(["Paramétrer les types d'intervention<br/>US14"])
     oubli(["Réinitialiser son mot de passe<br/>US04"])
     clients(["Gérer les clients et leurs adresses<br/>US06 à US10, US31, US32"])
     techniciens(["Gérer les techniciens et leurs indisponibilités<br/>US11, US12"])
@@ -33,10 +37,11 @@ flowchart LR
     terrain(["Démarrer, terminer, faire signer<br/>US17, US18, US33"])
   end
 
-  admin --- connexion & comptes & delai
+  visiteur --- vitrine
+  admin --- connexion & comptes & types & delai
   admin -.->|comme le gestionnaire| gest
-  gest --- connexion & clients & techniciens & interventions & planning & tableau
-  tech --- connexion & tournee & terrain
+  gest --- connexion & profil & clients & techniciens & interventions & planning & tableau
+  tech --- connexion & profil & tournee & terrain
   connexion -.- oubli
   techniciens -.- competences
 ```

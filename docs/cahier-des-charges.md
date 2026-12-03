@@ -1,10 +1,10 @@
 # Cahier des charges — Plumbly
 
-23 novembre 2026 · Loïc BOTSY, Arnaud BIDEL
+Rédigé le 23 novembre 2026, mis à jour le 3 décembre 2026 pour décrire l'application livrée · Loïc BOTSY, Arnaud BIDEL
 
 ## 1. Présentation du projet
 
-Plumbly est un progiciel web qui permet à une entreprise de plomberie de planifier, répartir et suivre les tournées de ses techniciens. Ce document sert de référence au binôme et au jury ; il sera ajusté au fil du développement.
+Plumbly est un progiciel web qui permet à une entreprise de plomberie de planifier, répartir et suivre les tournées de ses techniciens. Ce document sert de référence au binôme et au jury. Rédigé en début de projet, il a été mis à jour pour décrire l'application livrée.
 
 ### 1.1 Contexte
 
@@ -35,15 +35,25 @@ Aujourd'hui, cette organisation repose souvent sur un agenda papier, un tableur 
 | Loïc BOTSY | Cahier des charges, user stories, UML, maquettes et données de ses écrans, tests d'intégration ; authentification, interventions et journal des actions (front et back) |
 | Arnaud BIDEL | Modélisation des données, charte et maquettes, Docker, environnement de test ; clients, techniciens et tournées (front et back) |
 
-Projet réalisé dans le cadre de la formation CDA9 (titre professionnel Concepteur Développeur d'Applications), pour la validation du CCP 2, dans le respect des compétences du CCP 1.
+Projet réalisé dans le cadre de la formation CDA9 chez Expernet (titre professionnel Concepteur Développeur d'Applications), pour la validation du CCP 2, dans le respect des compétences du CCP 1.
+
+### 1.5 Cadre du projet
+
+| Élément | Contenu |
+| --- | --- |
+| Organisme de formation | Expernet, qui fixe le cadre de la mise en situation professionnelle (MSP2) |
+| Commanditaire (fictif) | Plomberie Durand, entreprise de plomberie de 8 techniciens à La Réunion, gérée par Michel Durand ([personas.md](personas.md)) |
+| Éditeur | Plumbly, représenté par le binôme : conçoit, développe, teste et livre l'application |
+| Réalisation | Du 23 novembre au 4 décembre 2026 |
+| Soutenances | Du 7 au 11 décembre 2026 |
 
 ## 2. Acteurs et personas
 
-Trois rôles utilisent Plumbly : l'administrateur, le gestionnaire et le technicien. Chaque rôle a des droits distincts (voir 5.5). Les personas complets (journée type, objectifs, critères d'ergonomie) sont détaillés dans [personas.md](personas.md).
+Trois rôles utilisent Plumbly : l'administrateur, le gestionnaire et le technicien. Chaque rôle a des droits distincts (voir 5.6). Les personas complets (journée type, objectifs, critères d'ergonomie) sont détaillés dans [personas.md](personas.md).
 
 | Acteur | Description | Usage principal | Support |
 | --- | --- | --- | --- |
-| Administrateur | Gérant de l'entreprise | Crée les comptes, configure l'entreprise, consulte les statistiques | Ordinateur |
+| Administrateur | Gérant de l'entreprise | Crée les comptes, paramètre les types d'intervention, consulte les statistiques | Ordinateur |
 | Gestionnaire | Secrétaire ou responsable planning | Saisit les demandes, gère clients et techniciens, planifie les tournées | Ordinateur |
 | Technicien | Plombier sur le terrain | Consulte sa tournée, met à jour le statut des interventions | Smartphone |
 
@@ -72,7 +82,7 @@ Michel est le gérant. Il veut suivre l'activité sans entrer dans le détail du
 
 ## 3. Périmètre
 
-Le MVP livré en deux semaines couvre l'authentification, la gestion des clients, des techniciens et des interventions, la planification des tournées, le journal des actions et un tableau de bord simple. Le reste est prévu en évolution.
+Le MVP livré en deux semaines couvre l'authentification, la gestion des clients, des techniciens et des interventions, la planification des tournées, le journal des actions et un tableau de bord simple. Les 35 user stories, Must, Should et Could, sont livrées. Les évolutions ci-dessous restent hors de cette version.
 
 ### 3.1 Inclus dans le MVP
 
@@ -257,7 +267,7 @@ stateDiagram-v2
 | RG22 | Un client ou un technicien lié à des interventions n'est jamais supprimé : il est archivé. |
 | RG23 | L'e-mail d'un compte utilisateur est unique. |
 
-### 5.6 Import et export
+### 5.5 Import et export
 
 | ID | Règle |
 | --- | --- |
@@ -267,7 +277,7 @@ stateDiagram-v2
 | RG28 | Une ligne est un doublon si son téléphone (normalisé) ou son e-mail (sans tenir compte de la casse) est celui d'un client existant ou d'une ligne précédente du fichier. Un doublon n'est jamais créé. Selon le choix explicite de l'utilisateur, il est ignoré (par défaut) ou met à jour le client existant ; une mise à jour n'efface aucune valeur et ne touche jamais un client archivé. |
 | RG29 | Les lignes valides d'un import sont enregistrées dans une seule transaction : en cas d'erreur, aucune n'est gardée. Deux imports ne s'exécutent jamais en même temps. |
 
-### 5.5 Droits par rôle
+### 5.6 Droits par rôle
 
 | Action | Administrateur | Gestionnaire | Technicien |
 | --- | --- | --- | --- |
@@ -280,7 +290,8 @@ stateDiagram-v2
 | Changer le statut de ses interventions | Non | Non | Oui |
 | Faire signer le client à la clôture | Non | Non | Oui |
 | Consulter la signature d'une intervention | Oui | Oui | Les siennes |
-| Consulter le tableau de bord | Oui | Oui (partiel) | Non |
+| Consulter le tableau de bord | Oui | Oui, sans le délai de traitement (US27) | Non |
+| Paramétrer les types d'intervention | Oui | Non | Non |
 | Import et export de données | Oui | Oui | Non |
 | Suivre et revoir le guide de première connexion | Oui | Oui | Oui |
 | Pré-remplir une intervention avec l'assistant de saisie | Oui | Oui | Non |
@@ -309,29 +320,30 @@ Les mesures suivent l'[OWASP Top 10 2025](https://owasp.org/www-project-top-ten/
 
 | Risque | Mesure prévue |
 | --- | --- |
-| Contrôle d'accès défaillant | Guards NestJS sur chaque route : authentification JWT puis vérification du rôle ; un technicien n'accède qu'à ses propres données |
+| Contrôle d'accès défaillant | Garde global `AuthentificationGuard` : jeton JWT vérifié sur toutes les routes, sauf celles marquées `@Public()` ; puis `RolesGuard` et `@Roles` sur chaque route (une route sans `@Roles` reste fermée) ; le service vérifie en plus le droit sur la ressource (un technicien n'accède qu'à ses propres interventions) |
 | Stockage des mots de passe | Hachage avec argon2 ; jamais de mot de passe en clair ni dans les logs |
 | Politique de mot de passe | 12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial |
-| Force brute | Limitation du nombre de tentatives de connexion (`@nestjs/throttler`) |
+| Force brute | 5 échecs de connexion au plus par 15 minutes (`@nestjs/throttler`) ; les connexions réussies ne sont pas comptées (#83) |
 | Injection SQL | Requêtes Prisma paramétrées ; requêtes SQL manuelles avec `$queryRaw` et paramètres liés, jamais de concaténation |
 | Entrées invalides | Validation de tous les corps et paramètres de requête par des fonctions écrites à la main (`backend/src/commun/validation.ts` et fichiers `*.validation.ts`) ; tout champ inconnu, y compris dans un objet imbriqué (adresse, signature), est refusé en 400 |
 | XSS | Pas de `dangerouslySetInnerHTML` ; React échappe l'affichage ; en-têtes de sécurité avec Helmet |
 | CSRF et vol de session | Access token JWT de 15 minutes ; refresh token de 7 jours en cookie `httpOnly`, `Secure`, `SameSite=Strict` |
 | Révocation de session | Refresh token révocable en base ; déconnexion, changement de mot de passe ou désactivation de compte invalident le refresh token |
-| Configuration | CORS limité à l'origine du front ; secrets dans des variables d'environnement, jamais dans le dépôt |
+| Configuration | CORS non activé : le front et l'API partagent la même origine (le serveur de Vite relaie `/api`), et le navigateur refuse les appels venus d'un autre site ; secrets dans des variables d'environnement, jamais dans le dépôt |
 | Fichier déguisé en image | Signature acceptée seulement en PNG : préfixe `data:image/png;base64,`, en-tête PNG et dimensions vérifiés côté serveur, taille plafonnée (RG35) ; renvoyée en data URL affichée par `<img>`, jamais interprétée comme du HTML |
 | Preuve modifiée après coup | Signature et compte rendu signé définitifs (RG32, RG33) ; déclencheur PostgreSQL qui refuse la mise à jour ; empreinte SHA-256 vérifiée à la lecture (RG34) |
 | Injection de formule CSV | Dans un export, toute cellule de texte qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot est précédée d'une apostrophe : le tableur l'affiche comme du texte et n'exécute rien (RG26, OWASP « CSV Injection ») |
-| Dépendances vulnérables | `npm audit` et Dependabot sur le dépôt GitHub |
+| Dépendances vulnérables | `npm audit` lancé avant la livraison : résultats et traitement dans la veille du dossier de projet. Pas de Dependabot : l'intégration continue relève du CCP 3 |
+| Traçabilité | Connexions, gestion des comptes, changements de statut, imports, exports et accès refusés (403) journalisés dans MongoDB ; e-mail masqué ; journaux d'accès supprimés après 6 mois (index TTL) |
 
 ### 6.2 RGPD
 
 - **Responsable de traitement** : l'entreprise de plomberie fictive utilisée pour la démonstration.
 - **Données personnelles traitées** : nom, téléphone, e-mail et adresse des clients ; identité et planning des techniciens.
 - **Minimisation** : seules les données nécessaires à l'intervention sont collectées.
-- **Durée de conservation** : données client conservées 3 ans après la dernière intervention, puis anonymisées ; durée à valider avec l'entreprise fictive ou le formateur.
-- **Droits des personnes** : export et anonymisation d'un client sur demande (droit d'accès et d'effacement).
-- **Registre des traitements** et mentions légales accessibles depuis l'application.
+- **Durée de conservation** : 3 ans après la dernière intervention, proposés à l'entreprise ; l'anonymisation automatique à l'échéance n'est pas développée dans cette version (évolution). Les journaux d'accès (connexions, accès refusés) et les analyses de l'assistant sont supprimés automatiquement après 6 mois.
+- **Droits des personnes** : droit d'accès par l'export CSV des clients (US32) ; un client archivé disparaît des listes. L'anonymisation d'un client sur demande (droit à l'effacement) est une évolution : la base l'a prévue, puisque la suppression d'une signature reste permise (ADR 0013).
+- **Registre des traitements et mentions légales** : à tenir par l'entreprise avant une mise en production ; l'application livrée n'a pas encore de page de mentions légales.
 - **Données de test** : uniquement des données fictives (seed), jamais de vraies données clients.
 - **Signature du client (US33)** : image de la signature et nom du signataire, avec l'horodatage et le technicien. Finalité : prouver la réalisation de l'intervention ; base légale : exécution du contrat de prestation. Le client est informé par la mention affichée au-dessus de la zone de signature. Seule l'image finale est gardée (pas la pression ni la vitesse du tracé) : ce n'est pas une donnée biométrique. Pas de géolocalisation. Conservation et anonymisation alignées sur celles du client ; l'anonymisation supprime l'image et le nom du signataire.
 - **Assistant de saisie (US30, ADR 0012)** : le texte d'une demande est envoyé au fournisseur du modèle (Anthropic), sous-traitant au sens du RGPD, après minimisation (RG38). Finalité : pré-remplir la fiche d'intervention ; le texte n'est ni enregistré dans Plumbly ni journalisé ; le journal ne garde que l'auteur, la date et le résultat de l'analyse, supprimés automatiquement après 6 mois. Désactivé par défaut (`IA_ACTIVEE`). Fournisseur à inscrire au registre des traitements et aux mentions légales ; lieu de traitement et conservation chez le fournisseur à vérifier avant une mise en production.
@@ -345,7 +357,7 @@ Les mesures suivent l'[OWASP Top 10 2025](https://owasp.org/www-project-top-ten/
 ### 6.4 Performance et disponibilité
 
 - Temps de réponse de l'API inférieur à 500 ms pour 95 % des requêtes courantes, mesuré en local avec Docker sur le jeu de données de démonstration.
-- Premier affichage de la tournée du jour en moins de 2 s sur une connexion 4G.
+- Premier affichage de la tournée du jour en moins de 2 s sur une connexion 4G : objectif non mesuré sur cet écran ; la page de connexion s'affiche en 1,1 s (LCP) sur une 4G lente simulée ([eco-conception.md](eco-conception.md)).
 - Listes paginées (20 éléments par page par défaut).
 
 ### 6.5 Compatibilité
@@ -359,33 +371,37 @@ Les mesures suivent l'[OWASP Top 10 2025](https://owasp.org/www-project-top-ten/
 - Code en TypeScript strict, côté front et back.
 - ESLint et Prettier lancés avant chaque pull request.
 - Conventions de commit ([Conventional Commits](https://www.conventionalcommits.org/fr/)) et relecture obligatoire des pull requests.
-- Documentation de l'API générée avec Swagger (OpenAPI).
+- Documentation de l'API avec Swagger (OpenAPI) ; les corps de requête y sont décrits à la main (ADR 0017).
 
 ## 7. Maquettage et ergonomie
 
-Les maquettes sont réalisées dans Figma par Arnaud, et par Loïc pour les écrans de connexion et d'interventions, en trois étapes : zoning, wireframes, puis maquettes haute fidélité. Le lien Figma sera ajouté ici et dans le README dès que les maquettes sont stabilisées.
+Les maquettes sont réalisées dans **Google Stitch**, en trois étapes : zoning, wireframes, puis maquettes haute fidélité. Arnaud a conçu le zoning, les wireframes, la charte et la plupart des écrans (#5, #6) ; Loïc, les écrans de connexion et d'interventions (#26). Les références (exports Stitch, captures, logo, système de design) sont versionnées dans [docs/design](design/README.md) (#78). Ce sont des références visuelles : chaque écran est refait avec les composants et les jetons Tailwind du projet.
 
 ### 7.1 Liste des écrans
 
-| Écran | Rôles | Support prioritaire | User stories |
-| --- | --- | --- | --- |
-| Connexion / mot de passe oublié | Tous | Mobile et ordinateur | US01, US04 |
-| Tableau de bord | Administrateur, gestionnaire | Ordinateur | US26 à US28 |
-| Liste et fiche client | Administrateur, gestionnaire | Ordinateur | US06 à US10 |
-| Liste et fiche technicien | Administrateur, gestionnaire | Ordinateur | US11 à US13 |
-| Liste et fiche intervention | Administrateur, gestionnaire | Ordinateur | US14 à US16 |
-| Planning jour / semaine | Administrateur, gestionnaire | Ordinateur | US20 à US23, US25 |
-| Ma tournée du jour | Technicien | Mobile | US24 |
-| Détail d'intervention (terrain) | Technicien | Mobile | US17, US18 |
-| Clôture et signature du client | Technicien (le client signe) | Mobile | US17, US18, US33 |
-| Gestion des comptes | Administrateur | Ordinateur | US03 |
-| Mon profil | Tous | Mobile et ordinateur | US05 |
+| Écran | Route | Rôles | Support prioritaire | User stories |
+| --- | --- | --- | --- | --- |
+| Page vitrine | `/` | Visiteur | Mobile et ordinateur | US35 |
+| Connexion, mot de passe oublié, réinitialisation | `/connexion`, `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe` | Tous | Mobile et ordinateur | US01, US04 |
+| Changement du mot de passe provisoire | `/mot-de-passe` | Tous | Mobile et ordinateur | US03 |
+| Tableau de bord | `/tableau-de-bord` | Administrateur, gestionnaire | Ordinateur | US26 à US28 |
+| Planning jour / semaine | `/planning` | Administrateur, gestionnaire | Ordinateur | US20 à US23, US25 |
+| Liste, création et fiche intervention | `/interventions`, `/interventions/nouvelle`, `/interventions/:id` | Administrateur, gestionnaire | Ordinateur | US14 à US16, US19, US29, US30 |
+| Liste et fiche client, import CSV | `/clients`, `/clients/:id` | Administrateur, gestionnaire | Ordinateur | US06 à US10, US31, US32 |
+| Liste et fiche technicien | `/techniciens`, `/techniciens/:id` | Administrateur, gestionnaire | Ordinateur | US11 à US13 |
+| Ma tournée du jour, avec démarrage, clôture, compte rendu et signature du client | `/ma-tournee` | Technicien (le client signe) | Mobile | US17, US18, US24, US33 |
+| Gestion des comptes | `/comptes` | Administrateur | Ordinateur | US03 |
+| Types d'intervention | `/types-intervention` | Administrateur | Ordinateur | US14 |
+| Mon compte | `/mon-compte` | Tous | Mobile et ordinateur | US05, US34 |
 
-### 7.2 Charte graphique (à compléter par Arnaud)
+### 7.2 Charte graphique
 
-- **Couleurs** : une couleur principale (bleu « eau »), une couleur d'accent pour les urgences, des couleurs de statut cohérentes sur tous les écrans.
-- **Typographie** : une police sans empattement lisible sur mobile (par exemple Inter).
-- **Composants** : boutons, champs, badges de statut, cartes d'intervention, tableaux, modales, définis une fois dans Figma puis dans Tailwind.
+La charte validée fait foi sur l'export Stitch ([docs/design/README.md](design/README.md)). Ses jetons sont déclarés dans le bloc `@theme` de `frontend/src/index.css`.
+
+- **Couleurs** : sarcelle `#0F766E` (couleur principale), sarcelle profonde `#0B4F4A`, orange chantier `#AF4C00` (urgences et accents), anthracite `#27313F` (texte). Chaque texte a un contraste d'au moins 4,5:1 sur son fond, vérifié par des tests (`contrastesCharte.test.ts`).
+- **Typographie** : Plus Jakarta Sans pour les titres, Inter pour le texte.
+- **Logo** : repris tel quel depuis `docs/design/assets/`.
+- **Composants** : boutons, champs, fenêtres, pagination et zones d'annonce, définis une fois dans `frontend/src/commun/`.
 
 ### 7.3 Principes d'ergonomie
 
@@ -396,7 +412,12 @@ Les maquettes sont réalisées dans Figma par Arnaud, et par Loïc pour les écr
 
 ## 8. Architecture technique
 
-Plumbly est une application web en trois tiers : un front-end React (SPA), une API REST NestJS organisée en couches, une base PostgreSQL pour les données métier et une base MongoDB pour le journal des actions, le tout conteneurisé avec Docker. Chaque choix est justifié dans un ADR (Architecture Decision Record), dans [docs/adr](adr/README.md).
+Plumbly est une application web en trois tiers :
+- un front-end React (SPA) ;
+- une API REST NestJS organisée en couches ;
+- une base PostgreSQL pour les données métier et une base MongoDB pour le journal des actions.
+
+Le tout est conteneurisé avec Docker. Chaque choix est justifié dans un ADR (Architecture Decision Record), dans [docs/adr](adr/README.md).
 
 ```mermaid
 flowchart TB
@@ -404,12 +425,15 @@ flowchart TB
     T["Technicien<br/><small>navigateur sur smartphone</small>"]
 
     subgraph DC["Docker Compose"]
-        F["Front-end React (SPA)<br/><small>Vite, Tailwind, React Router, TanStack Query</small>"]
+        F["Front-end React (SPA)<br/><small>Vite, Tailwind, React Router, client HTTP maison</small>"]
         subgraph API["API NestJS, architecture en couches"]
-            C["Contrôleurs : routes, validation des DTO, guards JWT et rôles"]
-            S["Services : règles de gestion (statuts, planning, droits)"]
-            R["Repositories : seul accès aux données"]
-            C --> S --> R
+            GA["Gardes : jeton JWT (global), puis rôles"]
+            C["Contrôleurs et fonctions de validation"]
+            S["Services : règles de gestion (statuts, planning, droits sur la ressource)"]
+            R["Repositories : seul accès à PostgreSQL"]
+            J["Journal des actions"]
+            GA --> C --> S --> R
+            S --> J
         end
         PG[("PostgreSQL<br/><small>données métier relationnelles</small>")]
         MG[("MongoDB<br/><small>journal des actions</small>")]
@@ -417,59 +441,63 @@ flowchart TB
 
     G --> F
     T --> F
-    F -- "HTTPS, REST JSON /api/v1, jeton JWT" --> C
+    F -- "REST JSON /api/v1, jeton JWT" --> GA
     R -- "Prisma et SQL manuel" --> PG
-    R -- "driver MongoDB" --> MG
+    J -- "driver MongoDB" --> MG
 ```
 
-Le front-end ne contient aucune logique d'autorisation sensible : les droits sont contrôlés côté API. Seule la couche repository accède aux bases ; les services ne manipulent ni Prisma ni SQL directement.
+Le front-end ne contient aucune logique d'autorisation sensible : les droits sont contrôlés côté API. Les services ne manipulent ni Prisma, ni SQL, ni le driver MongoDB : ils passent par un repository ou par `JournalDesActions`.
 
 ### 8.1 Stack
 
 | Couche | Technologie | Justification |
 | --- | --- | --- |
-| Front-end | React + TypeScript, Vite | Écosystème riche, composants réutilisables, build rapide |
-| Style | Tailwind CSS | Charte appliquée via la configuration, responsive simple |
-| Routing et données front | React Router, TanStack Query | Routes protégées, cache et rechargement des données de l'API |
-| Formulaires | React Hook Form + Zod | Validation côté client typée |
-| Back-end | NestJS (Node.js, TypeScript) | Architecture modulaire en couches, injection de dépendances, guards, tests intégrés |
-| ORM | Prisma | Schéma déclaratif, migrations versionnées, client typé |
-| SQL manuel | `$queryRaw` / `$executeRaw` de Prisma | Requêtes de reporting, jointures et agrégations maîtrisées |
-| Base relationnelle | PostgreSQL | Fiable, transactions, contraintes d'intégrité, open source |
-| Base NoSQL | MongoDB | Journal des actions : documents de structure variable, ajoutés sans jamais être modifiés (ADR 0006) |
-| Authentification | Passport + JWT, argon2 | Standard NestJS, hachage robuste |
-| Documentation API | Swagger (OpenAPI) | Générée depuis les décorateurs NestJS |
-| Conteneurs | Docker, Docker Compose | Environnement identique sur les postes du binôme, lancé en une commande |
+| Front-end | React 19 + TypeScript, Vite 8 | Écosystème riche, composants réutilisables, build rapide (ADR 0004) |
+| Style | Tailwind CSS 4 | Jetons de la charte déclarés dans `frontend/src/index.css`, responsive simple (ADR 0018) |
+| Routes et données front | React Router ; client HTTP maison (`frontend/src/api/`) et hook `useChargement` | Jeton en mémoire, renouvellement de session et erreurs traités au même endroit, sans dépendance (ADR 0018) |
+| Formulaires | Composants React contrôlés, validation de confort écrite à la main | La validation qui fait foi est celle de l'API (ADR 0017, ADR 0018) |
+| Back-end | NestJS 12 (Node.js 24, TypeScript 6) | Architecture modulaire en couches, injection de dépendances, guards (ADR 0003) |
+| Validation des entrées | Fonctions écrites à la main (`commun/validation.ts`, `*.validation.ts`) | Tout champ inconnu refusé, messages en français, aucune dépendance (ADR 0017) |
+| ORM | Prisma 7 | Schéma déclaratif, migrations versionnées, client typé (ADR 0005) |
+| SQL manuel | `$queryRaw` de Prisma, en gabarit paramétré | Reporting, verrous `FOR UPDATE`, jointures et agrégations maîtrisées |
+| Base relationnelle | PostgreSQL 17 | Fiable, transactions, contraintes d'intégrité, open source |
+| Base NoSQL | MongoDB 8 | Journal des actions : documents de structure variable, ajoutés sans jamais être modifiés (ADR 0006) |
+| Authentification | `@nestjs/jwt` (HS256) et garde maison, argon2id | Jeton court en mémoire, cookie `httpOnly` de rafraîchissement, hachage recommandé par l'OWASP (ADR 0007) |
+| E-mails | nodemailer ; Mailpit en développement | Lien de réinitialisation du mot de passe (US04, ADR 0016) |
+| Documentation API | Swagger (OpenAPI) sur `/api/docs` | Routes déduites des décorateurs, corps décrits à la main (`@ApiBody`) |
+| Tests | Vitest, React Testing Library, MSW, Supertest, Testcontainers | Un seul outil de test dans le monorepo (ADR 0011) |
+| Conteneurs | Docker, Docker Compose | Environnement identique sur les postes du binôme, lancé en une commande (ADR 0009) |
 
 ### 8.2 Architecture en couches de l'API
 
-Chaque module métier NestJS (auth, users, clients, technicians, interventions, tours, dashboard) suit la même organisation :
+Chaque module métier NestJS (`authentification`, `utilisateurs`, `clients`, `techniciens`, `interventions`, `types-intervention`, `tournees`, `reporting`, `guide`, `assistant`, `journal`) suit la même organisation :
 
-1. **Contrôleur** : reçoit la requête HTTP, valide le DTO, applique les guards, renvoie la réponse.
-2. **Service** : porte les règles de gestion (section 5) ; ne connaît ni HTTP ni SQL.
-3. **Repository** : accède aux données via Prisma, SQL manuel ou MongoDB ; seul point de contact avec les bases.
-4. **Modèle / DTO** : objets d'entrée et de sortie, séparés des entités de la base.
+1. **Contrôleur** (`*.controller.ts`) : reçoit la requête HTTP, déclare les rôles autorisés (`@Roles`), renvoie la réponse.
+2. **Validation** (`*.validation.ts`) : lit le corps et les paramètres, refuse tout champ inconnu ou invalide en 400.
+3. **Service** (`*.service.ts`) : porte les règles de gestion (section 5) et le droit sur la ressource ; ne connaît ni HTTP ni SQL.
+4. **Repository** (`*.repository.ts`) : accède à PostgreSQL via Prisma ou SQL manuel ; seul point de contact avec la base.
+5. **Présentation** (`*.presentation.ts`) : met en forme le JSON renvoyé, séparé des lignes de la base.
 
-Cette séparation permet de tester chaque couche isolément et de changer la source de données sans toucher au métier.
+Le journal des actions est injecté dans les services sous la forme de la classe abstraite `JournalDesActions` ; seule son implémentation parle à MongoDB. Cette séparation permet de tester chaque couche isolément et de changer la source de données sans toucher au métier.
 
 ### 8.3 API REST
 
-- Préfixe `/api/v1`, ressources au pluriel : `/clients`, `/technicians`, `/interventions`, `/tours`, `/dashboard`.
-- Verbes HTTP standard et codes de retour cohérents (200, 201, 204, 400, 401, 403, 404, 409 pour un conflit de planning).
+- Préfixe `/api/v1`, ressources au pluriel : `/clients`, `/technicians`, `/interventions`, `/tours`, `/dashboard`…
+- Verbes HTTP standard et codes de retour cohérents (200, 201, 204, 400, 401, 403, 404, 409 pour un conflit de planning, 429 pour trop de tentatives).
 - Format d'erreur unique : `{ statusCode, message, error }`.
-- Pagination : `?page=1&limit=20`, filtres en paramètres de requête.
-- Contrat détaillé (routes, DTO, codes de retour, droits par rôle) dans `docs/api.md`, défini avant le développement (card #32) et publié avec Swagger sur `/api/docs`.
+- Pagination : `?page=1&limit=20`, réponse `{ data, meta }`, filtres en paramètres de requête.
+- Contrat détaillé (routes, données envoyées, codes de retour, droits par rôle) dans `docs/api.md`, défini avant le développement (card #32), tenu à jour avec le code et publié avec Swagger sur `/api/docs`.
 
 ### 8.4 Données SQL et NoSQL
 
-- **PostgreSQL** stocke les données métier structurées et liées : utilisateurs, clients, adresses, techniciens, interventions, tournées.
-- **MongoDB** stocke le journal des actions (qui a fait quoi, quand, avec quelles données avant et après). Ces documents sont nombreux, s'ajoutent sans jamais être modifiés et ont une structure variable selon l'action.
+- **PostgreSQL** stocke les données métier structurées et liées : utilisateurs, jetons, clients, adresses, techniciens, compétences, indisponibilités, interventions, signatures, tournées.
+- **MongoDB** stocke le journal des actions : qui a fait quoi, quand, et sur quelle entité. Ces documents sont nombreux, s'ajoutent sans jamais être modifiés et ont une structure variable selon l'action.
 
 Chaque base est utilisée pour ce qu'elle fait le mieux (voir [ADR 0005](adr/0005-postgresql-prisma-et-sql-manuel.md) et [ADR 0006](adr/0006-mongodb-pour-le-journal-des-actions.md)). Ce choix couvre la compétence « Développer des composants d'accès aux données SQL et NoSQL » du CCP 2.
 
 ## 9. Modèle de données
 
-Le modèle relationnel comporte 11 tables PostgreSQL, complétées par une collection MongoDB pour le journal des actions. Le détail (règles de gestion des données, dictionnaire, MCD, MLD, contraintes et index) est dans [modele-donnees.md](modele-donnees.md) ; cette section en donne la synthèse.
+Le modèle relationnel comporte 13 tables PostgreSQL, complétées par une collection MongoDB pour le journal des actions. Le détail (règles de gestion des données, dictionnaire, MCD, MLD, contraintes et index) est dans [modele-donnees.md](modele-donnees.md) ; cette section en donne la synthèse.
 
 ### 9.1 Entités principales
 
@@ -478,7 +506,8 @@ Le modèle relationnel comporte 11 tables PostgreSQL, complétées par une colle
 | Utilisateur | id, e-mail (unique), mot de passe haché, nom, prénom, rôle, actif, mot de passe à changer, dernière connexion, version du guide vue, créé le | 0 ou 1 technicien ; 0 à n jetons |
 | Jeton de rafraîchissement | id, empreinte du jeton, expire le, révoqué le | 1 utilisateur |
 | Jeton de réinitialisation | id, empreinte du jeton, expire le, utilisé le | 1 utilisateur |
-| Technicien | id, téléphone, couleur planning, archivé, archivé le | 1 utilisateur ; 0 à n indisponibilités ; 0 à n tournées |
+| Technicien | id, téléphone, couleur planning, archivé, archivé le | 1 utilisateur ; 0 à n indisponibilités ; 0 à n tournées ; 0 à n compétences |
+| Compétence | id, libellé (liste de référence remplie par la migration) | 0 à n techniciens, par la table de jointure `technicien_competence` |
 | Indisponibilité | id, début, fin, motif | 1 technicien |
 | Client | id, type (particulier / professionnel), nom, prénom, raison sociale, téléphone, e-mail, archivé, archivé le | 1 à n adresses |
 | Adresse | id, rue, complément, code postal, ville, informations d'accès (code, étage), archivée, archivée le | 1 client ; 0 à n interventions |
@@ -492,20 +521,22 @@ Le modèle relationnel comporte 11 tables PostgreSQL, complétées par une colle
 
 - Clés étrangères avec suppression restreinte : on archive au lieu de supprimer (RG22).
 - Contrainte d'unicité sur (technicien, date) pour les tournées (RG08) et sur (tournée, ordre) pour les interventions (RG13).
-- Statut, urgence et rôle stockés sous forme d'énumérations PostgreSQL.
+- Statut, urgence, rôle et type de client stockés sous forme d'énumérations PostgreSQL.
+- Contraintes `CHECK`, unicité différée du rang dans la tournée, colonne générée `fin_prevue` et déclencheur de la signature, écrits en SQL dans les migrations.
 - Index sur les colonnes filtrées souvent : statut, date de tournée, nom du client, ville.
 
 ### 9.3 Requêtes SQL écrites à la main
 
-Quelques requêtes seront écrites en SQL brut pour le dossier professionnel :
+Les requêtes de reporting sont écrites en SQL brut dans `backend/src/reporting/reporting.repository.ts` :
 
 - nombre d'interventions par technicien et par statut sur une période (`GROUP BY`, agrégation) ;
 - tournée détaillée d'un technicien avec client et adresse (jointures) ;
-- délai moyen entre création et fin d'intervention par type (calcul sur dates) ;
-- interventions non planifiées depuis plus de 48 h (sous-requête ou filtre sur intervalle) ;
-- une transaction : réordonner les interventions d'une tournée sans violer la contrainte d'unicité.
+- délai moyen entre la demande et la fin d'intervention, par type (calcul sur dates, `GROUP BY ROLLUP`) ;
+- interventions sans tournée et alertes du tableau de bord (filtres sur intervalles).
 
-Un jeu de données fictif (seed) d'environ 5 techniciens, 50 clients et 200 interventions servira aux tests et à la démonstration.
+Les transactions de planning posent des verrous `SELECT … FOR UPDATE` paramétrés, toujours dans l'ordre technicien, tournée, intervention (`backend/src/tournees/operations-verrouillees.ts`). Le réordonnancement s'appuie sur l'unicité différée du rang (RG13, RG14).
+
+Le jeu de données fictif (seed, `backend/prisma/seed.ts`) sert à la démonstration : 7 comptes, dont 4 techniciens, 5 clients et 6 adresses à La Réunion, 6 types d'intervention, 4 tournées et 13 interventions dans tous les statuts. Les mesures de performance utilisent un volume plus grand, généré pour l'occasion (70 000 interventions, [eco-conception.md](eco-conception.md)).
 
 ## 10. Stratégie de tests
 
@@ -517,43 +548,46 @@ Les tests unitaires répondent aux attendus du CCP 1 (composants métier testés
 
 | Niveau | Ce qui est testé | Outils | Objectif |
 | --- | --- | --- | --- |
-| Unitaire back | Services et règles de gestion (statuts, conflits de planning, droits) | Vitest, `@nestjs/testing`, mocks des repositories | 80 % de couverture sur les services |
+| Unitaire back | Services et règles de gestion (statuts, conflits de planning, droits) | Vitest, `@nestjs/testing`, mocks des repositories | 80 % de couverture sur les services ; 97,4 % des lignes mesurées le 3 décembre 2026 |
 | Unitaire front | Composants, formulaires, hooks | Vitest, React Testing Library | Composants critiques couverts |
-| Intégration back | Routes de l'API de bout en bout, avec une vraie base | Vitest, Supertest, Testcontainers (PostgreSQL) | Chaque user story Must couverte |
-| Intégration front | Écrans branchés sur une API simulée | Vitest, MSW | Parcours principaux |
-| Sécurité | Accès refusés, injections, entrées invalides | Tests d'intégration dédiés, `npm audit` | Aucune faille connue critique |
+| Intégration back | Routes de l'API de bout en bout, avec de vraies bases | Vitest, Supertest, Testcontainers (PostgreSQL et MongoDB) | Chaque user story Must couverte |
+| Intégration front | Écrans branchés sur une API simulée | Vitest, React Testing Library, MSW | Parcours principaux |
+| Sécurité | Accès refusés, injections, entrées invalides, champs inconnus sur chaque route (TS-xx) | `backend/test/securite.e2e-spec.ts`, `npm audit` | Mesures de la section 6.1 prouvées par des tests nommés TS-xx (#48) |
 
-### 10.2 Exemples de cas de test d'intégration
+### 10.2 Cas de test d'intégration
 
-| ID | Scénario | Résultat attendu |
+Le nom de chaque test commence par l'identifiant qu'il prouve. Les résultats ci-dessous sont ceux obtenus par `npm run test:e2e`.
+
+| ID | Scénario | Résultat obtenu |
 | --- | --- | --- |
-| TI01 | Connexion avec un mot de passe erroné | 401, message générique |
+| TI01 | Connexion avec un mot de passe faux, un e-mail inconnu ou un compte désactivé | 401, même message générique dans les trois cas |
 | TI02 | Un technicien appelle GET /clients | 403 |
-| TI03 | Création d'une intervention valide | 201, statut « à planifier » |
-| TI04 | Affectation sur un créneau déjà occupé | 409, message de conflit |
+| TI03 | Création d'une intervention valide | 201, statut « à planifier », durée du type, client déduit de l'adresse |
+| TI04 | Affectation sur un créneau déjà occupé | 409, rien n'est modifié |
 | TI05 | Affectation pendant une indisponibilité | 409 |
-| TI06 | Passage de « à planifier » directement à « terminée » | 400, transition interdite |
-| TI07 | Un technicien termine l'intervention d'un collègue | 403 |
-| TI08 | Annulation sans motif | 400 |
+| TI06 | Passage de « à planifier » directement à « terminée » | 400, rien n'est modifié |
+| TI07 | Un technicien termine l'intervention d'un collègue | 403, rien n'est modifié en base |
+| TI08 | Annulation sans motif, avec un motif vide ou trop long | 400, rien n'est modifié |
 | TI09 | Tableau de bord sur une période | 200, totaux cohérents avec le seed |
 | TI10 | Recherche client avec `' OR 1=1 --` | 200, aucun résultat inattendu |
-| TI11 | Un technicien consulte une intervention qui ne lui est pas affectée | 403 ou 404 |
-| TI12 | Création d'une tournée pour une date passée | 400 ou 409 |
+| TI11 | Un technicien consulte la tournée d'un collègue | 403 (route réservée à l'administrateur et au gestionnaire) |
+| TI12 | Création d'une tournée pour une date passée | 400 |
 | TI13 | Création d'une deuxième tournée pour le même technicien et la même date | 409 |
-| TI14 | Réordonnancement avec deux interventions au même ordre | 400 ou 409, transaction annulée |
-| TI15 | Version du guide lue par un compte neuf | 200, `versionVue` nulle |
-| TI16 | Enregistrement de la version du guide | 204, version relue, rien dans le journal |
-| TI17 | Enregistrement d'une version plus petite, ou simultané | 204, la plus grande version est gardée |
+| TI14 | Réordonnancement qui cite deux fois la même intervention | 400, rien n'est modifié |
+| TI15 | Version du guide lue par un compte neuf | 200, version nulle |
+| TI16 | Enregistrement de la version du guide | 204, version relue |
+| TI17 | Enregistrement d'une version plus petite | 204, la plus grande version est gardée |
 | TI18 | Version du guide invalide | 400, rien n'est écrit |
-| TI19 | Routes du guide sans jeton | 401 |
+| TI19 | Routes du guide sans jeton | 401, rien n'est écrit |
 | TI20 | Un technicien enregistre sa version du guide | La version de la gestionnaire ne change pas |
 | TI21 | Routes du guide avec chacun des trois rôles | 200 et 204 |
+| TI22 à TI29 | Assistant de saisie : suggestion validée, refus au technicien, minimisation, client inexistant, proposition invalide, texte trop long, limite de 10 analyses par minute, IA désactivée | 200, 403, 404, 400 ou 429 selon le cas ; rien n'est créé |
 
 ### 10.3 Organisation
 
-Base de test créée à la volée par Testcontainers, migrations Prisma appliquées, puis seed dédié aux tests.
+Bases de test PostgreSQL et MongoDB créées à la volée par Testcontainers, migrations Prisma appliquées, puis données créées par chaque fichier de test.
 
-Commandes : `npm run test` (unitaires), `npm run test:e2e` (intégration de l'API), `npm run test:cov` (couverture).
+Commandes : `npm run test` (unitaires) et `npm run test:e2e` (intégration de l'API) à la racine ; `npm run test:cov` (couverture) dans `backend/` ou `frontend/`.
 
 Les tests sont lancés en local avant chaque pull request.
 
@@ -568,7 +602,8 @@ L'application tourne en local avec Docker Compose sur le poste de chaque membre 
 | Services Docker | Front-end, API, PostgreSQL et MongoDB | `docker compose up` |
 | Données | Migrations Prisma et jeu de données fictif (seed) | `npx prisma migrate dev`, `npx prisma db seed` |
 | Tests | Bases éphémères créées par Testcontainers | `npm run test`, `npm run test:e2e` |
-| Qualité | ESLint, Prettier, vérification des types TypeScript | `npm run lint`, `npm run build` |
+| Qualité | ESLint, Prettier, vérification des types TypeScript | `npm run lint`, `npm run format:check` ; `npm run build` dans `backend/` et `frontend/` |
+| Sauvegarde | Copie des bases PostgreSQL et MongoDB, restauration après incident (#118) | `npm run base:sauvegarder`, `npm run base:restaurer` |
 
 ### 11.2 Gestion du code
 
@@ -576,7 +611,7 @@ L'application tourne en local avec Docker Compose sur le poste de chaque membre 
 - Une seule fusion finale de `develop` vers `main`, à la fin du projet.
 - Une branche par issue, créée depuis le GitHub Project.
 - Avant chaque pull request : lint et tests en local ; relecture par l'autre membre du binôme.
-- Messages de commit clairs et en français, décrivant le changement.
+- Messages de commit en français, au format [Conventional Commits](https://www.conventionalcommits.org/fr/), avec le numéro de l'issue.
 
 ### 11.3 Documentation technique
 
@@ -586,7 +621,7 @@ L'application tourne en local avec Docker Compose sur le poste de chaque membre 
 
 ## 12. Gestion de projet
 
-Le projet suit une méthode agile inspirée de Kanban, sur deux semaines : une semaine de conception, une semaine de développement du MVP. Les 26 tâches sont suivies dans le [GitHub Project du dépôt](https://github.com/users/Falkor555/projects/6).
+Le projet suit une méthode agile inspirée de Kanban, sur deux semaines : une semaine de conception, une semaine de développement du MVP. Le projet s'est déroulé du 23 novembre au 4 décembre 2026. Les tâches (26 au départ, 50 issues à la fin, dont 2 abandonnées) sont suivies dans le [GitHub Project du dépôt](https://github.com/users/Falkor555/projects/6).
 
 ### 12.1 Organisation
 
@@ -594,7 +629,7 @@ Le projet suit une méthode agile inspirée de Kanban, sur deux semaines : une s
 - Une card = une issue = une branche = une pull request ; `Closes #n` dans la pull request ferme l'issue.
 - Point quotidien de 10 minutes : ce qui est fait, ce qui est prévu, ce qui bloque.
 - Relecture croisée : chaque pull request est relue par l'autre membre du binôme.
-- Outils : GitHub (code, issues, Project, pull requests), Figma (maquettes), Discord ou Teams (communication).
+- Outils : GitHub (code, issues, Project, pull requests), Google Stitch (maquettes), Discord (communication).
 
 ### 12.2 Planning
 
@@ -603,7 +638,7 @@ Le projet suit une méthode agile inspirée de Kanban, sur deux semaines : une s
 | Semaine 1, J1–J2 | Besoins définis | Cahier des charges, personas, user stories, MCD / MLD, UML |
 | Semaine 1, J2–J4 | Maquettes validées | Zoning, wireframes, maquettes haute fidélité |
 | Semaine 1, J3–J5 | Socle technique prêt | Docker, NestJS + Prisma, React + Vite + Tailwind, outils de test, tests d'intégration écrits |
-| Semaine 1, J5 | Contrat d'API validé | Routes, DTO, codes de retour et droits par rôle dans `docs/api.md` ; Swagger configuré |
+| Semaine 1, J5 | Contrat d'API validé | Routes, données envoyées, codes de retour et droits par rôle dans `docs/api.md` ; Swagger configuré |
 | Semaine 2, J6–J9 | MVP développé | Authentification, clients, techniciens, interventions, tournées, planning, requêtes SQL, journal des actions |
 | Semaine 2, J10 | MVP terminé | Corrections, finalisation, README, préparation de la démo et du dossier |
 
@@ -611,8 +646,6 @@ Le projet suit une méthode agile inspirée de Kanban, sur deux semaines : une s
 
 La répartition suit les cards du GitHub Project. En semaine 2, chaque membre développe ses fonctionnalités de bout en bout : API NestJS, accès aux données et écrans React.
 
-| Domaine | Loïc BOTSY | Arnaud BIDEL |
-| --- | --- | --- |
 | Domaine | Loïc BOTSY | Arnaud BIDEL |
 | --- | --- | --- |
 | Analyse des besoins | Cahier des charges (#1), personas et user stories (#2) | — |
@@ -636,7 +669,7 @@ La répartition suit les cards du GitHub Project. En semaine 2, chaque membre d�
 | Semaine 2, J9 | Requêtes SQL de son domaine (#21) | Requêtes SQL de son domaine (#21) |
 | Semaine 2, J10 | Corrections, README, démo (#23, #24) | Corrections, README, démo (#23, #24) |
 
-Points d'attention :
+Points d'attention identifiés au lancement du projet :
 
 - Le module d'authentification (#13) est utilisé par tous les autres. Ses guards seront livrés en premier, dès J6 ; d'ici là, Arnaud peut développer ses routes sans les guards.
 - La planification (#19) s'appuie sur le modèle des interventions, déjà défini dans le schéma Prisma dès la semaine 1 (#8). Les deux membres doivent se mettre d'accord sur le service des interventions dès J8.
@@ -645,7 +678,7 @@ Points d'attention :
 
 - Cahier des charges (ce document)
 - User stories, diagrammes UML, MCD et MLD
-- Maquettes Figma
+- Maquettes Google Stitch (`docs/design/`)
 - Code source sur GitHub avec README
 - Tests unitaires et d'intégration
 - Application fonctionnelle en local (Docker) et démontrable
@@ -662,7 +695,7 @@ Points d'attention :
 
 ## 13. Correspondance avec les CCP 1 et 2 du titre CDA
 
-Plumbly est présenté pour la validation du CCP 2, et doit aussi respecter les compétences du CCP 1, sur lequel le CCP 2 s'appuie. Les 8 compétences de ces deux blocs sont couvertes par le projet. Les intitulés ci-dessous sont repris de mémoire et sont à vérifier avec le REAC fourni par la formation.
+Plumbly est présenté pour la validation du CCP 2, et doit aussi respecter les compétences du CCP 1, sur lequel le CCP 2 s'appuie. Les 8 compétences de ces deux blocs sont couvertes par le projet. Les intitulés sont ceux du REAC du titre.
 
 ### CCP 1 : Développer une application sécurisée
 
@@ -677,7 +710,7 @@ Plumbly est présenté pour la validation du CCP 2, et doit aussi respecter les 
 
 | Compétence | Où elle est démontrée dans Plumbly | Sections | Cards |
 | --- | --- | --- | --- |
-| Analyser les besoins et maquetter une application | Cahier des charges, personas, user stories priorisées, règles de gestion, zoning, wireframes, maquettes Figma | 1 à 5, 7 | #1, #2, #5, #6, #26 |
+| Analyser les besoins et maquetter une application | Cahier des charges, personas, user stories priorisées, règles de gestion, zoning, wireframes, maquettes Google Stitch | 1 à 5, 7 | #1, #2, #5, #6, #26 |
 | Définir l'architecture logicielle d'une application | Architecture trois tiers, API REST organisée en couches (contrôleur, service, repository), contrat d'API documenté avec Swagger, diagrammes UML, choix techniques justifiés | 8 | #3, #8, #32 |
 | Concevoir et mettre en place une base de données relationnelle | Dictionnaire de données, MCD / MLD Merise, schéma Prisma, migrations, contraintes d'intégrité, index, jeu d'essai | 9 | #4, #8 |
 | Développer des composants d'accès aux données SQL et NoSQL | Repositories Prisma, requêtes SQL écrites à la main (jointures, agrégations, transaction), requêtes paramétrées, journal des actions dans MongoDB | 8.4, 9.3 | #13, #15, #17, #19, #21, #27 |
@@ -690,8 +723,8 @@ Le CCP 3 (plan de tests et recette, déploiement, CI/CD) n'est pas présenté : 
 
 | CCP | Compétence | Éléments produits par Loïc |
 | --- | --- | --- |
-| 1 | Environnement de travail | React, Vite et Tailwind (#9), Docker Compose (#7), Git et branches par issue |
-| 1 | Interfaces utilisateur | Connexion et routes protégées (#14), écrans des interventions (#18) |
+| 1 | Environnement de travail | React, Vite et Tailwind (#9), Git et branches par issue, sauvegarde et restauration des bases (#118) |
+| 1 | Interfaces utilisateur | Connexion et routes protégées (#14), écrans des interventions (#18), gestion des comptes (#82), mot de passe oublié (#94) |
 | 1 | Composants métier | Services d'authentification et des interventions : rôles, cycle de vie des statuts (#13, #17), avec leurs tests unitaires (#22) |
 | 1 | Gestion de projet | Création et suivi du GitHub Project, issues, branches, pull requests, planning |
 | 2 | Analyser les besoins et maquetter | Cahier des charges, personas et user stories (#1, #2) ; wireframes et maquettes des écrans connexion et interventions (#26) |
@@ -703,10 +736,10 @@ Le CCP 3 (plan de tests et recette, déploiement, CI/CD) n'est pas présenté : 
 
 ### 14.1 Décisions retenues
 
-- [ ] Horaires et jours ouvrés paramétrables (RG11) ?
-- [ ] Durée de conservation des données client (6.2) ?
-- [ ] Liste des types d'intervention et durées par défaut
-- [ ] Lien Figma des maquettes
+- [x] **Horaires et jours ouvrés** : fixes, de 7 h à 19 h du lundi au samedi, à l'heure de La Réunion (RG11, constantes de `backend/src/tournees/regles-planification.ts`). Les rendre paramétrables reste une évolution.
+- [x] **Durée de conservation des données client** : 3 ans proposés (6.2), à confirmer par l'entreprise avant une mise en production ; 6 mois pour les journaux d'accès.
+- [x] **Types d'intervention et durées par défaut** (seed, modifiables par l'administrateur) : recherche de fuite 60 min, débouchage de canalisation 45 min, remplacement de chauffe-eau 180 min, entretien de chauffe-eau solaire 90 min, réparation de robinetterie 45 min, installation sanitaire 240 min.
+- [x] **Maquettes** : Google Stitch, versionnées dans `docs/design/` (pas de fichier Figma).
 
 ### 14.2 Glossaire
 
@@ -719,7 +752,6 @@ Le CCP 3 (plan de tests et recette, déploiement, CI/CD) n'est pas présenté : 
 | MVP | Minimum Viable Product : première version livrable avec les fonctions essentielles |
 | MoSCoW | Méthode de priorisation : Must, Should, Could, Won't |
 | ORM | Outil qui fait le lien entre le code et la base de données relationnelle (ici Prisma) |
-| DTO | Data Transfer Object : objet décrivant les données échangées par l'API |
 | JWT | JSON Web Token : jeton signé qui prouve l'identité de l'utilisateur |
 | REAC | Référentiel emploi activités compétences du titre professionnel |
 | CCP | Certificat de compétences professionnelles, bloc du titre CDA (ici les CCP 1 et 2) |

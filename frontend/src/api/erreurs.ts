@@ -30,7 +30,7 @@ export class ErreurApi extends Error {
 
   /**
    * Message affichable à l'écran.
-   * Les 400 (validation des DTO) et les 409 (conflit de planning, US21) portent des messages
+   * Les 400 (validation des entrées) et les 409 (conflit de planning, US21) portent des messages
    * métier rédigés par notre API pour l'utilisateur : on les montre. Pour les autres statuts,
    * le message serveur peut révéler des détails techniques : on affiche un texte générique.
    */
