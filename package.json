@@ -12,7 +12,9 @@
     "format": "prettier --write frontend backend",
     "format:check": "prettier --check frontend backend",
     "test": "npm run test --prefix backend && npm run test --prefix frontend",
-    "test:e2e": "npm run test:e2e --prefix backend"
+    "test:e2e": "npm run test:e2e --prefix backend",
+    "base:sauvegarder": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sauvegarder-base.ps1",
+    "base:restaurer": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/restaurer-base.ps1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
