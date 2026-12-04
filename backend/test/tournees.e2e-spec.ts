@@ -515,6 +515,52 @@ describe('planification des tournées (e2e)', () => {
       expect(await rangsDeLaTournee(idTournee)).toEqual([c, a, b]);
     });
 
+    it('RG13 : une panne pendant le réordonnancement annule tout et garde l’ordre initial', async () => {
+      const idTournee = await creerTournee(fixtures.kevin.idTechnicien);
+      const [a, b, c] = [
+        await creerIntervention({
+          statut: 'PLANIFIEE',
+          idTournee,
+          ordreTournee: 1,
+          debutPrevu: mardiA('08:00'),
+        }),
+        await creerIntervention({
+          statut: 'PLANIFIEE',
+          idTournee,
+          ordreTournee: 2,
+          debutPrevu: mardiA('10:00'),
+        }),
+        await creerIntervention({
+          statut: 'PLANIFIEE',
+          idTournee,
+          ordreTournee: 3,
+          debutPrevu: mardiA('14:00'),
+        }),
+      ];
+      // Panne provoquée sur la dernière mise à jour (b passe au rang 3) : c et a ont déjà changé de rang
+      // dans la transaction quand l'erreur survient.
+      await prisma.$executeRawUnsafe(
+        `CREATE FUNCTION panne_provoquee() RETURNS trigger LANGUAGE plpgsql AS $$
+         BEGIN RAISE EXCEPTION 'panne provoquée par le test'; END $$`,
+      );
+      await prisma.$executeRawUnsafe(
+        `CREATE TRIGGER panne_provoquee BEFORE UPDATE OF ordre_tournee ON intervention
+         FOR EACH ROW WHEN (NEW.id_intervention = ${b} AND NEW.ordre_tournee = 3)
+         EXECUTE FUNCTION panne_provoquee()`,
+      );
+      try {
+        await en(fixtures.gestionnaire)
+          .put(`/tours/${idTournee}/order`)
+          .send({ interventionIds: [c, a, b] })
+          .expect(500);
+      } finally {
+        await prisma.$executeRawUnsafe('DROP TRIGGER panne_provoquee ON intervention');
+        await prisma.$executeRawUnsafe('DROP FUNCTION panne_provoquee()');
+      }
+
+      expect(await rangsDeLaTournee(idTournee)).toEqual([a, b, c]);
+    });
+
     it('TI14 : refuse en 400 deux fois la même intervention, sans rien modifier', async () => {
       const idTournee = await creerTournee(fixtures.kevin.idTechnicien);
       const [a, b] = [
