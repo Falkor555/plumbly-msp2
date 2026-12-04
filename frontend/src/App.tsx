@@ -4,9 +4,6 @@ import { EcranChargement } from './commun/EcranChargement';
 import { PageConnexion } from './connexion/PageConnexion';
 import { FournisseurGuide } from './guide/FournisseurGuide';
 import { MiseEnPage } from './mise-en-page/MiseEnPage';
-import { PageMotDePasse } from './mot-de-passe/PageMotDePasse';
-import { PageMotDePasseOublie } from './mot-de-passe/PageMotDePasseOublie';
-import { PageReinitialisation } from './mot-de-passe/PageReinitialisation';
 import { FournisseurSession } from './session/FournisseurSession';
 import { RedirectionAccueil } from './session/RedirectionAccueil';
 import { RouteProtegee } from './session/RouteProtegee';
@@ -14,6 +11,15 @@ import { AccueilPublic } from './vitrine/AccueilPublic';
 
 // Écrans chargés à la demande : la page de connexion ne télécharge pas le code du planning,
 // et un technicien ne télécharge pas les écrans du bureau (et inversement).
+const PageMotDePasse = lazy(() =>
+  import('./mot-de-passe/PageMotDePasse').then((m) => ({ default: m.PageMotDePasse })),
+);
+const PageMotDePasseOublie = lazy(() =>
+  import('./mot-de-passe/PageMotDePasseOublie').then((m) => ({ default: m.PageMotDePasseOublie })),
+);
+const PageReinitialisation = lazy(() =>
+  import('./mot-de-passe/PageReinitialisation').then((m) => ({ default: m.PageReinitialisation })),
+);
 const PageClients = lazy(() =>
   import('./clients/PageClients').then((m) => ({ default: m.PageClients })),
 );

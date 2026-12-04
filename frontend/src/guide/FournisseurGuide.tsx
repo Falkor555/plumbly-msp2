@@ -6,7 +6,7 @@ import { accueilDe } from '../session/accueil';
 import { useSession } from '../session/session';
 import { ETAPES, VERSION_GUIDE } from './etapes';
 import { ContexteGuide } from './guide';
-import { lancerVisite, type RaisonFin } from './moteurVisite';
+import type { RaisonFin } from './moteurVisite';
 import { quandLaPageEstPrete } from './pagePrete';
 
 /*
@@ -67,6 +67,7 @@ export function FournisseurGuide({ children }: { children: ReactNode }) {
     if (!aLancer || profil === null) return;
     const visiteur = profil;
     let arreterVisite: (() => void) | undefined;
+    let abandonne = false;
 
     function surFin(raison: RaisonFin) {
       setDernierChoix({ profil: visiteur, type: 'close' });
@@ -78,11 +79,23 @@ export function FournisseurGuide({ children }: { children: ReactNode }) {
     }
 
     const abandonnerAttente = quandLaPageEstPrete(() => {
-      arreterVisite = lancerVisite(ETAPES[visiteur.role], { surFin });
+      // Driver.js n'est téléchargé qu'au lancement d'une visite, pas avec la page de connexion
+      // (#126). La visite est abandonnée si la page a changé pendant le téléchargement.
+      import('./moteurVisite').then(
+        ({ lancerVisite }) => {
+          if (abandonne) return;
+          arreterVisite = lancerVisite(ETAPES[visiteur.role], { surFin });
+        },
+        () => {
+          // Téléchargement en échec (réseau coupé) : le guide est facultatif, il se proposera au
+          // prochain chargement de l'application.
+        },
+      );
     });
     // Driver.js vit hors de React : sans cet arrêt (démontage, déconnexion, changement de page),
     // le voile et les écouteurs clavier resteraient dans la page.
     return () => {
+      abandonne = true;
       abandonnerAttente();
       arreterVisite?.();
     };

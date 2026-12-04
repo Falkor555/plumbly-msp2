@@ -60,8 +60,9 @@ describe('demande d’un lien (US04)', () => {
 
     await userEvent.click(await screen.findByRole('link', { name: 'Mot de passe oublié ?' }));
 
+    // Page chargée à la demande (#126) : elle s'affiche après le téléchargement de son code.
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Mot de passe oublié' }),
+      await screen.findByRole('heading', { level: 1, name: 'Mot de passe oublié' }),
     ).toBeInTheDocument();
     expect(window.location.pathname).toBe('/mot-de-passe-oublie');
     expect(screen.getByRole('main')).toHaveFocus();
@@ -131,11 +132,12 @@ describe('choix du nouveau mot de passe (US04)', () => {
     await userEvent.type(screen.getByLabelText('Confirmer le nouveau mot de passe'), confirmation);
   }
 
-  it('TS-07 : lit le jeton du lien puis l’efface de l’adresse, sans le garder dans le navigateur', () => {
+  it('TS-07 : lit le jeton du lien puis l’efface de l’adresse, sans le garder dans le navigateur', async () => {
     const entrees = window.history.length;
     ouvrir(LIEN);
 
-    expect(screen.getByLabelText('Nouveau mot de passe')).toBeInTheDocument();
+    // Page chargée à la demande (#126) : le jeton est lu dès qu'elle s'affiche.
+    expect(await screen.findByLabelText('Nouveau mot de passe')).toBeInTheDocument();
     expect(window.location.hash).toBe('');
     expect(window.location.href).not.toContain('jeton-du-lien');
     expect(window.history.length).toBe(entrees);
