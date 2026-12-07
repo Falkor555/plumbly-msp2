@@ -108,6 +108,19 @@ describe('ma tournée du jour (technicien)', () => {
     expect(itineraire).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
+  it('RGAA 6.1 : le lien d’itinéraire se lit en morceaux séparés (rue, ville, Itinéraire), pas collés', async () => {
+    serveurApi.use(http.get(urlApi('/tours/me/today'), () => HttpResponse.json(tourneeDuJour())));
+
+    render(<PageMaTournee />);
+
+    const etapes = within(await screen.findByRole('list')).getAllByRole('listitem');
+    const itineraire = within(etapes[1]).getByRole('link', { name: /Itinéraire/ });
+    // Espaces insécables : seules à survivre en fin de ligne pour NVDA.
+    expect(itineraire.textContent).toBe(
+      '12 rue de Paris,\u00a0Bâtiment B,\u00a097438 Sainte-Marie,\u00a0Itinéraire\u00a0(nouvel onglet)',
+    );
+  });
+
   it("indique qu'il n'y a pas de tournée quand l'API répond 204", async () => {
     serveurApi.use(
       http.get(urlApi('/tours/me/today'), () => new HttpResponse(null, { status: 204 })),
