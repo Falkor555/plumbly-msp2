@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { titreDeLaPage } from './titreDeLaPage';
+import { titreDeLaPage } from './titresDesPages';
 
 describe('titre de l’onglet (RGAA 8.6)', () => {
   it.each([
