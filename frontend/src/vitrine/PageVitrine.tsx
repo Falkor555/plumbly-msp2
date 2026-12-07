@@ -350,7 +350,15 @@ export function PageVitrine() {
       <footer className="border-t border-bordure bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-gris-texte md:px-8">
           <Logo className="h-7 w-auto" />
-          <p>Projet de démonstration · © 2026 Plumbly</p>
+          <p>
+            Projet de démonstration · © 2026 Plumbly ·{' '}
+            <Link
+              to="/confidentialite"
+              className={`text-sarcelle-profonde underline underline-offset-2 hover:no-underline ${FOCUS}`}
+            >
+              Mentions légales et confidentialité
+            </Link>
+          </p>
         </div>
       </footer>
     </div>

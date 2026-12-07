@@ -119,6 +119,7 @@ Les 35 user stories, Must, Should et Could, sont livrées dans la version prése
 - **Étant donné** la page de présentation, **quand** je clique sur « Se connecter », **alors** j'arrive sur la page de connexion, dont le logo me ramène à la présentation.
 - **Étant donné** que je suis déjà connecté, **quand** j'ouvre la racine du site, **alors** j'arrive sur la page d'accueil de mon rôle.
 - **Étant donné** la page de présentation, **quand** elle s'affiche, **alors** elle n'appelle pas l'API et ne collecte aucune donnée (pas de formulaire).
+- **Étant donné** la page de présentation ou la page de connexion, **quand** je clique sur « Mentions légales et confidentialité », **alors** une page publique donne l'éditeur, le responsable du traitement, les données et leurs finalités, les durées de conservation, les destinataires, le cookie de session et mes droits (cahier des charges, 6.2).
 
 ---
 

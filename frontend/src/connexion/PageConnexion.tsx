@@ -167,7 +167,9 @@ export function PageConnexion() {
           <Link to="/" className={LIEN}>
             Découvrir Plumbly
           </Link>
-          <span>Projet de démonstration</span>
+          <Link to="/confidentialite" className={LIEN}>
+            Mentions légales et confidentialité
+          </Link>
         </footer>
       </div>
 
