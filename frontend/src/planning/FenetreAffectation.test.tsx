@@ -143,6 +143,23 @@ describe("affectation d'une intervention à une tournée", () => {
     expect(ecritures).toEqual([]);
   });
 
+  it('RGAA 12.8 : au clavier, Tab reste dans la fenêtre et Échap rend le focus au bouton qui l’a ouverte', async () => {
+    const { utilisateur, fenetre } = await ouvrirAffectation('Paul Lebon');
+    const boutonDOrigine = screen.getByRole('button', {
+      name: 'Affecter une intervention à Paul Lebon le lundi 23 novembre 2026',
+    });
+
+    within(fenetre).getByRole('button', { name: 'Annuler' }).focus();
+    await utilisateur.tab();
+    expect(fenetre).toContainElement(document.activeElement as HTMLElement);
+    await utilisateur.tab();
+    expect(fenetre).toContainElement(document.activeElement as HTMLElement);
+
+    await utilisateur.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(boutonDOrigine).toHaveFocus();
+  });
+
   it("prévient quand aucune intervention n'attend d'être planifiée", async () => {
     serveurApi.use(
       http.get(urlApi('/interventions'), () =>
