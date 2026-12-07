@@ -111,6 +111,8 @@ describe('ADR 0019 : compte applicatif PostgreSQL à moindre privilège', () => 
       'DROP TRIGGER signature_intervention_definitive ON signature_intervention',
     ],
     ['lire l’historique des migrations', 'SELECT * FROM _prisma_migrations'],
+    ['effacer une signature (RG32)', 'DELETE FROM signature_intervention'],
+    ['modifier une signature (RG32)', "UPDATE signature_intervention SET nom_signataire = 'x'"],
     ['créer un rôle', "CREATE ROLE pirate LOGIN PASSWORD 'x'"],
   ])('TS-08 : refuse de %s (42501)', async (_libelle, instruction) => {
     expect(await codePostgres(applicatif.query(instruction))).toBe(REFUS_POSTGRES);

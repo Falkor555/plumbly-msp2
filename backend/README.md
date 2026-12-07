@@ -38,7 +38,7 @@ Dans Docker, l'API reçoit `DATABASE_URL` et `MONGODB_URI` depuis `docker-compos
 
 ### Comptes des bases (ADR 0019)
 
-Dans Docker, l'API se connecte avec des **comptes applicatifs limités** : `DATABASE_URL` (`POSTGRES_APP_USER`, lignes des tables seulement) et `MONGODB_URI` (`MONGO_APP_USER`, journal en ajout et lecture seulement). Les comptes propriétaires, `MIGRATION_DATABASE_URL` et `MONGODB_ADMIN_URI`, servent aux migrations, au seed et à `prisma/appliquer-comptes-base.ts`, qui crée et réaligne les comptes applicatifs à chaque `npm run start:dev`, y compris sur un volume existant.
+Dans Docker, l'API se connecte avec des **comptes applicatifs limités** : `DATABASE_URL` (`POSTGRES_APP_USER`, lignes des tables seulement, signatures en ajout seul) et `MONGODB_URI` (`MONGO_APP_USER`, journal en ajout et lecture seulement). Les comptes propriétaires, `MIGRATION_DATABASE_URL` et `MONGODB_ADMIN_URI`, servent aux migrations, au seed et à `prisma/appliquer-comptes-base.ts`, qui crée et réaligne les comptes applicatifs à chaque `npm run start:dev`, y compris sur un volume existant.
 
 Après une mise à jour du dépôt, ajouter dans `.env` les quatre variables `POSTGRES_APP_USER`, `POSTGRES_APP_PASSWORD`, `MONGO_APP_USER` et `MONGO_APP_PASSWORD` (voir `.env.example`), avec des noms différents de `POSTGRES_USER` et `MONGO_USER`, puis relancer `docker compose up -d`. Hors Docker, avec un seul compte dans `backend/.env`, les droits ne sont pas appliqués et un avertissement le dit.
 

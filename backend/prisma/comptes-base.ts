@@ -87,6 +87,19 @@ export async function appliquerDroitsPostgres(
         [compte.utilisateur],
       );
     }
+    // RG32 : une signature est définitive. Le déclencheur refuse déjà la modification ; sans
+    // DELETE, l'API ne peut pas non plus effacer une signature pour en réinsérer une autre.
+    // L'anonymisation RGPD, quand elle existera, passera par le compte propriétaire.
+    const signatures = await proprietaire.query(
+      `SELECT to_regclass('public.signature_intervention') IS NOT NULL AS existe`,
+    );
+    if (signatures.rows[0]?.existe === true) {
+      await executerGenere(
+        proprietaire,
+        `SELECT format('REVOKE UPDATE, DELETE ON TABLE public.signature_intervention FROM %I', $1::text)`,
+        [compte.utilisateur],
+      );
+    }
     await proprietaire.query('COMMIT');
   } catch (erreur) {
     await proprietaire.query('ROLLBACK');
