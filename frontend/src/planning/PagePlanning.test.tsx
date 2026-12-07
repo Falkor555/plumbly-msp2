@@ -89,7 +89,7 @@ describe('planning du gestionnaire', () => {
 
     const caseJeudi = within(ligneDuTechnicien('Marie Técher')).getAllByRole('cell')[3];
     const indisponibilite = within(caseJeudi).getByText('Indisponible').closest('p');
-    expect(indisponibilite?.textContent).toMatch(/Formation, ?\S/);
+    expect(indisponibilite?.textContent).toMatch(/Formation,\u00a0\S/);
   });
 
   it('ne garde que le technicien choisi dans le filtre, et revient à tous', async () => {

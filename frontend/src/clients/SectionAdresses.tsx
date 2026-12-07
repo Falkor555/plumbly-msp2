@@ -132,11 +132,13 @@ interface PropsActionsAdresse {
  */
 function ActionsDeLAdresse({ adresse, actions, derniereEnService }: PropsActionsAdresse) {
   const idExplication = useId();
-  // L'espace hors du span : le nom accessible collerait sinon « Corrigerl’adresse ».
+  // Deux espaces : l'ordinaire, hors du span, pour le nom accessible calculé ; l'insécable, dans le
+  // span, pour le texte lu par NVDA, qui retire l'ordinaire en fin de ligne et lisait
+  // « Corrigerl’adresse » (audit au lecteur d'écran du 7/12, RGAA 6.1).
   const precision = (
     <>
       {' '}
-      <span className="sr-only">l’adresse {adresse.rue}</span>
+      <span className="sr-only">&nbsp;l’adresse {adresse.rue}</span>
     </>
   );
   return (

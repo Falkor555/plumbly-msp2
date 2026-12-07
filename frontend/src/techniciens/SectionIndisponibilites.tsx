@@ -342,8 +342,8 @@ function LigneIndisponibilite({ indisponibilite, actions }: PropsLigne) {
             action={{ nom: 'suppression-indisponibilite', indisponibilite }}
             destructif
           >
-            {/* L'espace hors du span : le nom accessible collerait sinon « Supprimerl’indisponibilité ». */}
-            Supprimer <span className="sr-only">l’indisponibilité du {debut}</span>
+            {/* Espace ordinaire pour le nom accessible, insécable pour NVDA (voir SectionAdresses). */}
+            Supprimer <span className="sr-only">&nbsp;l’indisponibilité du {debut}</span>
           </BoutonDeLaFiche>
         )}
       </td>
