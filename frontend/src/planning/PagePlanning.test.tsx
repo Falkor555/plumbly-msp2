@@ -72,6 +72,26 @@ describe('planning du gestionnaire', () => {
     expect(within(caseJeudi).getByText(/Formation/)).toBeInTheDocument();
   });
 
+  it('RGAA 6.1 : une carte de la vue semaine se lit en morceaux séparés (créneau, client, type, statut), pas collés', async () => {
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Jean Rivière/ });
+
+    const caseLundi = within(ligneDuTechnicien('Jean Rivière')).getAllByRole('cell')[0];
+    const carte = within(caseLundi).getByRole('button', { name: /^08:00–09:00/ });
+    expect(carte).toHaveAccessibleName(
+      /^08:00–09:00, ?Marie-Claude Hoarau, ?Recherche de fuite · Saint-Denis, ?Planifiée$/,
+    );
+  });
+
+  it('RGAA 6.1 : une indisponibilité se lit avec une pause entre le motif et la période', async () => {
+    render(<PagePlanning aujourdhui={LUNDI} />);
+    await screen.findByRole('rowheader', { name: /Marie Técher/ });
+
+    const caseJeudi = within(ligneDuTechnicien('Marie Técher')).getAllByRole('cell')[3];
+    const indisponibilite = within(caseJeudi).getByText('Indisponible').closest('p');
+    expect(indisponibilite?.textContent).toMatch(/Formation, ?\S/);
+  });
+
   it('ne garde que le technicien choisi dans le filtre, et revient à tous', async () => {
     const utilisateur = userEvent.setup();
     render(<PagePlanning aujourdhui={LUNDI} />);

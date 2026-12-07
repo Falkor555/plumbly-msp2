@@ -12,6 +12,7 @@ export function CelluleIndisponibilite({ indisponibilite }: { indisponibilite: I
     <p className="rounded bg-gray-100 px-2 py-1 text-xs text-gris-texte">
       <span className="font-semibold">Indisponible</span>
       {indisponibilite.motif ? ` · ${indisponibilite.motif}` : ''}
+      <span className="sr-only">, </span>
       <span className="block tabular-nums">{periode(indisponibilite)}</span>
     </p>
   );

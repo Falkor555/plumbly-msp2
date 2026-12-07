@@ -24,10 +24,16 @@ export function CarteIntervention({ intervention, couleur, onOuvrir }: Props) {
       >
         <span className="block font-semibold tabular-nums text-anthracite">
           {creneau(intervention)}
+          <span className="sr-only">, </span>
         </span>
-        <span className="block truncate font-medium">{intervention.client.nomAffiche}</span>
+        {/* Les blocs se lisent collés (« 10:45Josiane ») sans les virgules masquées (RGAA 6.1). */}
+        <span className="block truncate font-medium">
+          {intervention.client.nomAffiche}
+          <span className="sr-only">, </span>
+        </span>
         <span className="block truncate text-gris-texte">
           {intervention.type.libelle} · {intervention.adresse.ville}
+          <span className="sr-only">, </span>
         </span>
         <span className="mt-1 block">
           <BadgesIntervention intervention={intervention} />
