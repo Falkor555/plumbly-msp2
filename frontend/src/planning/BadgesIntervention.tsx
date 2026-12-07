@@ -16,11 +16,13 @@ export function BadgesIntervention({ intervention }: Props) {
       </span>
       {intervention.urgence !== 'NORMALE' && (
         <span className={`${BADGE} bg-chantier-clair text-chantier ring-chantier/20`}>
+          <span className="sr-only">,&nbsp;</span>
           {LIBELLES_URGENCE[intervention.urgence]}
         </span>
       )}
       {intervention.enRetard && (
         <span className={`${BADGE} bg-erreur-fond text-erreur-texte ring-erreur/20`}>
+          <span className="sr-only">,&nbsp;</span>
           En retard
         </span>
       )}

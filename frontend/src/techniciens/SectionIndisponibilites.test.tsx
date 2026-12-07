@@ -177,7 +177,7 @@ describe('liste des indisponibilités (US12)', () => {
       '27/11/2026 08:00',
       '27/11/2026 12:00',
       'Formation',
-      'Supprimer l’indisponibilité du 27/11/2026 08:00',
+      'Supprimer \u00a0l’indisponibilité du 27/11/2026 08:00',
     ]);
     expect(
       within(seconde)
@@ -187,7 +187,7 @@ describe('liste des indisponibilités (US12)', () => {
       '07/12/2026 00:00',
       '12/12/2026 00:00',
       '—',
-      'Supprimer l’indisponibilité du 07/12/2026 00:00',
+      'Supprimer \u00a0l’indisponibilité du 07/12/2026 00:00',
     ]);
     expect(screen.getByRole('status', { name: 'Nombre d’indisponibilités' })).toHaveTextContent(
       '2 indisponibilités',

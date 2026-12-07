@@ -213,16 +213,27 @@ function EtapeTournee({ id, intervention, numero, onDemarree, onOuvrir }: PropsE
             rel="noopener noreferrer"
             className="flex items-start justify-between gap-3 rounded border border-bordure px-3 py-2 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sarcelle"
           >
+            {/*
+             * Virgules masquées, suivies d'une espace insécable : NVDA lisait les lignes collées
+             * (« 12 rue de Paris97400 Saint-DenisItinéraire », audit du 7/12, RGAA 6.1).
+             */}
             <address className="not-italic">
               {adresse.rue}
-              {adresse.complement && <span className="block">{adresse.complement}</span>}
+              <span className="sr-only">,&nbsp;</span>
+              {adresse.complement && (
+                <span className="block">
+                  {adresse.complement}
+                  <span className="sr-only">,&nbsp;</span>
+                </span>
+              )}
               <span className="block">
                 {adresse.codePostal} {adresse.ville}
+                <span className="sr-only">,&nbsp;</span>
               </span>
             </address>
             <span className="shrink-0 font-semibold text-sarcelle-profonde underline">
               Itinéraire
-              <span className="sr-only"> (nouvel onglet)</span>
+              <span className="sr-only">&nbsp;(nouvel onglet)</span>
             </span>
           </a>
           {adresse.infosAcces && (

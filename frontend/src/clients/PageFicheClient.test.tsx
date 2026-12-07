@@ -690,6 +690,10 @@ describe('adresses du client (US07, RG21)', () => {
       remplacer({ ...helene, adresses: [corrigee, helene.adresses[1]] });
       return HttpResponse.json(corrigee);
     });
+    // RGAA 6.1 : espace insécable, seule à survivre en fin de ligne pour NVDA (« Corrigerl’adresse »).
+    expect(bouton('Corriger l’adresse 12 rue des Lilas').textContent).toBe(
+      'Corriger \u00a0l’adresse 12 rue des Lilas',
+    );
     await utilisateur.click(bouton('Corriger l’adresse 12 rue des Lilas'));
     const fenetre = screen.getByRole('dialog', { name: 'Corriger l’adresse' });
     expect(champ(fenetre, 'Complément d’adresse')).toHaveValue('Bât. B');
