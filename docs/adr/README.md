@@ -24,6 +24,7 @@ Ce dossier contient les ADR (*Architecture Decision Records*) de Plumbly. Un ADR
 | [0016](0016-envoi-d-e-mails-avec-mailpit-et-nodemailer.md) | Envoi d'e-mails avec nodemailer, et Mailpit en développement | Acceptée | 2026-12-01 |
 | [0017](0017-validation-des-entrees-ecrite-a-la-main.md) | Validation des entrées par des fonctions écrites à la main, sans DTO | Acceptée | 2026-12-03 |
 | [0018](0018-appels-api-sans-bibliotheque-de-donnees.md) | Appels à l'API par un client maison, sans TanStack Query ni bibliothèque de formulaires | Acceptée | 2026-12-03 |
+| [0019](0019-comptes-de-base-a-moindre-privilege.md) | Comptes de base de données à moindre privilège pour l'API | Acceptée | 2026-12-07 |
 
 ## Rédiger un nouvel ADR
 

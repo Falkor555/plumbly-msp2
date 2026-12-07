@@ -658,7 +658,10 @@ async function main(): Promise<void> {
     );
   }
   const prisma = new PrismaClient({
-    adapter: creerAdaptateurPostgres(lireVariable('DATABASE_URL')),
+    // Compte propriétaire : le compte applicatif de l'API n'a pas le droit de vider les tables (ADR 0019).
+    adapter: creerAdaptateurPostgres(
+      process.env.MIGRATION_DATABASE_URL ?? lireVariable('DATABASE_URL'),
+    ),
   });
   try {
     const motDePasseHash = hacherMotDePasse(lireVariable('SEED_MOT_DE_PASSE'));

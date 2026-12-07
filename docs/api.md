@@ -1167,7 +1167,7 @@ Réponse `200` : l'objet Tournée à jour.
 | `400` | Intervention qui n'est pas « planifiée » (RG04, RG15) |
 | `404` | Tournée inexistante ; intervention qui n'est pas dans cette tournée |
 
-Effets, dans une transaction : l'intervention revient à `A_PLANIFIER`, sans début prévu ni rang ; les interventions suivantes remontent d'un rang ; journal `STATUT_MODIFIE`.
+Effets, dans une transaction : l'intervention revient à `A_PLANIFIER`, sans début prévu ni rang ; les interventions suivantes remontent d'un rang, y compris une intervention en cours ou terminée, dont le numéro change mais pas la place dans l'ordre de passage (RG15, RG16) ; journal `STATUT_MODIFIE`.
 
 #### `PUT /tours/:id/order` — réordonner une tournée (US22)
 

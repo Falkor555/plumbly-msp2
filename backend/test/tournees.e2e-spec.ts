@@ -481,6 +481,52 @@ describe('planification des tournées (e2e)', () => {
         .delete(`/tours/${idTournee}/interventions/${idEnCours}`)
         .expect(400);
     });
+
+    it('RG15 : retirer une intervention placée avant une intervention en cours fait remonter celle-ci d’un rang, sans changer l’ordre de passage', async () => {
+      const idTournee = await creerTournee(fixtures.kevin.idTechnicien);
+      const idPlanifiee = await creerIntervention({
+        statut: 'PLANIFIEE',
+        idTournee,
+        ordreTournee: 1,
+        debutPrevu: mardiA('08:00'),
+      });
+      const idEnCours = await creerIntervention({
+        statut: 'EN_COURS',
+        idTournee,
+        ordreTournee: 2,
+        debutPrevu: mardiA('10:00'),
+      });
+      const idSuivante = await creerIntervention({
+        statut: 'PLANIFIEE',
+        idTournee,
+        ordreTournee: 3,
+        debutPrevu: mardiA('14:00'),
+      });
+
+      await en(fixtures.gestionnaire)
+        .delete(`/tours/${idTournee}/interventions/${idPlanifiee}`)
+        .expect(200);
+
+      const rangs = await prisma.intervention.findMany({
+        where: { idTournee },
+        select: { id: true, statut: true, ordreTournee: true, debutPrevu: true },
+        orderBy: { ordreTournee: 'asc' },
+      });
+      expect(rangs).toEqual([
+        {
+          id: idEnCours,
+          statut: 'EN_COURS',
+          ordreTournee: 1,
+          debutPrevu: new Date(mardiA('10:00')),
+        },
+        {
+          id: idSuivante,
+          statut: 'PLANIFIEE',
+          ordreTournee: 2,
+          debutPrevu: new Date(mardiA('14:00')),
+        },
+      ]);
+    });
   });
 
   describe('PUT /tours/:id/order : réordonner (US22)', () => {
