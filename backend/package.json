@@ -11,7 +11,7 @@
     "prebuild": "prisma generate",
     "build": "nest build",
     "start": "nest start",
-    "prestart:dev": "prisma generate && prisma migrate deploy",
+    "prestart:dev": "prisma generate && prisma migrate deploy && node prisma/appliquer-comptes-base.ts",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",

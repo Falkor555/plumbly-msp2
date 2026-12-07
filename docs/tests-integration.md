@@ -121,6 +121,8 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | TS-05 Champ inconnu refusé sur chaque route | `securite` › « TS-05 : un champ inconnu est refusé sur chaque route » | Couvert |
 | TS-06 Aucune fuite d'erreur interne | `securite` › « TS-06 : une erreur interne ne fuit pas vers le client » | Couvert |
 | TS-07 Les comptes existants ne sont pas révélés | `reinitialisation` › « TS-07 : même réponse pour un e-mail… » ; tests unitaires `reinitialisation.service.spec.ts` (réponse sans attendre l'envoi, traces sans adresse ni lien) | Couvert |
+| TS-08 Compte applicatif PostgreSQL à moindre privilège (ADR 0019) | `comptes-base` › « TS-08 : … » : lignes lues, créées, modifiées, supprimées sous verrou ; `DROP`, `TRUNCATE`, `ALTER`, `CREATE TABLE`, `DROP TRIGGER`, lecture de `_prisma_migrations` et `CREATE ROLE` refusés (42501) | Couvert |
+| TS-09 Journal MongoDB en ajout seul (ADR 0019) | `comptes-base` › « TS-09 : … » : ajout, lecture et index du journal ; modification, suppression, suppression de la collection, lecture d'une autre collection, de la base `admin` et création d'utilisateur refusées (Unauthorized) | Couvert |
 | Authentification | `authentification` : jeton haché, jeton falsifié refusé, rotation et détection de vol, limitation des échecs de connexion (429 après 5 échecs, connexions réussies jamais comptées, autre e-mail non bloqué), en-têtes Helmet | Couvert |
 
 ## 5. Restant à faire

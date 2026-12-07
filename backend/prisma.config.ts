@@ -16,6 +16,8 @@ export default defineConfig({
   datasource: {
     // process.env plutôt que env() : `prisma generate` doit fonctionner sans base (build Docker, tests unitaires).
     // Les commandes qui touchent la base (migrate, seed) échouent avec un message explicite si l'URL manque.
-    url: process.env.DATABASE_URL,
+    // Les migrations passent par le compte propriétaire ; l'API, par le compte applicatif limité
+    // (DATABASE_URL, ADR 0019). Hors Docker, un seul compte suffit : DATABASE_URL sert aux deux.
+    url: process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL,
   },
 });
