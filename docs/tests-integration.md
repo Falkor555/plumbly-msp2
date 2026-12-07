@@ -96,7 +96,7 @@ Les tests se trouvent dans `backend/test/`. Une référence `clients` › « …
 | RG12 | Pas de tournée à une date passée | `tournees` › TI12 | Couvert |
 | RG13 | Rang unique dans la tournée | `tournees` › « insère au rang demandé et décale les suivantes » | Couvert |
 | RG14 | Réordonnancement en transaction | `tournees` › « enregistre le nouvel ordre en une transaction », TI14 | Couvert |
-| RG15 | « En cours » : non déplaçable | `tournees` › « refuse en 400 de retirer une intervention en cours (RG15) » | Couvert |
+| RG15 | « En cours » : non déplaçable | `tournees` › « refuse en 400 de retirer une intervention en cours (RG15) » ; « RG15 : retirer une intervention placée avant une intervention en cours fait remonter celle-ci d’un rang, sans changer l’ordre de passage » | Couvert |
 | RG16 | « Terminée » : non réordonnable | `tournees` › « RG16 : refuse en 400 de déplacer une intervention terminée » | Couvert |
 | RG17 | Niveau d'urgence : normale, prioritaire, urgente | Tests unitaires de validation des interventions | Unitaire |
 | RG18 | Urgentes en tête des listes | `interventions` › « RG18 : urgentes, puis prioritaires, puis normales… » | Couvert |
