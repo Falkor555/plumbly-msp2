@@ -96,6 +96,16 @@ describe('connexion et navigation (US01, US02, US24)', () => {
     expect(screen.getByText('Sophie Martin')).toBeInTheDocument();
   });
 
+  it('RGAA 8.6 : le titre de l’onglet suit la page, de « Connexion » à « Planning » après la connexion', async () => {
+    serveurApi.use(sansSession, connexionReussie(SOPHIE), planningVide);
+    ouvrir('/connexion');
+    await screen.findByLabelText('Mot de passe');
+    expect(document.title).toBe('Connexion – Plumbly');
+    await seConnecter(SOPHIE.email);
+    await screen.findByRole('heading', { level: 1, name: 'Planning' });
+    expect(document.title).toBe('Planning – Plumbly');
+  });
+
   it('connecte un technicien et l’emmène à sa tournée, sans lien vers le planning', async () => {
     serveurApi.use(sansSession, connexionReussie(KARIM), pasDeTournee);
     ouvrir('/connexion');

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { EcranChargement } from './commun/EcranChargement';
+import { TitreDeLaPage } from './commun/TitreDeLaPage';
 import { PageConnexion } from './connexion/PageConnexion';
 import { FournisseurGuide } from './guide/FournisseurGuide';
 import { MiseEnPage } from './mise-en-page/MiseEnPage';
@@ -71,6 +72,7 @@ const TOUS_LES_ROLES = [...ROLES_BUREAU, ...ROLES_TERRAIN] as const;
 export default function App() {
   return (
     <BrowserRouter>
+      <TitreDeLaPage />
       <FournisseurSession>
         <FournisseurGuide>
           <Suspense fallback={<EcranChargement />}>
