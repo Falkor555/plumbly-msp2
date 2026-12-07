@@ -343,7 +343,7 @@ Les mesures suivent l'[OWASP Top 10 2025](https://owasp.org/www-project-top-ten/
 - **Minimisation** : seules les données nécessaires à l'intervention sont collectées.
 - **Durée de conservation** : 3 ans après la dernière intervention, proposés à l'entreprise ; l'anonymisation automatique à l'échéance n'est pas développée dans cette version (évolution). Les journaux d'accès (connexions, accès refusés) et les analyses de l'assistant sont supprimés automatiquement après 6 mois.
 - **Droits des personnes** : droit d'accès par l'export CSV des clients (US32) ; un client archivé disparaît des listes. L'anonymisation d'un client sur demande (droit à l'effacement) est une évolution : la base l'a prévue, puisque la suppression d'une signature reste permise (ADR 0013).
-- **Registre des traitements et mentions légales** : à tenir par l'entreprise avant une mise en production ; l'application livrée n'a pas encore de page de mentions légales.
+- **Registre des traitements et mentions légales** : le registre est à tenir par l'entreprise avant une mise en production. La page publique « Mentions légales et confidentialité » (`/confidentialite`, US35) informe les personnes : responsable, données et finalités, durées, destinataires (Anthropic si l'assistant est activé, Google Fonts pour les polices), cookie de session et droits.
 - **Données de test** : uniquement des données fictives (seed), jamais de vraies données clients.
 - **Signature du client (US33)** : image de la signature et nom du signataire, avec l'horodatage et le technicien. Finalité : prouver la réalisation de l'intervention ; base légale : exécution du contrat de prestation. Le client est informé par la mention affichée au-dessus de la zone de signature. Seule l'image finale est gardée (pas la pression ni la vitesse du tracé) : ce n'est pas une donnée biométrique. Pas de géolocalisation. Conservation et anonymisation alignées sur celles du client ; l'anonymisation supprime l'image et le nom du signataire.
 - **Assistant de saisie (US30, ADR 0012)** : le texte d'une demande est envoyé au fournisseur du modèle (Anthropic), sous-traitant au sens du RGPD, après minimisation (RG38). Finalité : pré-remplir la fiche d'intervention ; le texte n'est ni enregistré dans Plumbly ni journalisé ; le journal ne garde que l'auteur, la date et le résultat de l'analyse, supprimés automatiquement après 6 mois. Désactivé par défaut (`IA_ACTIVEE`). Fournisseur à inscrire au registre des traitements et aux mentions légales ; lieu de traitement et conservation chez le fournisseur à vérifier avant une mise en production.
@@ -382,6 +382,7 @@ Les maquettes sont réalisées dans **Google Stitch**, en trois étapes : zoning
 | Écran | Route | Rôles | Support prioritaire | User stories |
 | --- | --- | --- | --- | --- |
 | Page vitrine | `/` | Visiteur | Mobile et ordinateur | US35 |
+| Mentions légales et confidentialité | `/confidentialite` | Visiteur | Mobile et ordinateur | US35 |
 | Connexion, mot de passe oublié, réinitialisation | `/connexion`, `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe` | Tous | Mobile et ordinateur | US01, US04 |
 | Changement du mot de passe provisoire | `/mot-de-passe` | Tous | Mobile et ordinateur | US03 |
 | Tableau de bord | `/tableau-de-bord` | Administrateur, gestionnaire | Ordinateur | US26 à US28 |

@@ -244,6 +244,34 @@ describe('vitrine à la racine du site (US35, #78)', () => {
     expect(window.location.pathname).toBe('/ma-tournee');
   });
 
+  it('US35 : le pied de la vitrine mène aux mentions légales, sans session', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/');
+    const pied = await screen.findByRole('contentinfo');
+
+    await userEvent.click(
+      within(pied).getByRole('link', { name: 'Mentions légales et confidentialité' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mentions légales et confidentialité' }),
+    ).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/confidentialite');
+  });
+
+  it('US35 : la page de connexion mène aux mentions légales', async () => {
+    serveurApi.use(sansSession);
+    ouvrir('/connexion');
+
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Mentions légales et confidentialité' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Mentions légales et confidentialité' }),
+    ).toBeInTheDocument();
+  });
+
   it('US35 : une adresse inconnue sans session mène toujours à la connexion, pas à la vitrine', async () => {
     serveurApi.use(sansSession);
     ouvrir('/adresse-inconnue');

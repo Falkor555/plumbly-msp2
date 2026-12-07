@@ -59,6 +59,9 @@ const PageFicheTechnicien = lazy(() =>
 const PageTechniciens = lazy(() =>
   import('./techniciens/PageTechniciens').then((m) => ({ default: m.PageTechniciens })),
 );
+const PageConfidentialite = lazy(() =>
+  import('./vitrine/PageConfidentialite').then((m) => ({ default: m.PageConfidentialite })),
+);
 
 const ROLES_BUREAU = ['ADMIN', 'GESTIONNAIRE'] as const;
 const ROLES_TERRAIN = ['TECHNICIEN'] as const;
@@ -77,6 +80,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<AccueilPublic />} />
               <Route path="/connexion" element={<PageConnexion />} />
+              <Route path="/confidentialite" element={<PageConfidentialite />} />
               <Route path="/mot-de-passe" element={<PageMotDePasse />} />
               <Route path="/mot-de-passe-oublie" element={<PageMotDePasseOublie />} />
               <Route path="/reinitialiser-mot-de-passe" element={<PageReinitialisation />} />
